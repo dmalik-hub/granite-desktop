@@ -26,6 +26,7 @@ export function getDatabaseInfo(db, filePath) {
       permissions: count('permissions'),
       users: count('users'),
       spaces: count('spaces'),
+      folders: count('folders'),
       projects: count('projects'),
       tasks: count('tasks')
     }

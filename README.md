@@ -1,6 +1,6 @@
 # Granite
 
-Granite is an offline Windows desktop app for organising internal and client marketing projects: spaces, projects and tasks, with users, roles and profiles. All data stays in a local database on your PC. The interface is built with the [IBM Carbon Design System](https://carbondesignsystem.com/).
+Granite is an offline Windows desktop app for organising internal and client marketing projects: spaces, folders, projects and tasks, with users, roles and profiles. All data stays in a local database on your PC. The interface is built with the [IBM Carbon Design System](https://carbondesignsystem.com/).
 
 ![Granite home screen](docs/home-screen.png)
 

@@ -16,6 +16,7 @@ const COUNT_LABELS = {
   permissions: 'Permissions',
   users: 'Users',
   spaces: 'Spaces',
+  folders: 'Folders',
   projects: 'Projects',
   tasks: 'Tasks'
 };
