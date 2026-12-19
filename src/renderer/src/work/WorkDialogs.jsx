@@ -10,7 +10,8 @@ const TYPE_NAMES = { space: 'space', folder: 'folder', project: 'project', task:
  *
  * open({ kind: 'create-folder', spaceId })
  * open({ kind: 'create-project', spaceId, folderId? })
- * open({ kind: 'create-task', projects, projectId?, statusId?, parentTaskId? })
+ * open({ kind: 'create-task', projects, projectId?, statusId?, parentTaskId?, dueDate? })
+ * open({ kind: 'save-template', type: 'task' | 'project', id, name })
  * open({ kind: 'rename', type, id, name })
  * open({ kind: 'delete', type, id, name })
  *
@@ -42,6 +43,14 @@ function headingFor(action) {
       return action.parentTaskId
         ? { heading: 'Add a subtask', label: 'Tasks', button: 'Add subtask', field: 'Subtask name', placeholder: 'Write headline' }
         : { heading: 'Create a task', label: 'Tasks', button: 'Create task', field: 'Task name', placeholder: 'Homepage hero copy' };
+    case 'save-template':
+      return {
+        heading: `Save ${action.type} as a template`,
+        label: action.name,
+        button: 'Save template',
+        field: 'Template name',
+        placeholder: action.type === 'task' ? 'Blog post' : 'Website launch'
+      };
     default:
       return {
         heading: `Rename ${TYPE_NAMES[action.type]}`,
@@ -54,7 +63,14 @@ function headingFor(action) {
 }
 
 function NameModal({ action, onClose, onDone }) {
-  const [name, setName] = useState(action.kind === 'rename' ? action.name : '');
+  const [name, setName] = useState(action.kind === 'rename' || action.kind === 'save-template' ? action.name : '');
+  const [description, setDescription] = useState('');
+  const [templates, setTemplates] = useState([]);
+  const [templateId, setTemplateId] = useState('');
+  const templateKind = { 'create-task': 'task', 'create-project': 'project' }[action.kind];
+  useEffect(() => {
+    if (templateKind) api.templates(templateKind).then(setTemplates).catch(() => setTemplates([]));
+  }, [templateKind]);
   const [projectId, setProjectId] = useState(action.projectId ?? action.projects?.[0]?.id ?? '');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -70,14 +86,20 @@ function NameModal({ action, onClose, onDone }) {
       let result;
       if (action.kind === 'create-folder') result = await api.createFolder({ spaceId: action.spaceId, name });
       else if (action.kind === 'create-project') {
-        result = await api.createProject({ spaceId: action.spaceId, folderId: action.folderId, name });
+        const input = { spaceId: action.spaceId, folderId: action.folderId, name };
+        result = templateId ? await api.createProjectFromTemplate(templateId, input) : await api.createProject(input);
       } else if (action.kind === 'create-task') {
-        result = await api.createTask({
+        const input = {
           projectId,
           parentTaskId: action.parentTaskId,
           statusId: action.statusId,
+          dueDate: action.dueDate,
           title: name
-        });
+        };
+        result = templateId ? await api.createTaskFromTemplate(templateId, input) : await api.createTask(input);
+      } else if (action.kind === 'save-template') {
+        const fn = action.type === 'task' ? api.saveTaskTemplate : api.saveProjectTemplate;
+        result = await fn(action.id, { name, description });
       } else {
         const fn = { space: api.renameSpace, folder: api.renameFolder, project: api.renameProject }[action.type];
         result = action.type === 'task' ? await api.updateTask(action.id, { title: name }) : await fn(action.id, name);
@@ -106,6 +128,23 @@ function NameModal({ action, onClose, onDone }) {
         {error && !error.field && (
           <InlineNotification kind="error" title="Could not save" subtitle={error.message} lowContrast hideCloseButton />
         )}
+        {templates.length > 0 && (
+          <Select
+            id="work-template"
+            labelText="Start from"
+            value={templateId}
+            onChange={(e) => {
+              setTemplateId(e.target.value);
+              const t = templates.find((x) => x.id === e.target.value);
+              if (t && !name.trim()) setName(t.name);
+            }}
+          >
+            <SelectItem value="" text={templateKind === 'task' ? 'Blank task' : 'Blank project'} />
+            {templates.map((t) => (
+              <SelectItem key={t.id} value={t.id} text={`Template: ${t.name}`} />
+            ))}
+          </Select>
+        )}
         {chooseProject && (
           <Select id="task-project" labelText="Project" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
             {action.projects.map((p) => (
@@ -123,6 +162,19 @@ function NameModal({ action, onClose, onDone }) {
           invalid={!!error?.field}
           invalidText={error?.field ? error.message : undefined}
         />
+        {action.kind === 'save-template' && (
+          <TextInput
+            id="template-description"
+            labelText="Description (optional)"
+            helperText={
+              action.type === 'task'
+                ? 'Saves the description, priority, tags, people, checklists, custom field values and subtasks. Dates are not saved.'
+                : 'Saves every task in the project with its subtasks, checklists and custom field values. Dates are not saved.'
+            }
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        )}
       </Stack>
     </Modal>
   );

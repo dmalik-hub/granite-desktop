@@ -15,14 +15,17 @@ import {
   Tabs,
   Tile
 } from '@carbon/react';
-import { Add, Column, ListBulleted } from '@carbon/icons-react';
+import { Add, Calendar, Column, ListBulleted, Roadmap } from '@carbon/icons-react';
 import { CrumbLink } from '../pages/PlaceholderPage.jsx';
 import { workMenuItems } from './workMenu.js';
 import ListView from './ListView.jsx';
 import BoardView from './BoardView.jsx';
+import CalendarView from './CalendarView.jsx';
+import TimelineView from './TimelineView.jsx';
+import CustomFieldsModal from './CustomFieldsModal.jsx';
 import { api } from '../api.js';
 
-const VIEWS = ['list', 'board'];
+const VIEWS = ['list', 'board', 'calendar', 'timeline'];
 const viewKey = (scope) => `granite.view.${scope.type}.${scope.id}`;
 
 /**
@@ -34,7 +37,11 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('');
-  const [view, setView] = useState(() => localStorage.getItem(viewKey(scope)) ?? 'list');
+  const [view, setView] = useState(() => {
+    const saved = localStorage.getItem(viewKey(scope));
+    return VIEWS.includes(saved) ? saved : 'list';
+  });
+  const [fieldsOpen, setFieldsOpen] = useState(false);
 
   const load = useCallback(
     () =>
@@ -101,7 +108,21 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
     spaceId: data.space.id,
     folderId: data.folder?.id ?? null
   };
-  const menu = workMenuItems(node, user, dialogs);
+  const can = (key) => user.permissions.includes(key);
+  const menu = [
+    ...(can('custom_fields.manage') && data.access !== 'view' ? [{ label: 'Custom fields…', onClick: () => setFieldsOpen(true) }] : []),
+    ...(scope.type === 'project' && can('templates.manage')
+      ? [{ label: 'Save as template…', onClick: () => dialogs.open({ kind: 'save-template', type: 'project', id: scope.id, name: title }) }]
+      : []),
+    ...workMenuItems(node, user, dialogs)
+  ];
+  // Field locations offered when adding a field here: this page, then outwards.
+  const locations = [
+    data.project && { type: 'project', id: data.project.id, name: data.project.name },
+    data.folder && { type: 'folder', id: data.folder.id, name: data.folder.name },
+    { type: 'space', id: data.space.id, name: data.space.name },
+    { type: 'workspace', id: null, name: 'Whole workspace' }
+  ].filter(Boolean);
   const canCreateTask = user.permissions.includes('tasks.create') && data.access !== 'view' && data.projects.length > 0;
   const topLevel = data.tasks.filter((t) => !t.parentTaskId);
   const q = filter.trim().toLowerCase();
@@ -199,6 +220,8 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
             <TabList aria-label="Views">
               <Tab renderIcon={ListBulleted}>List</Tab>
               <Tab renderIcon={Column}>Board</Tab>
+              <Tab renderIcon={Calendar}>Calendar</Tab>
+              <Tab renderIcon={Roadmap}>Timeline</Tab>
             </TabList>
             <Search
               id="work-filter"
@@ -239,9 +262,39 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
                 />
               )}
             </TabPanel>
+            <TabPanel className="granite-work__panel">
+              {view === 'calendar' && (
+                <CalendarView
+                  data={visible}
+                  canCreate={canCreateTask}
+                  onOpen={(t) => navigate({ page: 'task', id: t.id, projectId: t.projectId })}
+                  onNewTask={newTask}
+                  onUpdate={updateTask}
+                />
+              )}
+            </TabPanel>
+            <TabPanel className="granite-work__panel">
+              {view === 'timeline' && (
+                <TimelineView
+                  data={visible}
+                  showProject={scope.type !== 'project'}
+                  onOpen={(t) => navigate({ page: 'task', id: t.id, projectId: t.projectId })}
+                  onUpdate={updateTask}
+                />
+              )}
+            </TabPanel>
           </TabPanels>
         </Tabs>
       )}
+
+      <CustomFieldsModal
+        open={fieldsOpen}
+        fields={data.fields}
+        locations={locations}
+        canManageWorkspace={can('spaces.manage')}
+        onClose={() => setFieldsOpen(false)}
+        onChanged={load}
+      />
     </div>
   );
 }

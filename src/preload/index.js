@@ -64,6 +64,29 @@ contextBridge.exposeInMainWorld('granite', {
     show: (id) => call('attachments:show', id),
     remove: (id) => call('attachments:delete', id)
   },
+  dependencies: {
+    add: (taskId, otherId, relation) => call('dependencies:add', taskId, otherId, relation),
+    remove: (taskId, otherId) => call('dependencies:remove', taskId, otherId),
+    choices: (taskId, query) => call('dependencies:choices', taskId, query)
+  },
+  fields: {
+    create: (input) => call('fields:create', input),
+    update: (id, patch) => call('fields:update', id, patch),
+    remove: (id) => call('fields:delete', id),
+    setValue: (taskId, fieldId, value) => call('fields:setValue', taskId, fieldId, value)
+  },
+  recurrence: {
+    set: (taskId, input) => call('recurrence:set', taskId, input)
+  },
+  templates: {
+    list: (kind) => call('templates:list', kind),
+    saveTask: (taskId, input) => call('templates:saveTask', taskId, input),
+    saveProject: (projectId, input) => call('templates:saveProject', projectId, input),
+    createTask: (id, input) => call('templates:createTask', id, input),
+    createProject: (id, input) => call('templates:createProject', id, input),
+    rename: (id, name) => call('templates:rename', id, name),
+    remove: (id) => call('templates:delete', id)
+  },
   /** Listen for native menu commands. Returns a function that stops listening. */
   onMenuCommand: (callback) => {
     const listener = (_event, message) => callback(message);

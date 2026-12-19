@@ -18,6 +18,7 @@ export function buildMenu({ getWindow, signedIn, dbPath }) {
       label: '&File',
       submenu: [
         { label: 'New space…', accelerator: 'CmdOrCtrl+Shift+N', enabled: signedIn, click: () => send('new-space') },
+        { label: 'Templates', enabled: signedIn, click: () => send('navigate', 'templates') },
         { type: 'separator' },
         { label: 'Settings', accelerator: 'CmdOrCtrl+,', enabled: signedIn, click: () => send('navigate', 'settings') },
         { label: 'Sign out', enabled: signedIn, click: () => send('sign-out') },

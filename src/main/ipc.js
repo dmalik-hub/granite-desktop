@@ -6,6 +6,7 @@ import { getDatabaseInfo } from './db/index.js';
 import { AuthError, getUser, needsSetup, setupOwner, signIn } from './services/auth.js';
 import { createSpace, getAccount, getSidebar } from './services/workspace.js';
 import * as work from './services/work.js';
+import * as planning from './services/planning.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
 /** Turns errors into plain objects; only AuthError messages reach the UI. */
@@ -122,4 +123,24 @@ export function registerIpc({ db, dbPath, app, onAuthChange }) {
     return true;
   });
   handle('attachments:delete', (id) => removeAttachment(db, uid(), files, id));
+
+  // Step 3, part 2: planning.
+  handle('dependencies:add', (taskId, otherId, relation) => planning.addDependency(db, uid(), taskId, otherId, relation));
+  handle('dependencies:remove', (taskId, otherId) => planning.removeDependency(db, uid(), taskId, otherId));
+  handle('dependencies:choices', (taskId, query) => planning.dependencyChoices(db, uid(), taskId, query));
+
+  handle('fields:create', (input) => planning.createField(db, uid(), input));
+  handle('fields:update', (id, patch) => planning.updateField(db, uid(), id, patch));
+  handle('fields:delete', (id) => planning.deleteField(db, uid(), id));
+  handle('fields:setValue', (taskId, fieldId, value) => planning.setFieldValue(db, uid(), taskId, fieldId, value));
+
+  handle('recurrence:set', (taskId, input) => planning.setRecurrence(db, uid(), taskId, input));
+
+  handle('templates:list', (kind) => planning.listTemplates(db, uid(), kind));
+  handle('templates:saveTask', (taskId, input) => planning.saveTaskTemplate(db, uid(), taskId, input));
+  handle('templates:saveProject', (projectId, input) => planning.saveProjectTemplate(db, uid(), projectId, input));
+  handle('templates:createTask', (id, input) => planning.createTaskFromTemplate(db, uid(), id, input));
+  handle('templates:createProject', (id, input) => planning.createProjectFromTemplate(db, uid(), id, input));
+  handle('templates:rename', (id, name) => planning.renameTemplate(db, uid(), id, name));
+  handle('templates:delete', (id) => planning.deleteTemplate(db, uid(), id));
 }

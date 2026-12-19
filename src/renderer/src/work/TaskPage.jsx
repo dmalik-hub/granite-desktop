@@ -3,8 +3,6 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
-  DatePicker,
-  DatePickerInput,
   DismissibleTag,
   IconButton,
   InlineNotification,
@@ -21,21 +19,18 @@ import {
   TextInput,
   Tile
 } from '@carbon/react';
-import { Add, Close, Edit } from '@carbon/icons-react';
+import { Add, Edit, Renew } from '@carbon/icons-react';
 import { CrumbLink } from '../pages/PlaceholderPage.jsx';
-import { PRIORITIES, isOverdue, shortDate, timeAgo, toIsoDate } from './format.js';
+import { PRIORITIES, isOverdue, shortDate, timeAgo } from './format.js';
 import { Assignees, StatusLabel } from './TaskBits.jsx';
 import Checklists from './Checklists.jsx';
 import Attachments from './Attachments.jsx';
 import Comments from './Comments.jsx';
+import DateField from './DateField.jsx';
+import Dependencies from './Dependencies.jsx';
+import { RepeatModal, describeRepeat } from './Repeat.jsx';
+import { FieldEditor } from './FieldValue.jsx';
 import { api } from '../api.js';
-
-/** Parses YYYY-MM-DD as a local date for the date picker. */
-const asDate = (iso) => {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
 
 const ACTIONS = {
   created: 'created this task',
@@ -43,7 +38,15 @@ const ACTIONS = {
   status_changed: 'changed the status',
   commented: 'commented',
   attached: 'attached a file',
-  attachment_removed: 'removed a file'
+  attachment_removed: 'removed a file',
+  dependency_added: 'added a dependency',
+  dependency_removed: 'removed a dependency',
+  field_changed: 'changed a custom field',
+  recurrence_set: 'set the task to repeat',
+  recurrence_removed: 'stopped the task repeating',
+  recurrence_ended: 'finished the repeat series',
+  recurred: 'scheduled the next repeat',
+  saved_as_template: 'saved the task as a template'
 };
 
 /** Everything about one task: details, subtasks, checklists, files and comments. */
@@ -51,6 +54,8 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
   const [task, setTask] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [repeatOpen, setRepeatOpen] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const load = useCallback(
     () =>
@@ -110,7 +115,14 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
         <BreadcrumbItem isCurrentPage>{task.title}</BreadcrumbItem>
       </Breadcrumb>
 
-      <TitleRow task={task} editable={editable} onSave={(title) => update({ title })} dialogs={dialogs} canCreate={user.permissions.includes('tasks.create')} />
+      <TitleRow
+        task={task}
+        editable={editable}
+        onSave={(title) => update({ title })}
+        dialogs={dialogs}
+        canCreate={user.permissions.includes('tasks.create')}
+        onRepeat={() => setRepeatOpen(true)}
+      />
 
       <p className="granite-type-body-compact-01 granite-muted granite-task__sub">
         {task.parentTaskId ? 'Subtask' : 'Task'} in {task.projectName} · created by {task.createdByName ?? 'someone'}{' '}
@@ -130,6 +142,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
             <Subtasks task={task} editable={editable && user.permissions.includes('tasks.create')} run={run} navigate={navigate} />
           )}
 
+          <Dependencies task={task} editable={editable} run={run} navigate={navigate} />
           <Checklists task={task} editable={editable} run={run} />
           <Attachments task={task} editable={editable} run={run} />
           <Comments task={task} user={user} run={run} />
@@ -149,6 +162,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
           </section>
         </div>
 
+        <div className="granite-task__aside">
         <Tile className="granite-task__side">
           <h2 className="granite-section__title">Details</h2>
           <Layer>
@@ -203,15 +217,80 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
             <Assignees people={task.assignees} max={8} />
 
             <TagsField task={task} editable={editable} onChange={(tags) => update({ tags })} />
+
+            {!task.parentTaskId && (
+              <div className="granite-repeat">
+                <span className="cds--label">Repeat</span>
+                {task.recurrence ? (
+                  <p className="granite-type-body-compact-01 granite-repeat__summary">
+                    <Renew size={16} aria-hidden="true" /> {describeRepeat(task.recurrence)}
+                  </p>
+                ) : (
+                  <p className="granite-type-body-compact-01 granite-muted">Does not repeat</p>
+                )}
+                {editable && (
+                  <div className="granite-inline-actions">
+                    <Button kind="ghost" size="sm" onClick={() => setRepeatOpen(true)}>
+                      {task.recurrence ? 'Change' : 'Set up repeat'}
+                    </Button>
+                    {task.recurrence && (
+                      <Button kind="ghost" size="sm" onClick={() => run(() => api.setRecurrence(task.id, null))}>
+                        Stop repeating
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </Stack>
           </Layer>
         </Tile>
+
+        {task.fields.length > 0 && (
+          <Tile className="granite-task__side granite-task__fields">
+            <h2 className="granite-section__title">Custom fields</h2>
+            <Layer>
+              <Stack gap={6}>
+                {task.fields.map((f) => (
+                  <FieldEditor
+                    key={f.id}
+                    field={f}
+                    value={f.value}
+                    users={task.options.users}
+                    disabled={!editable}
+                    error={fieldErrors[f.id]}
+                    onSave={async (value) => {
+                      try {
+                        await api.setFieldValue(task.id, f.id, value);
+                        setFieldErrors((e) => ({ ...e, [f.id]: undefined }));
+                      } catch (e) {
+                        setFieldErrors((all) => ({ ...all, [f.id]: e.message }));
+                      }
+                      load();
+                    }}
+                  />
+                ))}
+              </Stack>
+            </Layer>
+          </Tile>
+        )}
+        </div>
       </div>
+      {repeatOpen && (
+        <RepeatModal
+          task={task}
+          onClose={() => setRepeatOpen(false)}
+          onSaved={() => {
+            setRepeatOpen(false);
+            load();
+          }}
+        />
+      )}
     </div>
   );
 }
 
-function TitleRow({ task, editable, onSave, dialogs, canCreate }) {
+function TitleRow({ task, editable, onSave, dialogs, canCreate, onRepeat }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(task.title);
   useEffect(() => setValue(task.title), [task.title]);
@@ -263,10 +342,17 @@ function TitleRow({ task, editable, onSave, dialogs, canCreate }) {
           {!task.parentTaskId && canCreate && (
             <OverflowMenuItem itemText="Add subtask" onClick={() => dialogs.open({ kind: 'create-task', parentTaskId: task.id })} />
           )}
+          {!task.parentTaskId && <OverflowMenuItem itemText={task.recurrence ? 'Change repeat…' : 'Repeat…'} onClick={onRepeat} />}
+          {task.canSaveTemplate && (
+            <OverflowMenuItem
+              itemText="Save as template…"
+              onClick={() => dialogs.open({ kind: 'save-template', type: 'task', id: task.id, name: task.title })}
+            />
+          )}
           <OverflowMenuItem
             itemText="Delete task"
             isDelete
-            hasDivider={!task.parentTaskId && canCreate}
+            hasDivider
             onClick={() => dialogs.open({ kind: 'delete', type: 'task', id: task.id, name: task.title, projectId: task.projectId, parentTaskId: task.parentTaskId })}
           />
         </OverflowMenu>
@@ -311,30 +397,6 @@ function Description({ task, editable, onSave }) {
         </div>
       )}
     </section>
-  );
-}
-
-function DateField({ id, label, value, disabled, onChange }) {
-  return (
-    <div className="granite-datefield">
-      <DatePicker
-        datePickerType="single"
-        dateFormat="m/d/Y"
-        value={asDate(value)}
-        readOnly={disabled}
-        onChange={(dates) => {
-          const next = toIsoDate(dates?.[0]);
-          if (next && next !== value) onChange(next);
-        }}
-      >
-        <DatePickerInput id={id} labelText={label} placeholder="mm/dd/yyyy" size="md" disabled={disabled} />
-      </DatePicker>
-      {value && !disabled && (
-        <IconButton kind="ghost" size="md" label={`Clear ${label.toLowerCase()}`} align="left" onClick={() => onChange(null)}>
-          <Close />
-        </IconButton>
-      )}
-    </div>
   );
 }
 
