@@ -11,7 +11,7 @@ export function getAccount(db) {
 }
 
 /** Spaces the user may see: public ones, ones they belong to, or all with spaces.view_all. */
-function visibleSpaces(db, userId) {
+export function visibleSpaces(db, userId) {
   const all = hasPermission(db, userId, 'spaces.view_all');
   return db
     .prepare(

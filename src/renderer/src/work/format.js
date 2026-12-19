@@ -95,3 +95,41 @@ export function monthTitle(iso) {
 export function dayTitle(iso, opts = { weekday: 'short', month: 'short', day: 'numeric' }) {
   return utc(iso).toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
 }
+
+// Time tracking display helpers.
+
+/** 5400 -> "1h 30m", 300 -> "5m", 0 -> "0m". */
+export function formatDuration(seconds = 0) {
+  const total = Math.max(0, Math.round(seconds / 60));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (!h) return `${m}m`;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+/** Running clock: 3725 -> "1:02:05". */
+export function clock(seconds = 0) {
+  const s = Math.max(0, Math.floor(seconds));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
+
+/** Hours with at most one decimal: 5400 -> "1.5". */
+export const hours = (seconds) => String(Math.round((seconds / 3600) * 10) / 10);
+
+/** Text like "2h 30m", "90m", "1.5h", "1:30" or "45" (minutes) -> minutes, or NaN. */
+export function parseMinutes(input) {
+  const s = String(input ?? '').trim().toLowerCase();
+  if (!s) return null;
+  let m = s.match(/^(\d+):(\d{1,2})$/);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  m = s.match(/^(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+)\s*m(?:in)?)?$/);
+  if (m && (m[1] || m[2])) return Math.round(Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0));
+  if (/^\d+(\.\d+)?$/.test(s)) return Math.round(Number(s));
+  return NaN;
+}
+
+/** Monday of the week that holds a YYYY-MM-DD date. */
+export function mondayOf(iso) {
+  return addDays(iso, -((weekday(iso) + 6) % 7));
+}

@@ -21,13 +21,14 @@ import {
 } from '@carbon/react';
 import { Add, Edit, Renew } from '@carbon/icons-react';
 import { CrumbLink } from '../pages/PlaceholderPage.jsx';
-import { PRIORITIES, isOverdue, shortDate, timeAgo } from './format.js';
+import { PRIORITIES, formatDuration, isOverdue, shortDate, timeAgo } from './format.js';
 import { Assignees, StatusLabel } from './TaskBits.jsx';
 import Checklists from './Checklists.jsx';
 import Attachments from './Attachments.jsx';
 import Comments from './Comments.jsx';
 import DateField from './DateField.jsx';
 import Dependencies from './Dependencies.jsx';
+import TimeTracking from './TimeTracking.jsx';
 import { RepeatModal, describeRepeat } from './Repeat.jsx';
 import { FieldEditor } from './FieldValue.jsx';
 import { api } from '../api.js';
@@ -46,7 +47,8 @@ const ACTIONS = {
   recurrence_removed: 'stopped the task repeating',
   recurrence_ended: 'finished the repeat series',
   recurred: 'scheduled the next repeat',
-  saved_as_template: 'saved the task as a template'
+  saved_as_template: 'saved the task as a template',
+  time_tracked: 'logged time'
 };
 
 /** Everything about one task: details, subtasks, checklists, files and comments. */
@@ -155,6 +157,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
                   <strong>{a.who ?? 'Someone'}</strong>{' '}
                   {a.action === 'status_changed' && a.details?.name ? `moved this to ${a.details.name}` : ACTIONS[a.action] ?? a.action.replace(/_/g, ' ')}
                   {a.action === 'attached' && a.details?.fileName ? `: ${a.details.fileName}` : ''}
+                  {a.action === 'time_tracked' && a.details?.seconds ? `: ${formatDuration(a.details.seconds)}` : ''}
                   <span className="granite-muted"> · {timeAgo(a.createdAt)}</span>
                 </li>
               ))}
@@ -243,6 +246,13 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
               </div>
             )}
           </Stack>
+          </Layer>
+        </Tile>
+
+        <Tile className="granite-task__side granite-task__fields">
+          <h2 className="granite-section__title">Time</h2>
+          <Layer>
+            <TimeTracking task={task} editable={editable} run={run} onChanged={load} />
           </Layer>
         </Tile>
 

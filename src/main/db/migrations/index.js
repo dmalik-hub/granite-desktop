@@ -5,5 +5,6 @@ import m001 from './001_initial_schema.js';
 import m002 from './002_seed_roles.js';
 import m003 from './003_folders.js';
 import m004 from './004_step3_features.js';
+import m005 from './005_dashboard_widgets.js';
 
-export const migrations = [m001, m002, m003, m004];
+export const migrations = [m001, m002, m003, m004, m005];

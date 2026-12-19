@@ -1352,3 +1352,314 @@ body,
     width: 10rem;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Step 3, part 3: time tracking, timesheets, goals and dashboards
+// ---------------------------------------------------------------------------
+.granite-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $spacing-05;
+  margin-bottom: $spacing-06;
+}
+
+.granite-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-03;
+
+  .cds--dropdown__wrapper {
+    min-width: 11rem;
+  }
+}
+
+.granite-error-text {
+  @include type-style('helper-text-01');
+  color: $text-error;
+}
+
+.granite-two-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: $spacing-05;
+}
+
+.granite-table-scroll {
+  overflow-x: auto;
+}
+
+// Running timer in the (g100) header.
+.granite-header-timer {
+  align-self: center;
+  padding-inline: $spacing-03;
+  color: $text-primary;
+  @include type-style('code-02');
+}
+
+// Time block on the task page.
+.granite-time {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-05;
+
+  .granite-inline-actions {
+    flex-wrap: wrap;
+    margin-top: 0;
+  }
+}
+
+.granite-time__entries {
+  border-top: 1px solid $border-subtle-01;
+}
+
+.granite-time__entry {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $spacing-03;
+  padding: $spacing-03 0;
+  border-bottom: 1px solid $border-subtle-01;
+}
+
+.granite-time__entry-main {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-02;
+  min-width: 0;
+
+  .cds--tag {
+    margin-inline-end: $spacing-02;
+  }
+}
+
+// Timesheets.
+.granite-week-nav {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+
+  h2 {
+    margin-inline: $spacing-03;
+  }
+}
+
+.granite-tiles--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.granite-timesheet {
+  th:not(:first-child),
+  td.granite-num {
+    text-align: end;
+  }
+}
+
+.granite-timesheet__today {
+  box-shadow: inset 0 -2px 0 $border-interactive;
+}
+
+.granite-timesheet__total td {
+  border-top: 1px solid $border-strong-01;
+}
+
+// Goals.
+.granite-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: $spacing-05;
+}
+
+.granite-goal-card,
+.granite-target,
+.granite-goal-summary {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+}
+
+.granite-goal-card__head,
+.granite-target__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-04;
+
+  .granite-inline-actions {
+    margin-top: 0;
+    align-items: center;
+  }
+}
+
+.granite-goal-summary {
+  max-width: 48rem;
+}
+
+.granite-goal-summary__desc {
+  white-space: pre-wrap;
+}
+
+.granite-goal-targets__title {
+  margin: $spacing-07 0 $spacing-04;
+}
+
+.granite-target {
+  max-width: 48rem;
+}
+
+.granite-target__done {
+  fill: $support-success;
+  vertical-align: text-bottom;
+}
+
+.granite-target__tasks li {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding: $spacing-02 0;
+}
+
+// Dashboards: a 12-column grid like the mockup (numbers 3 wide, charts 3 or 6).
+.granite-dash-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: $spacing-05;
+}
+
+.granite-widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-05;
+  min-width: 0;
+  grid-column: span 4;
+}
+
+.granite-widget--w3 {
+  grid-column: span 3;
+}
+
+.granite-widget--w6 {
+  grid-column: span 6;
+}
+
+// Below the large breakpoint, charts take half the row and numbers a quarter.
+@media (max-width: 1311px) {
+  .granite-widget--w3:not(.granite-dash-grid__item--number),
+  .granite-widget--w6 {
+    grid-column: span 6;
+  }
+}
+
+.granite-widget__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $spacing-03;
+
+  p {
+    margin-top: $spacing-02;
+  }
+}
+
+.granite-widget__number-menu {
+  position: absolute;
+  inset-block-end: $spacing-03;
+  inset-inline-end: $spacing-03;
+}
+
+.granite-number__label {
+  display: flex;
+  justify-content: space-between;
+  gap: $spacing-03;
+  color: $text-secondary;
+
+  svg {
+    fill: $icon-secondary;
+  }
+}
+
+.granite-number__value {
+  @include type-style('heading-05');
+  margin: $spacing-03 0 $spacing-02;
+}
+
+.granite-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-01;
+  @include type-style('helper-text-01');
+}
+
+.granite-delta--good {
+  color: $support-success;
+
+  svg {
+    fill: $support-success;
+  }
+}
+
+.granite-delta--bad {
+  color: $text-error;
+
+  svg {
+    fill: $support-error;
+  }
+}
+
+.granite-overdue-text {
+  color: $text-error;
+}
+
+.granite-status-widget {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: $spacing-05;
+}
+
+.granite-legend-list li {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding: $spacing-02 0;
+  border-bottom: 1px solid $border-subtle-01;
+  @include type-style('body-compact-01');
+}
+
+.granite-legend-list__swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+}
+
+.granite-legend-list__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.granite-goal-list li + li {
+  margin-top: $spacing-05;
+}
+
+.granite-goal-list .cds--progress-bar {
+  margin-top: $spacing-03;
+}
+
+.granite-feed li {
+  display: flex;
+  gap: $spacing-04;
+  padding: $spacing-03 0;
+  border-bottom: 1px solid $border-subtle-01;
+
+  p + p {
+    margin-top: $spacing-02;
+  }
+}
+
+// Keep dates and priority tags on one line; task and project names may wrap.
+.granite-widget .cds--data-table td:nth-child(n + 4) {
+  white-space: nowrap;
+}

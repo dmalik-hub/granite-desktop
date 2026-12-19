@@ -68,5 +68,33 @@ export const api = {
   createTaskFromTemplate: (id, input) => call((g) => g.templates.createTask, id, input),
   createProjectFromTemplate: (id, input) => call((g) => g.templates.createProject, id, input),
   renameTemplate: (id, name) => call((g) => g.templates.rename, id, name),
-  deleteTemplate: (id) => call((g) => g.templates.remove, id)
+  deleteTemplate: (id) => call((g) => g.templates.remove, id),
+
+  currentTimer: () => call((g) => g.time.current),
+  startTimer: (taskId, description) => call((g) => g.time.start, taskId, description),
+  stopTimer: () => call((g) => g.time.stop),
+  taskTime: (taskId) => call((g) => g.time.task, taskId),
+  addTime: (taskId, input) => call((g) => g.time.add, taskId, input),
+  updateTime: (id, patch) => call((g) => g.time.update, id, patch),
+  deleteTime: (id) => call((g) => g.time.remove, id),
+  timesheet: (input) => call((g) => g.time.timesheet, input),
+
+  goals: () => call((g) => g.goals.list),
+  goal: (id) => call((g) => g.goals.get, id),
+  createGoal: (input) => call((g) => g.goals.create, input),
+  updateGoal: (id, patch) => call((g) => g.goals.update, id, patch),
+  deleteGoal: (id) => call((g) => g.goals.remove, id),
+  addTarget: (goalId, input) => call((g) => g.goals.addTarget, goalId, input),
+  updateTarget: (id, patch) => call((g) => g.goals.updateTarget, id, patch),
+  deleteTarget: (id) => call((g) => g.goals.removeTarget, id),
+  goalTaskChoices: (query, includeIds) => call((g) => g.goals.taskChoices, query, includeIds),
+
+  dashboards: () => call((g) => g.dashboards.list),
+  dashboard: (id, filters) => call((g) => g.dashboards.get, id, filters),
+  createDashboard: (input) => call((g) => g.dashboards.create, input),
+  updateDashboard: (id, patch) => call((g) => g.dashboards.update, id, patch),
+  deleteDashboard: (id) => call((g) => g.dashboards.remove, id),
+  addWidget: (id, input) => call((g) => g.dashboards.addWidget, id, input),
+  removeWidget: (id) => call((g) => g.dashboards.removeWidget, id),
+  moveWidget: (id, step) => call((g) => g.dashboards.moveWidget, id, step)
 };

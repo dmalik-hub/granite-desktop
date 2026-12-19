@@ -35,7 +35,7 @@ export default function Sidebar({ user, account, sidebar, route, navigate, onCre
         key={key}
         href="#"
         renderIcon={page.icon}
-        isActive={route.page === key}
+        isActive={route.page === key || (key === 'goals' && route.page === 'goal')}
         onClick={(e) => {
           e.preventDefault();
           navigate({ page: key });

@@ -4,7 +4,7 @@ Granite is an offline Windows desktop app for organising internal and client mar
 
 ![Granite list view](docs/list-view.png)
 
-> **Status (0.3.0):** the app shell, local sign-in, the Windows installer and in-app updates are in place, plus step 3 parts 1 and 2: folders, projects, tasks and subtasks, list, board, calendar and timeline views, task details, comments with @mentions, checklists, attachments, dependencies, custom fields, repeating tasks and templates. Time tracking, goals, dashboards, docs and the rest come in the next parts of step 3.
+> **Status (0.4.0):** the app shell, local sign-in, the Windows installer and in-app updates are in place, plus step 3 parts 1 to 3: folders, projects, tasks and subtasks, list, board, calendar and timeline views, task details, comments with @mentions, checklists, attachments, dependencies, custom fields, repeating tasks, templates, time tracking and estimates, timesheets, goals and dashboards. Docs, automations, search, notifications and CSV import/export come in the next part of step 3.
 
 ## Install on Windows (no PowerShell needed)
 
@@ -99,6 +99,17 @@ A Granite window opens. (`npm install` and `npm start` download the Electron run
 | --- | --- |
 | ![Calendar view](docs/calendar-view.png) | ![Timeline view](docs/timeline-view.png) |
 
+### Time, goals and dashboards (0.4.0)
+
+- **Time tracking:** the **Time** panel on a task has the time estimate (type it like `2h 30m`, `90m`, `1.5h` or `1:30`), **Start timer** and **Add time**. One timer runs at a time; starting another stops the first. While it runs, the header shows the elapsed time, a clock button that opens the task and a stop button. Entries can be marked billable, edited or deleted. Tracked time shows against the estimate.
+- **Timesheets:** a week per person, with a row per task and a column per day, totals and the billable share. Use the arrows to change week. Managers (anyone with *view all time*) can pick another person.
+- **Goals:** a goal has dates and targets. A target is a number, an amount of money, done or not done, or a set of tasks (reached when every linked task is done). Progress is the average of the targets; the tag shows *On track*, *At risk* (behind the time elapsed), *Past due* or *Complete*.
+- **Dashboards:** the first visit makes an **Agency overview** dashboard like the approved mockup: open, overdue and completed tasks and time tracked (each compared with the period before), tasks by status, billable and non-billable hours over the last 14 days, workload against a 40 hour week (from estimates of open tasks this week, split between assignees; red means over capacity), overdue tasks, goals and recent activity. Pick the period and space at the top. **Add widget** adds another; each widget's **⋮** moves or removes it; the page **⋮** makes, renames or deletes dashboards. Charts use [Carbon Charts](https://charts.carbondesignsystem.com/).
+
+| Dashboard | Timesheet |
+| --- | --- |
+| ![Dashboard](docs/dashboard.png) | ![Timesheet](docs/timesheet.png) |
+
 ### Start again from scratch
 
 Close Granite, then delete the database (this removes all your Granite data):
@@ -150,7 +161,8 @@ src/
     services/      Sign-in, password hashing, sidebar data, spaces,
                    work.js (folders, projects, tasks, comments, checklists),
                    planning.js (dependencies, custom fields, repeats, templates),
-                   recurrence.js (repeat rules and date maths)
+                   recurrence.js (repeat rules and date maths),
+                   tracking.js (time, timesheets, goals, dashboards)
     db/
       migrations/  Numbered schema migrations
       migrate.js   Migration runner
@@ -159,10 +171,12 @@ src/
   renderer/        React + Carbon user interface
     src/auth/      First-run setup and sign-in screens
     src/shell/     Header, sidebar, Spaces tree, create-space dialog
-    src/pages/     Home, Profile and placeholder pages
+    src/pages/     Home, Profile, Templates, Dashboards, Goals,
+                   Timesheets and placeholder pages
     src/work/      Space/folder/project page (list, board, calendar and
                    timeline views), task page, checklists, comments,
-                   attachments, dependencies, custom fields, repeat, dialogs
+                   attachments, dependencies, custom fields, repeat,
+                   time tracking, dialogs
 build/icon.png     App and installer icon
 electron-builder.yml  Windows installer settings
 .github/workflows/release.yml  Builds the installer and publishes releases
@@ -174,8 +188,10 @@ test/              Tests (node:test)
 
 - [Electron](https://www.electronjs.org/) desktop shell, built with [electron-vite](https://electron-vite.org/)
 - [electron-builder](https://www.electron.build/) for the Windows installer (NSIS) and [electron-updater](https://www.electron.build/auto-update) for Help > Update app
-- [React](https://react.dev/) and [Carbon](https://github.com/carbon-design-system/carbon) (`@carbon/react`, `@carbon/icons-react`)
+- [React](https://react.dev/) and [Carbon](https://github.com/carbon-design-system/carbon) (`@carbon/react`, `@carbon/icons-react`, `@carbon/charts-react`)
 - [SQLite](https://sqlite.org/) through Node's built-in [`node:sqlite`](https://nodejs.org/api/sqlite.html) (wrapped in `src/main/db/sqlite.js`)
+
+Carbon's packages send anonymous IBM usage telemetry when they are installed. Set `IBM_TELEMETRY_DISABLED=true` before `npm install` to turn it off (the release workflow does). The app itself sends nothing.
 
 The UI runs with `contextIsolation` and `sandbox` on; it can only reach data through the functions in `src/preload/index.js`.
 
