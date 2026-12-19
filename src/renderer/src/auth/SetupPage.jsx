@@ -38,8 +38,8 @@ export default function SetupPage({ onDone }) {
       <Form onSubmit={submit} aria-label="Set up Granite">
         <Stack gap={6}>
           <div>
-            <h1 className="cds--type-heading-05">Set up Granite</h1>
-            <p className="cds--type-body-01 granite-muted">
+            <h1 className="granite-type-heading-05">Set up Granite</h1>
+            <p className="granite-type-body-01 granite-muted">
               Create your workspace and the owner account. You can add your team later.
             </p>
           </div>

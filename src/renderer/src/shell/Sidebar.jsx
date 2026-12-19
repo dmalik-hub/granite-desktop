@@ -18,9 +18,13 @@ import Initials from './Initials.jsx';
 const BADGES = { inbox: 'inbox' };
 
 /** Left sidebar: workspace switcher, search, navigation, favourites, spaces tree and profile. */
-export default function Sidebar({ user, account, sidebar, route, navigate, onCreateSpace, searchRef }) {
+export default function Sidebar({ user, account, sidebar, route, navigate, onCreateSpace, searchRef, menuItems }) {
   const workspace = { id: 'local', label: account?.businessName ?? 'My workspace' };
-  const currentNode = ['space', 'folder', 'project'].includes(route.page) ? nodeId(route.page, route.id) : null;
+  const currentNode = ['space', 'folder', 'project'].includes(route.page)
+    ? nodeId(route.page, route.id)
+    : route.page === 'task' && route.projectId
+      ? nodeId('project', route.projectId)
+      : null;
   const canCreateSpace = user.permissions.includes('spaces.create');
 
   const link = (key) => {
@@ -102,7 +106,7 @@ export default function Sidebar({ user, account, sidebar, route, navigate, onCre
         <SideNavDivider />
         <li className="granite-spaces">
           <div className="granite-spaces__header">
-            <span className="cds--type-label-01">Spaces</span>
+            <span className="granite-type-label-01">Spaces</span>
             {canCreateSpace && (
               <IconButton kind="ghost" size="sm" label="Create space" align="right" onClick={onCreateSpace}>
                 <Add />
@@ -114,6 +118,7 @@ export default function Sidebar({ user, account, sidebar, route, navigate, onCre
               spaces={sidebar.spaces}
               current={currentNode}
               onOpen={({ type, id }) => navigate({ page: type, id })}
+              menuItems={menuItems}
             />
           ) : (
             <p className="granite-sidenav__empty">

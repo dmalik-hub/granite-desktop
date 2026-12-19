@@ -1,9 +1,12 @@
 // IPC handlers: the only way the UI reaches the database.
 // The signed-in user lives here in the main process, never in the UI.
-import { ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { join } from 'node:path';
 import { getDatabaseInfo } from './db/index.js';
 import { AuthError, getUser, needsSetup, setupOwner, signIn } from './services/auth.js';
 import { createSpace, getAccount, getSidebar } from './services/workspace.js';
+import * as work from './services/work.js';
+import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
 /** Turns errors into plain objects; only AuthError messages reach the UI. */
 function wrap(fn) {
@@ -65,4 +68,58 @@ export function registerIpc({ db, dbPath, app, onAuthChange }) {
   });
   handle('workspace:sidebar', () => getSidebar(db, requireUser().id));
   handle('spaces:create', (input) => createSpace(db, requireUser().id, input));
+
+  // Step 3, part 1: core work. Each handler passes the signed-in user's id.
+  const uid = () => requireUser().id;
+  const files = join(app.getPath('userData'), 'attachments');
+
+  handle('spaces:rename', (id, name) => work.renameSpace(db, uid(), id, name));
+  handle('spaces:delete', (id) => work.deleteSpace(db, uid(), id));
+  handle('folders:create', (input) => work.createFolder(db, uid(), input));
+  handle('folders:rename', (id, name) => work.renameFolder(db, uid(), id, name));
+  handle('folders:delete', (id) => work.deleteFolder(db, uid(), id));
+  handle('projects:create', (input) => work.createProject(db, uid(), input));
+  handle('projects:rename', (id, name) => work.renameProject(db, uid(), id, name));
+  handle('projects:delete', (id) => work.deleteProject(db, uid(), id));
+
+  handle('work:get', (scope) => work.getWork(db, uid(), scope));
+  handle('tasks:get', (id) => work.getTask(db, uid(), id));
+  handle('tasks:create', (input) => work.createTask(db, uid(), input));
+  handle('tasks:update', (id, patch) => work.updateTask(db, uid(), id, patch));
+  handle('tasks:delete', async (id) => {
+    const { files: paths } = work.deleteTask(db, uid(), id);
+    await removeFiles(files, paths);
+    return true;
+  });
+
+  handle('comments:add', (taskId, body) => work.addComment(db, uid(), taskId, body));
+  handle('comments:edit', (id, body) => work.editComment(db, uid(), id, body));
+  handle('comments:delete', (id) => work.deleteComment(db, uid(), id));
+
+  handle('checklists:create', (taskId, name) => work.createChecklist(db, uid(), taskId, name));
+  handle('checklists:rename', (id, name) => work.renameChecklist(db, uid(), id, name));
+  handle('checklists:delete', (id) => work.deleteChecklist(db, uid(), id));
+  handle('checklists:addItem', (id, text) => work.addChecklistItem(db, uid(), id, text));
+  handle('checklists:updateItem', (id, patch) => work.updateChecklistItem(db, uid(), id, patch));
+  handle('checklists:deleteItem', (id) => work.deleteChecklistItem(db, uid(), id));
+
+  // Attachments: the file picker runs here, so the UI never sees file paths.
+  handle('attachments:add', async (taskId) => {
+    const userId = uid();
+    work.canAttach(db, userId, taskId);
+    const win = BrowserWindow.getFocusedWindow();
+    const result = await dialog.showOpenDialog(win, { title: 'Attach files', properties: ['openFile', 'multiSelections'] });
+    if (result.canceled || !result.filePaths.length) return [];
+    return addAttachments(db, userId, files, taskId, result.filePaths);
+  });
+  handle('attachments:open', async (id) => {
+    const error = await shell.openPath(attachmentPath(db, uid(), files, id));
+    if (error) throw new AuthError(`Windows could not open the file: ${error}`);
+    return true;
+  });
+  handle('attachments:show', (id) => {
+    shell.showItemInFolder(attachmentPath(db, uid(), files, id));
+    return true;
+  });
+  handle('attachments:delete', (id) => removeAttachment(db, uid(), files, id));
 }

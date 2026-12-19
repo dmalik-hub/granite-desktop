@@ -34,14 +34,14 @@ export default function PlaceholderPage({ pageKey, title, trail = [], descriptio
         <BreadcrumbItem isCurrentPage>{heading}</BreadcrumbItem>
       </Breadcrumb>
       <h1 className="granite-page__title">{heading}</h1>
-      <p className="cds--type-body-01 granite-muted">{description ?? page.description}</p>
+      <p className="granite-type-body-01 granite-muted">{description ?? page.description}</p>
 
       <Tile className="granite-empty">
         {Icon && <Icon size={32} className="granite-empty__icon" aria-hidden="true" />}
-        <h2 className="cds--type-heading-03">
+        <h2 className="granite-type-heading-03">
           {query ? `Search for "${query}"` : 'Nothing here yet'}
         </h2>
-        <p className="cds--type-body-01">
+        <p className="granite-type-body-01">
           This screen is part of step 3 of the Granite plan. The navigation and your local database are ready for it.
         </p>
       </Tile>

@@ -46,7 +46,7 @@ export default function ProfilePage({ user, account, onSignOut, navigate }) {
           ))}
         </StructuredListBody>
       </StructuredListWrapper>
-      <p className="cds--type-body-01 granite-muted granite-gap">
+      <p className="granite-type-body-01 granite-muted granite-gap">
         Editing your profile, password and the account holder details arrives in step 3.
       </p>
       <Button kind="tertiary" renderIcon={Logout} iconDescription="Sign out" onClick={onSignOut}>

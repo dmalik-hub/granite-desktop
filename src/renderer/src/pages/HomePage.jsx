@@ -39,7 +39,7 @@ export default function HomePage({ user, account }) {
       <h1 className="granite-page__title">
         {greeting()}, {user.firstName || user.displayName}
       </h1>
-      <p className="cds--type-body-01 granite-muted">
+      <p className="granite-type-body-01 granite-muted">
         {account?.businessName} · Signed in as {user.username} ({user.roleName}) · Stored on this PC
       </p>
 
@@ -51,7 +51,7 @@ export default function HomePage({ user, account }) {
           <div className="granite-tiles">
             {Object.entries(COUNT_LABELS).map(([key, label]) => (
               <Tile key={key}>
-                <div className="cds--type-label-01">{label}</div>
+                <div className="granite-type-label-01">{label}</div>
                 <div className="granite-tile-value">{info.counts[key]}</div>
               </Tile>
             ))}
