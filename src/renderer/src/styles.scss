@@ -284,6 +284,11 @@ body,
   padding: $spacing-07;
 }
 
+// Inside a grid row the empty state lines up with its neighbours.
+.granite-mywork .granite-empty.cds--tile {
+  margin-top: 0;
+}
+
 .granite-empty__icon {
   fill: $icon-secondary;
 }
@@ -1712,6 +1717,7 @@ body,
 
 .granite-mywork__title {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: $spacing-01;
   min-width: 0;
@@ -1721,6 +1727,21 @@ body,
   display: flex;
   flex-direction: column;
   gap: $spacing-04;
+}
+
+.granite-home__goal {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  padding-block: $spacing-04;
+  border-block-end: 1px solid $border-subtle-01;
+}
+
+.granite-home__goal-head {
+  display: flex;
+  gap: $spacing-03;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .granite-reminder {

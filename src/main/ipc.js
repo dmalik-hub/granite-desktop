@@ -5,7 +5,6 @@ import { randomUUID } from 'node:crypto';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { join } from 'node:path';
-import { getDatabaseInfo } from './db/index.js';
 import { AuthError, getUser, needsSetup, setupOwner, signIn } from './services/auth.js';
 import { createSpace, getAccount, getSidebar } from './services/workspace.js';
 import { createSession, endSession, resumeSession } from './services/sessions.js';
@@ -32,7 +31,7 @@ function wrap(fn) {
   };
 }
 
-export function registerIpc({ db, dbPath, app, onAuthChange, sessionStore }) {
+export function registerIpc({ db, app, onAuthChange, sessionStore }) {
   // A remembered sign-in from the last run keeps you signed in after a restart.
   let sessionToken = sessionStore?.read() ?? null;
   let currentUserId = sessionToken ? resumeSession(db, sessionToken) : null;
@@ -86,10 +85,6 @@ export function registerIpc({ db, dbPath, app, onAuthChange, sessionStore }) {
     return true;
   });
 
-  handle('db:info', () => {
-    requireUser();
-    return getDatabaseInfo(db, dbPath);
-  });
   handle('workspace:sidebar', () => getSidebar(db, requireUser().id));
   handle('spaces:create', (input) => createSpace(db, requireUser().id, input));
 

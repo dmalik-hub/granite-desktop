@@ -1,6 +1,6 @@
 import { app, BrowserWindow, Menu, shell } from 'electron';
 import { join } from 'node:path';
-import { openDatabase } from './db/index.js';
+import { getDatabaseInfo, openDatabase } from './db/index.js';
 import { registerIpc } from './ipc.js';
 import { buildMenu } from './menu.js';
 import { createSessionStore } from './sessionStore.js';
@@ -10,7 +10,7 @@ let dbPath;
 let mainWindow = null;
 
 function setMenu(signedIn) {
-  Menu.setApplicationMenu(buildMenu({ getWindow: () => mainWindow, signedIn, dbPath }));
+  Menu.setApplicationMenu(buildMenu({ getWindow: () => mainWindow, signedIn, getDbInfo: () => getDatabaseInfo(db, dbPath) }));
 }
 
 function createWindow() {
@@ -75,7 +75,6 @@ if (!app.requestSingleInstanceLock()) {
 
     const signedIn = registerIpc({
       db,
-      dbPath,
       app,
       onAuthChange: setMenu,
       sessionStore: createSessionStore(app.getPath('userData'))

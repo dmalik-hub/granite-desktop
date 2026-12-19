@@ -7,9 +7,9 @@ import { runUpdateFromMenu } from './updater.js';
  * @param {object} opts
  * @param {() => Electron.BrowserWindow | null} opts.getWindow
  * @param {boolean} opts.signedIn
- * @param {string} opts.dbPath
+ * @param {() => {path: string, schemaVersion: number, sqliteVersion: string}} opts.getDbInfo
  */
-export function buildMenu({ getWindow, signedIn, dbPath }) {
+export function buildMenu({ getWindow, signedIn, getDbInfo }) {
   const send = (command, payload) => getWindow()?.webContents.send('menu:command', { command, payload });
   const isMac = process.platform === 'darwin';
 
@@ -75,8 +75,9 @@ export function buildMenu({ getWindow, signedIn, dbPath }) {
       submenu: [
         {
           label: 'About Granite',
-          click: () =>
-            dialog.showMessageBox(getWindow(), {
+          click: () => {
+            const info = getDbInfo();
+            return dialog.showMessageBox(getWindow(), {
               type: 'info',
               title: 'About Granite',
               message: `Granite ${app.getVersion()}`,
@@ -85,10 +86,14 @@ export function buildMenu({ getWindow, signedIn, dbPath }) {
                 `Chromium ${process.versions.chrome}`,
                 `Node.js ${process.versions.node}`,
                 '',
-                `Data: ${dbPath}`
+                'Database',
+                `File: ${info.path}`,
+                `Schema version: ${info.schemaVersion}`,
+                `SQLite ${info.sqliteVersion}`
               ].join('\n'),
               buttons: ['OK']
-            })
+            });
+          }
         }
       ]
     }

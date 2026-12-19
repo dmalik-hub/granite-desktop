@@ -235,7 +235,7 @@ function HeaderTimer({ navigate }) {
 }
 
 function Page({ route, user, account, onSignOut, navigate, dialogs, version, inboxKey, onCountsChanged, exportCsv }) {
-  if (route.page === 'home') return <HomePage user={user} account={account} />;
+  if (route.page === 'home') return <HomePage key={version} user={user} account={account} navigate={navigate} />;
   if (route.page === 'inbox') return <InboxPage navigate={navigate} onCountsChanged={onCountsChanged} refreshKey={inboxKey} />;
   if (route.page === 'replies') return <RepliesPage key={inboxKey} navigate={navigate} />;
   if (route.page === 'assigned-comments') return <AssignedCommentsPage key={inboxKey} navigate={navigate} onCountsChanged={onCountsChanged} />;
