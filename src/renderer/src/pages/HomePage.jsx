@@ -31,7 +31,7 @@ export default function HomePage({ user, account }) {
         {greeting()}, {user.firstName || user.displayName}
       </h1>
       <p className="granite-type-body-01 granite-muted">
-        {account?.businessName} · Signed in as {user.username} ({user.roleName}) · Stored on this PC
+        {account?.businessName} · Signed in as {user.username} ({user.roleName})
       </p>
 
       {error && <InlineNotification kind="error" title="Database problem" subtitle={error} hideCloseButton />}

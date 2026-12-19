@@ -18,7 +18,7 @@ export default function Attachments({ task, editable, run }) {
         )}
       </div>
       {task.attachments.length === 0 ? (
-        <p className="granite-muted granite-type-body-compact-01">No files yet. Files you attach are copied into Granite, so they stay with the task.</p>
+        <p className="granite-muted granite-type-body-compact-01">No files yet.</p>
       ) : (
         <ul className="granite-files">
           {task.attachments.map((a) => (

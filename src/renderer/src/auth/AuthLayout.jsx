@@ -14,7 +14,7 @@ export default function AuthLayout({ children }) {
           <div>
             <p className="granite-auth__name">Granite</p>
             <p className="granite-auth__tagline">
-              Projects, campaigns and client work, organised in one place. Everything stays on this PC.
+              Enter the portal to organised life.
             </p>
           </div>
         </Column>

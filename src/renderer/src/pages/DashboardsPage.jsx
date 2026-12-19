@@ -112,7 +112,7 @@ export default function DashboardsPage({ route, user, navigate }) {
         <div>
           <h1 className="granite-page__title">{dash.name}</h1>
           <p className="granite-type-body-01 granite-muted">
-            {space.id ? space.name : 'All client and internal spaces'} · Updated {timeAgo(loadedAt)} · Stored on this PC
+            {space.id ? space.name : 'All client and internal spaces'} · Updated {timeAgo(loadedAt)}
           </p>
         </div>
         <div className="granite-page__actions">
