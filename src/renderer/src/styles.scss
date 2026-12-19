@@ -17,6 +17,9 @@
 
 // Carbon UI shell left panel width: 256px (UI-shell-left-panel/style.mdx).
 $sidenav-width: shell.mini-units(32);
+// Icon rail: Carbon's side-nav rail width, 48px
+// (@carbon/styles ui-shell/side-nav/_side-nav.scss, .cds--side-nav--rail).
+$rail-width: shell.mini-units(6);
 $header-height: layout.$size-lg;
 
 html,
@@ -122,8 +125,22 @@ body,
 // ---------------------------------------------------------------------------
 // App shell
 // ---------------------------------------------------------------------------
+.granite-rail {
+  position: fixed;
+  inset-block: $header-height 0;
+  inset-inline-start: 0;
+  // Same layer as Carbon's side nav, so the rail's tooltips sit above the panel.
+  z-index: z('header');
+  display: flex;
+  flex-direction: column;
+  inline-size: $rail-width;
+  background: $background;
+  border-inline-end: 1px solid $border-subtle;
+}
+
 .granite-sidenav.cds--side-nav {
   top: $header-height;
+  left: $rail-width;
   height: calc(100% - #{$header-height});
   width: $sidenav-width;
   border-inline-end: 1px solid $border-subtle;
@@ -162,19 +179,20 @@ body,
   list-style: none;
 }
 
-.granite-spaces {
+.granite-panel__tree {
   list-style: none;
 }
 
-.granite-spaces__header {
+// Area title at the top of the panel, with its + button (Spaces, Docs...).
+.granite-panel__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: $spacing-02 $spacing-03 $spacing-02 $spacing-05;
+  padding: $spacing-05 $spacing-03 $spacing-02 $spacing-05;
   color: $text-secondary;
 }
 
-.granite-spaces .granite-sidenav__empty {
+.granite-sidenav__empty.granite-panel__empty {
   padding-left: $spacing-05;
 }
 
@@ -259,7 +277,7 @@ body,
 // The page scrolls on its own; the header and sidebar stay put.
 .granite-content.cds--content {
   position: fixed;
-  inset: $header-height 0 0 $sidenav-width;
+  inset: $header-height 0 0 ($rail-width + $sidenav-width);
   overflow-y: auto;
   margin: 0;
   // Inline space comes from Carbon's grid margin and gutters (AppShell wraps every page in <Grid>).
@@ -1807,23 +1825,8 @@ mark {
   color: $text-primary;
 }
 
-.granite-docs__layout {
-  align-items: start;
-}
 
-.granite-docs__tree {
-  position: sticky;
-  top: 0;
-  padding: $spacing-04 0;
-  background: $layer-01;
-}
 
-.granite-docs__tree-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: $spacing-05 $spacing-03;
-}
 
 .granite-docs__main {
   min-width: 0;

@@ -40,7 +40,7 @@ const remembered = (key, fallback) => {
   }
 };
 
-export default function DashboardsPage({ route, user, navigate }) {
+export default function DashboardsPage({ route, user, navigate, onListsChanged }) {
   const [list, setList] = useState(null);
   const [dashId, setDashId] = useState(route.id ?? null);
   const [range, setRange] = useState(() => remembered('granite.dashboard.range', 'month'));
@@ -65,6 +65,16 @@ export default function DashboardsPage({ route, user, navigate }) {
   useEffect(() => {
     loadList();
   }, [loadList]);
+  // A dashboard picked in the side panel; "New dashboard" (+) there.
+  useEffect(() => {
+    if (route.id) setDashId(route.id);
+  }, [route.id]);
+  // The request is cleared from the route once handled, so it can't reopen later.
+  useEffect(() => {
+    if (!route.create) return;
+    setModal('new');
+    navigate({ ...route, create: undefined });
+  }, [route, navigate]);
 
   const load = useCallback(() => {
     if (!dashId) return Promise.resolve();
@@ -126,7 +136,7 @@ export default function DashboardsPage({ route, user, navigate }) {
               items={list}
               itemToString={(d) => d?.name ?? ''}
               selectedItem={list.find((d) => d.id === dashId) ?? null}
-              onChange={({ selectedItem }) => selectedItem && setDashId(selectedItem.id)}
+              onChange={({ selectedItem }) => selectedItem && navigate({ page: 'dashboards', id: selectedItem.id })}
             />
           )}
           <Dropdown
@@ -224,7 +234,8 @@ export default function DashboardsPage({ route, user, navigate }) {
           onSaved={(d) => {
             setModal(null);
             loadList();
-            if (d?.id) setDashId(d.id);
+            onListsChanged?.();
+            if (d?.id) navigate({ page: 'dashboards', id: d.id });
             load();
           }}
         />
@@ -245,6 +256,8 @@ export default function DashboardsPage({ route, user, navigate }) {
               setDash(null);
               setDashId(null);
               loadList();
+              onListsChanged?.();
+              navigate({ page: 'dashboards' });
             } catch (e) {
               setNotice(e.message);
             }

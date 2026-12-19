@@ -4,6 +4,7 @@ import {
   Dashboard,
   Document,
   Email,
+  Grid,
   Home,
   Help,
   Search,
@@ -38,4 +39,35 @@ export const PAGES = {
 };
 
 export const TOP_NAV = ['home', 'inbox', 'replies', 'assigned-comments', 'my-tasks'];
-export const BOTTOM_NAV = ['docs', 'dashboards', 'goals', 'timesheets'];
+
+// Icon rail (ClickUp-style): each area opens its own list in the panel beside it.
+// `page` is where clicking the area's icon goes; Spaces only switches the panel.
+export const AREAS = [
+  { key: 'home', label: 'Home', icon: Home, page: 'home' },
+  { key: 'spaces', label: 'Spaces', icon: Grid, page: null },
+  { key: 'docs', label: 'Docs', icon: Document, page: 'docs' },
+  { key: 'dashboards', label: 'Dashboards', icon: Dashboard, page: 'dashboards' },
+  { key: 'goals', label: 'Goals', icon: Trophy, page: 'goals' },
+  { key: 'timesheets', label: 'Timesheets', icon: Time, page: 'timesheets' }
+];
+
+const AREA_OF_PAGE = {
+  home: 'home',
+  inbox: 'home',
+  replies: 'home',
+  'assigned-comments': 'home',
+  'my-tasks': 'home',
+  space: 'spaces',
+  folder: 'spaces',
+  project: 'spaces',
+  task: 'spaces',
+  docs: 'docs',
+  doc: 'docs',
+  dashboards: 'dashboards',
+  goals: 'goals',
+  goal: 'goals',
+  timesheets: 'timesheets'
+};
+
+/** The rail area a page belongs to, or null for pages outside the rail (search, profile, settings...). */
+export const areaOf = (page) => AREA_OF_PAGE[page] ?? null;

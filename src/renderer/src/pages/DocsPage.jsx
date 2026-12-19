@@ -1,5 +1,6 @@
 // Docs (step 3, part 4): a list of every doc by space, and the doc page
-// with its page tree, a Markdown editor and a preview.
+// with a Markdown editor and a preview. The docs tree lives in the side panel
+// (Docs area of the icon rail).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Breadcrumb, BreadcrumbItem, Button, Checkbox, ContentSwitcher, FeatureFlags, InlineNotification, Link, Modal, OverflowMenu, OverflowMenuItem, Select, SelectItem, SkeletonText, Stack, Switch, TextArea, TextInput, Tile, TreeNode, TreeView, Grid, Column } from '@carbon/react';
 import { Add, Document, DocumentAdd } from '@carbon/icons-react';
@@ -33,7 +34,7 @@ function DocNodes({ list, children }) {
   });
 }
 
-function DocTree({ docs, selected, onOpen }) {
+export function DocTree({ docs, selected, onOpen }) {
   const { spaces, children } = useMemo(() => buildTree(docs), [docs]);
   if (!docs.length) return null;
   return (
@@ -61,15 +62,27 @@ function DocTree({ docs, selected, onOpen }) {
   );
 }
 
-export default function DocsPage({ route, navigate }) {
+export default function DocsPage({ route, navigate, onListsChanged }) {
   const [list, setList] = useState(null);
   const [error, setError] = useState(null);
   const [creating, setCreating] = useState(null); // { parentId? }
 
+  // Reloads this page's list; after a change (onChanged) the side panel's docs list reloads too.
   const loadList = useCallback(() => api.docs().then(setList).catch((e) => setError(e.message)), []);
+  const changed = useCallback(() => {
+    loadList();
+    onListsChanged?.();
+  }, [loadList, onListsChanged]);
   useEffect(() => {
     loadList();
   }, [loadList]);
+  // "New doc" (+) in the side panel.
+  // The request is cleared from the route once handled, so it can't reopen later.
+  useEffect(() => {
+    if (!route.create || !list) return;
+    if (list.canCreate) setCreating({});
+    navigate({ ...route, create: undefined });
+  }, [route, list, navigate]);
 
   const open = (id) => navigate({ page: 'doc', id });
 
@@ -82,33 +95,19 @@ export default function DocsPage({ route, navigate }) {
       {error && <InlineNotification kind="error" title="Something went wrong" subtitle={error} lowContrast onClose={() => setError(null)} />}
       {!list && !error && <SkeletonText paragraph lineCount={4} />}
       {list && (
-        <Grid withRowGap className="granite-docs__layout">
-          <Column sm={4} md={8} lg={4}>
-          <aside className="granite-docs__tree" aria-label="All docs">
-            <div className="granite-docs__tree-head">
-              <h2 className="granite-section__title">Docs</h2>
-              {list.canCreate && (
-                <Button kind="ghost" size="sm" hasIconOnly renderIcon={Add} iconDescription="New doc" tooltipPosition="left" onClick={() => setCreating({})} />
-              )}
-            </div>
-            <DocTree docs={list.docs} selected={route.page === 'doc' ? route.id : null} onOpen={open} />
-            {!list.docs.length && <p className="granite-type-body-compact-01 granite-muted">No docs yet.</p>}
-          </aside>
-          </Column>
-          <Column sm={4} md={8} lg={12} className="granite-docs__main">
-            {route.page === 'doc' ? (
-              <DocEditor
-                key={route.id}
-                id={route.id}
-                navigate={navigate}
-                onChanged={loadList}
-                onAddPage={(parentId) => setCreating({ parentId })}
-              />
-            ) : (
-              <DocsHome list={list} onOpen={open} onCreate={() => setCreating({})} />
-            )}
-          </Column>
-        </Grid>
+        <div className="granite-docs__main">
+          {route.page === 'doc' ? (
+            <DocEditor
+              key={route.id}
+              id={route.id}
+              navigate={navigate}
+              onChanged={changed}
+              onAddPage={(parentId) => setCreating({ parentId })}
+            />
+          ) : (
+            <DocsHome list={list} onOpen={open} onCreate={() => setCreating({})} />
+          )}
+        </div>
       )}
       {creating && list && (
         <NewDocModal
@@ -117,7 +116,7 @@ export default function DocsPage({ route, navigate }) {
           onClose={() => setCreating(null)}
           onSaved={(doc) => {
             setCreating(null);
-            loadList();
+            changed();
             open(doc.id);
           }}
         />

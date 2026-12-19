@@ -49,7 +49,7 @@ function goalDates(g) {
 }
 
 /** All goals the user can see, with progress. */
-export default function GoalsPage({ user, navigate }) {
+export default function GoalsPage({ route, user, navigate, onListsChanged }) {
   const [goals, setGoals] = useState(null);
   const [error, setError] = useState(null);
   const [creating, setCreating] = useState(false);
@@ -59,6 +59,13 @@ export default function GoalsPage({ user, navigate }) {
   useEffect(() => {
     load();
   }, [load]);
+  // "New goal" (+) in the side panel.
+  // The request is cleared from the route once handled, so it can't reopen later.
+  useEffect(() => {
+    if (!route?.create) return;
+    if (canCreate) setCreating(true);
+    navigate({ ...route, create: undefined });
+  }, [route, canCreate, navigate]);
 
   return (
     <div className="granite-page">
@@ -130,6 +137,7 @@ export default function GoalsPage({ user, navigate }) {
           onClose={() => setCreating(false)}
           onSaved={(g) => {
             setCreating(false);
+            onListsChanged?.();
             navigate({ page: 'goal', id: g.id });
           }}
         />
@@ -139,7 +147,7 @@ export default function GoalsPage({ user, navigate }) {
 }
 
 /** One goal: its targets, with updates and edits. */
-export function GoalPage({ route, navigate, user }) {
+export function GoalPage({ route, navigate, user, onListsChanged }) {
   const [goal, setGoal] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -274,6 +282,7 @@ export function GoalPage({ route, navigate, user }) {
           onSaved={(g) => {
             setModal(null);
             setGoal(g);
+            onListsChanged?.();
           }}
         />
       )}
@@ -315,6 +324,7 @@ export function GoalPage({ route, navigate, user }) {
             if (what === 'goal') {
               try {
                 await api.deleteGoal(goal.id);
+                onListsChanged?.();
                 navigate({ page: 'goals' });
               } catch (e) {
                 setNotice(e.message);

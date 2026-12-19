@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Content, Header, HeaderGlobalAction, HeaderGlobalBar, HeaderName, SkipToContent, Theme, ToastNotification, Grid, Column } from '@carbon/react';
 import { Help, Notification, Search as SearchIcon, StopFilledAlt, Time, UserAvatar } from '@carbon/icons-react';
 import Sidebar from './Sidebar.jsx';
+import Rail from './Rail.jsx';
+import { areaOf } from '../routes.js';
 import CreateSpaceModal from './CreateSpaceModal.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import PlaceholderPage from '../pages/PlaceholderPage.jsx';
@@ -29,6 +31,30 @@ export default function AppShell({ user, account, onSignOut }) {
   const [sidebar, setSidebar] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
   const searchRef = useRef(null);
+
+  // Icon rail area: follows the page (a project opens Spaces, a doc opens Docs...);
+  // pages outside the rail (search, profile, settings) keep the current area.
+  const [area, setArea] = useState('home');
+  useEffect(() => {
+    const next = areaOf(route.page);
+    if (next) setArea(next);
+  }, [route.page]);
+  const pickArea = (a) => {
+    setArea(a.key);
+    if (a.page) setRoute({ page: a.page });
+  };
+  // The search box lives in the Home panel: open it, then focus the box.
+  const [searchTick, setSearchTick] = useState(0);
+  const focusSearch = useCallback(() => {
+    setArea('home');
+    setSearchTick((t) => t + 1);
+  }, []);
+  useEffect(() => {
+    if (searchTick) searchRef.current?.focus();
+  }, [searchTick]);
+  // Bumped when docs, goals or dashboards change, so the panel's list reloads.
+  const [listsKey, setListsKey] = useState(0);
+  const listsChanged = useCallback(() => setListsKey((k) => k + 1), []);
 
   const refresh = useCallback(() => api.sidebar().then(setSidebar).catch(console.error), []);
   useEffect(() => {
@@ -86,7 +112,7 @@ export default function AppShell({ user, account, onSignOut }) {
         if (command === 'navigate') setRoute({ page: payload });
         if (command === 'new-space' && canCreateSpace) setCreateOpen(true);
         if (command === 'sign-out') onSignOut();
-        if (command === 'focus-search') searchRef.current?.focus();
+        if (command === 'focus-search') focusSearch();
         if (command === 'inbox-changed') {
           refresh();
           setInboxKey((k) => k + 1);
@@ -95,7 +121,7 @@ export default function AppShell({ user, account, onSignOut }) {
         if (command === 'export-tasks') exportCsv(() => api.exportTasks({ type: 'all' }));
         if (command === 'export-time') exportCsv(() => api.exportTime({}));
       }),
-    [canCreateSpace, onSignOut, refresh, exportCsv]
+    [canCreateSpace, onSignOut, refresh, exportCsv, focusSearch]
   );
 
   const unread = sidebar?.counts?.inbox ?? 0;
@@ -119,7 +145,7 @@ export default function AppShell({ user, account, onSignOut }) {
           </HeaderName>
           <HeaderGlobalBar>
             <HeaderTimer navigate={setRoute} />
-            <HeaderGlobalAction aria-label="Search" onClick={() => searchRef.current?.focus()}>
+            <HeaderGlobalAction aria-label="Search" onClick={focusSearch}>
               <SearchIcon size={20} />
             </HeaderGlobalAction>
             <HeaderGlobalAction
@@ -145,10 +171,13 @@ export default function AppShell({ user, account, onSignOut }) {
         </Header>
       </Theme>
 
+      <Rail area={area} onPick={pickArea} />
       <Sidebar
         user={user}
         account={account}
         sidebar={sidebar}
+        area={area}
+        listsKey={`${listsKey}:${version}`}
         route={route}
         navigate={setRoute}
         onCreateSpace={() => setCreateOpen(true)}
@@ -172,6 +201,7 @@ export default function AppShell({ user, account, onSignOut }) {
             version={version}
             inboxKey={inboxKey}
             onCountsChanged={refresh}
+            onListsChanged={listsChanged}
             exportCsv={exportCsv}
           />
             </Column>
@@ -234,21 +264,21 @@ function HeaderTimer({ navigate }) {
   );
 }
 
-function Page({ route, user, account, onSignOut, navigate, dialogs, version, inboxKey, onCountsChanged, exportCsv }) {
+function Page({ route, user, account, onSignOut, navigate, dialogs, version, inboxKey, onCountsChanged, onListsChanged, exportCsv }) {
   if (route.page === 'home') return <HomePage key={version} user={user} account={account} navigate={navigate} />;
   if (route.page === 'inbox') return <InboxPage navigate={navigate} onCountsChanged={onCountsChanged} refreshKey={inboxKey} />;
   if (route.page === 'replies') return <RepliesPage key={inboxKey} navigate={navigate} />;
   if (route.page === 'assigned-comments') return <AssignedCommentsPage key={inboxKey} navigate={navigate} onCountsChanged={onCountsChanged} />;
   if (route.page === 'my-tasks') return <MyTasksPage key={`${version}:${inboxKey}`} navigate={navigate} />;
   if (route.page === 'search') return <SearchPage key={route.query ?? ''} route={route} navigate={navigate} />;
-  if (route.page === 'docs' || route.page === 'doc') return <DocsPage key={version} route={route} navigate={navigate} />;
+  if (route.page === 'docs' || route.page === 'doc') return <DocsPage key={version} route={route} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'profile') {
     return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
   }
   if (route.page === 'templates') return <TemplatesPage key={version} navigate={navigate} />;
-  if (route.page === 'dashboards') return <DashboardsPage key={version} route={route} user={user} navigate={navigate} />;
-  if (route.page === 'goals') return <GoalsPage key={version} user={user} navigate={navigate} />;
-  if (route.page === 'goal') return <GoalPage key={route.id} route={route} user={user} navigate={navigate} />;
+  if (route.page === 'dashboards') return <DashboardsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
+  if (route.page === 'goals') return <GoalsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
+  if (route.page === 'goal') return <GoalPage key={route.id} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'timesheets') return <TimesheetsPage key={version} user={user} navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
     return (
