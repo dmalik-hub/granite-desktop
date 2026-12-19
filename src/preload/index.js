@@ -161,6 +161,15 @@ contextBridge.exposeInMainWorld('granite', {
     pickImport: (projectId) => call('csv:pickImport', projectId),
     import: (token, mapping) => call('csv:import', token, mapping)
   },
+  updates: {
+    cancel: () => ipcRenderer.invoke('update:cancel'),
+    /** Download progress from Help > Update app. Returns a function that stops listening. */
+    onStatus: (callback) => {
+      const listener = (_event, status) => callback(status);
+      ipcRenderer.on('update:status', listener);
+      return () => ipcRenderer.removeListener('update:status', listener);
+    }
+  },
   /** Listen for native menu commands. Returns a function that stops listening. */
   onMenuCommand: (callback) => {
     const listener = (_event, message) => callback(message);

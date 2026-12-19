@@ -2056,3 +2056,24 @@ mark {
 .granite-doc__modes {
   width: 22rem;
 }
+
+// Help > Update app download panel (bottom-right, above everything).
+.granite-update {
+  position: fixed;
+  z-index: 9500;
+  inset-block-end: $spacing-05;
+  inset-inline-end: $spacing-05;
+  width: 24rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.granite-update__tile {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+}
+
+.granite-update__actions {
+  display: flex;
+  justify-content: flex-end;
+}
