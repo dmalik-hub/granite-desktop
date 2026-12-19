@@ -279,7 +279,7 @@ function FieldForm({ field, locations, onCancel, onSaved }) {
                   value={o.label}
                   onChange={(e) => setOption(i, { label: e.target.value })}
                 />
-                <Select id={`option-color-${i}`} labelText={`Option ${i + 1} colour`} hideLabel value={o.color} onChange={(e) => setOption(i, { color: e.target.value })}>
+                <Select id={`option-color-${i}`} labelText={`Option ${i + 1} color`} hideLabel value={o.color} onChange={(e) => setOption(i, { color: e.target.value })}>
                   {COLORS.map(([k, v]) => (
                     <SelectItem key={k} value={k} text={v} />
                   ))}
