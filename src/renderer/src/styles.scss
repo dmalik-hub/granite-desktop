@@ -220,7 +220,7 @@ body,
   background: $interactive;
   color: $text-on-color;
   @include type-style('label-02');
-  font-weight: 600;
+  @include font-weight('semibold');
 }
 
 // Unread dot on the header bell.
@@ -296,8 +296,7 @@ body,
 }
 
 .granite-tile-value {
-  font-size: 2rem;
-  line-height: 1.2;
+  @include type-style('heading-05');
   margin-top: 0.5rem;
 }
 
@@ -490,7 +489,7 @@ body,
   height: 1.5rem;
   border: 2px solid $layer-01;
   @include type-style('label-01');
-  font-weight: 600;
+  @include font-weight('semibold');
 }
 
 .granite-avatars__more {
@@ -752,7 +751,7 @@ body,
 
 .granite-mention {
   color: $link-primary;
-  font-weight: 600;
+  @include font-weight('semibold');
 }
 
 .granite-mentionbox {
