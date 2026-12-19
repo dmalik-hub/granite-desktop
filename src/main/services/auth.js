@@ -1,5 +1,5 @@
 // Local accounts: first-run setup, sign in and permission checks.
-// Pure functions over a better-sqlite3 handle so they can be tested in Node.
+// Pure functions over a database handle (src/main/db/sqlite.js) so they can be tested in Node.
 import { randomUUID } from 'node:crypto';
 import { hashPassword, verifyPassword, MIN_PASSWORD_LENGTH } from './passwords.js';
 

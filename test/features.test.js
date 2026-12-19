@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID as id } from 'node:crypto';
-import Database from 'better-sqlite3';
+import Database from '../src/main/db/sqlite.js';
 import { openDatabase } from '../src/main/db/index.js';
 import { migrate, currentVersion } from '../src/main/db/migrate.js';
 import { migrations } from '../src/main/db/migrations/index.js';

@@ -10,10 +10,10 @@ Granite is an offline Windows desktop app for organising internal and client mar
 
 ### 1. Install the tools (one time)
 
-- **Node.js 22 LTS or newer**: download the Windows installer from [nodejs.org](https://nodejs.org/) and keep the default options.
+- **Node.js 24 LTS** (22.13 or newer also works): download the Windows installer from [nodejs.org](https://nodejs.org/) and keep the default options.
 - **Git**: from [git-scm.com](https://git-scm.com/download/win).
 
-No Visual Studio or C++ build tools are needed; the SQLite driver ships ready-made Windows binaries.
+No Python, Visual Studio or C++ build tools are needed. Granite uses the SQLite engine built into Node.js and Electron (`node:sqlite`), so there is nothing native to compile.
 
 ### 2. Get the code
 
@@ -31,7 +31,7 @@ npm install
 npm start
 ```
 
-A Granite window opens.
+A Granite window opens. (The very first `npm start` downloads the Electron runtime, about 100 MB, so it takes a minute.)
 
 **First run:** you see **Set up Granite**. Enter your business name (this becomes the workspace name), your name, a username and a password of at least 8 characters, then click **Create workspace**. This creates the account holder profile and you as the **Owner**, and signs you in.
 
@@ -109,7 +109,7 @@ test/              Tests (node:test)
 
 - [Electron](https://www.electronjs.org/) desktop shell, built with [electron-vite](https://electron-vite.org/)
 - [React](https://react.dev/) and [Carbon](https://github.com/carbon-design-system/carbon) (`@carbon/react`, `@carbon/icons-react`)
-- [SQLite](https://sqlite.org/) through [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
+- [SQLite](https://sqlite.org/) through Node's built-in [`node:sqlite`](https://nodejs.org/api/sqlite.html) (wrapped in `src/main/db/sqlite.js`)
 
 The UI runs with `contextIsolation` and `sandbox` on; it can only reach data through the functions in `src/preload/index.js`.
 
