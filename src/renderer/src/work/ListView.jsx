@@ -64,7 +64,7 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
       <Fragment key={t.id}>
         <TableRow className={depth ? 'granite-row granite-row--sub' : 'granite-row'}>
           <TableCell>
-            <div className="granite-row__name" style={{ paddingInlineStart: depth ? '2.5rem' : 0 }}>
+            <div className={depth ? 'granite-row__name granite-row__name--sub' : 'granite-row__name'}>
               {subs.length > 0 ? (
                 <IconButton
                   kind="ghost"

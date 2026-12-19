@@ -1,22 +1,6 @@
 // My Tasks ("My Work") and reminders (step 3, part 4).
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  Button,
-  IconButton,
-  InlineNotification,
-  Link,
-  Modal,
-  SkeletonText,
-  Stack,
-  TextArea,
-  TextInput,
-  Tile,
-  TimePicker,
-  TimePickerSelect,
-  SelectItem
-} from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, IconButton, InlineNotification, Link, Modal, SkeletonText, Stack, TextArea, TextInput, Tile, TimePicker, TimePickerSelect, SelectItem, Grid, Column } from '@carbon/react';
 import { Alarm, Checkmark, Task, TrashCan } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import DateField from '../work/DateField.jsx';
@@ -88,8 +72,8 @@ export default function MyTasksPage({ navigate }) {
       {!data && !error && <SkeletonText paragraph lineCount={5} />}
 
       {data && (
-        <div className="granite-mywork">
-          <div className="granite-mywork__tasks">
+        <Grid withRowGap className="granite-mywork">
+          <Column sm={4} md={8} lg={11} className="granite-mywork__tasks">
             {!groups.length && (
               <Tile className="granite-empty">
                 <Task size={32} className="granite-empty__icon" aria-hidden="true" />
@@ -129,8 +113,9 @@ export default function MyTasksPage({ navigate }) {
                 </ul>
               </section>
             ))}
-          </div>
+          </Column>
 
+          <Column sm={4} md={8} lg={5}>
           <Tile className="granite-mywork__reminders">
             <h2 className="granite-section__title">Reminders</h2>
             {!data.reminders.length && <p className="granite-type-body-compact-01 granite-muted">No reminders. Add one here or from a task’s ⋯ menu.</p>}
@@ -173,7 +158,8 @@ export default function MyTasksPage({ navigate }) {
               })}
             </ul>
           </Tile>
-        </div>
+          </Column>
+        </Grid>
       )}
 
       {reminderOpen && (

@@ -5,9 +5,9 @@ import { randomUUID } from 'node:crypto';
 import { readFile, stat, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { join } from 'node:path';
-import { getDatabaseInfo } from './db/index.js';
 import { AuthError, getUser, needsSetup, setupOwner, signIn } from './services/auth.js';
 import { createSpace, getAccount, getSidebar } from './services/workspace.js';
+import { createSession, endSession, resumeSession } from './services/sessions.js';
 import * as work from './services/work.js';
 import * as planning from './services/planning.js';
 import * as tracking from './services/tracking.js';
@@ -31,19 +31,32 @@ function wrap(fn) {
   };
 }
 
-export function registerIpc({ db, dbPath, app, onAuthChange }) {
-  let currentUserId = null;
+export function registerIpc({ db, app, onAuthChange, sessionStore }) {
+  // A remembered sign-in from the last run keeps you signed in after a restart.
+  let sessionToken = sessionStore?.read() ?? null;
+  let currentUserId = sessionToken ? resumeSession(db, sessionToken) : null;
+  if (sessionToken && !currentUserId) {
+    sessionStore.clear();
+    sessionToken = null;
+  }
 
   const requireUser = () => {
     const user = currentUserId && getUser(db, currentUserId);
     if (!user || user.status !== 'active') {
-      currentUserId = null;
+      if (currentUserId) setUser(null);
       throw new AuthError('Please sign in again.');
     }
     return user;
   };
 
   const setUser = (id) => {
+    if (sessionToken) endSession(db, sessionToken);
+    sessionToken = null;
+    sessionStore?.clear();
+    if (id && sessionStore) {
+      sessionToken = createSession(db, id);
+      sessionStore.write(sessionToken);
+    }
     currentUserId = id;
     onAuthChange(!!id);
   };
@@ -72,10 +85,6 @@ export function registerIpc({ db, dbPath, app, onAuthChange }) {
     return true;
   });
 
-  handle('db:info', () => {
-    requireUser();
-    return getDatabaseInfo(db, dbPath);
-  });
   handle('workspace:sidebar', () => getSidebar(db, requireUser().id));
   handle('spaces:create', (input) => createSpace(db, requireUser().id, input));
 
@@ -286,4 +295,6 @@ export function registerIpc({ db, dbPath, app, onAuthChange }) {
   };
   setTimeout(tick, 5000);
   setInterval(tick, 60 * 1000);
+
+  return !!currentUserId;
 }

@@ -7,5 +7,6 @@ import m003 from './003_folders.js';
 import m004 from './004_step3_features.js';
 import m005 from './005_dashboard_widgets.js';
 import m006 from './006_mentions_resolved.js';
+import m007 from './007_sessions.js';
 
-export const migrations = [m001, m002, m003, m004, m005, m006];
+export const migrations = [m001, m002, m003, m004, m005, m006, m007];
