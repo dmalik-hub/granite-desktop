@@ -116,6 +116,7 @@ export default function AppShell({ user, account, onSignOut }) {
         <Header aria-label="Granite">
           <SkipToContent />
           <HeaderName
+            className="granite-header-name"
             href="#"
             prefix=""
             onClick={(e) => {
@@ -123,7 +124,7 @@ export default function AppShell({ user, account, onSignOut }) {
               setRoute({ page: 'home' });
             }}
           >
-            <img src={logoUrl} alt="" width={24} height={24} className="granite-header-logo" />
+            <img src={logoUrl} alt="" width={20} height={20} className="granite-header-logo" />
             Granite
           </HeaderName>
           <HeaderGlobalBar>

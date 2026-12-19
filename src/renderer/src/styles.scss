@@ -7,9 +7,13 @@
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
 @use '@carbon/react/scss/motion' as *;
+@use '@carbon/react/scss/utilities' as *;
+@use '@carbon/react/scss/breakpoint' as *;
+@use '@carbon/react/scss/border-radius' as *;
+@use '@carbon/layout' as layout;
 
 $sidenav-width: 16rem;
-$header-height: 3rem;
+$header-height: layout.$size-lg;
 
 html,
 body,
@@ -62,19 +66,31 @@ body,
 // The Granite logo is used as supplied (assets/brand): never recoloured or cropped.
 .granite-auth__logo {
   display: block;
-  width: 4rem;
-  height: 4rem;
+  width: layout.$size-xl;
+  height: layout.$size-xl;
+}
+
+// Carbon's HeaderName wraps its children in one span: lay that span out as a
+// centred row so the logo and the name share the header's centre line.
+.cds--header__name.granite-header-name {
+  @include font-weight('regular');
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-03;
+  }
 }
 
 .granite-header-logo {
   flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-inline-end: $spacing-03;
+  width: layout.$icon-size-02;
+  height: layout.$icon-size-02;
 }
 
 .granite-auth__name {
   @include type-style('fluid-display-02', true);
+  @include font-weight('regular');
   margin-bottom: $spacing-05;
 }
 
@@ -141,7 +157,7 @@ body,
 .granite-sidenav__empty {
   @include type-style('helper-text-01');
   color: $text-secondary;
-  padding: $spacing-03 $spacing-05 $spacing-03 3rem;
+  padding: $spacing-03 $spacing-05 $spacing-03 $spacing-09;
   list-style: none;
 }
 
@@ -187,7 +203,7 @@ body,
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid $focus;
+    @include focus-outline('outline');
   }
 }
 
@@ -214,8 +230,8 @@ body,
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: layout.$size-sm;
+  height: layout.$size-sm;
   border-radius: 50%;
   background: $interactive;
   color: $text-on-color;
@@ -230,10 +246,10 @@ body,
   &::after {
     content: '';
     position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    width: 0.5rem;
-    height: 0.5rem;
+    top: $spacing-04;
+    right: $spacing-04;
+    width: $spacing-03;
+    height: $spacing-03;
     border-radius: 50%;
     background: $support-error;
   }
@@ -278,8 +294,8 @@ body,
   margin: $spacing-05 0;
 
   .granite-initials {
-    width: 4rem;
-    height: 4rem;
+    width: layout.$size-xl;
+    height: layout.$size-xl;
     @include type-style('heading-04');
   }
 
@@ -291,13 +307,13 @@ body,
 .granite-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: 1rem;
-  margin: 1.5rem 0;
+  gap: $spacing-05;
+  margin: $spacing-06 0;
 }
 
 .granite-tile-value {
   @include type-style('heading-05');
-  margin-top: 0.5rem;
+  margin-top: $spacing-03;
 }
 
 // ---------------------------------------------------------------------------
@@ -344,8 +360,8 @@ body,
 .granite-status__swatch {
   display: inline-block;
   flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: $spacing-04;
+  height: $spacing-04;
 }
 
 .granite-status__name {
@@ -394,7 +410,7 @@ body,
 }
 
 .granite-col-actions {
-  width: 3rem;
+  width: layout.$size-lg;
 }
 
 .granite-group__table td {
@@ -409,10 +425,14 @@ body,
   min-width: 0;
 }
 
+.granite-row__name--sub {
+  padding-inline-start: $spacing-08;
+}
+
 .granite-row__spacer {
   display: inline-block;
   flex: none;
-  width: 2rem;
+  width: layout.$size-sm;
 }
 
 .granite-row--add td {
@@ -434,8 +454,7 @@ body,
   }
 
   &:focus-visible {
-    outline: 2px solid $focus;
-    outline-offset: 1px;
+    @include focus-outline('outline');
   }
 }
 
@@ -480,13 +499,13 @@ body,
   align-items: center;
 
   .granite-initials + .granite-initials {
-    margin-inline-start: -0.25rem;
+    margin-inline-start: -$spacing-02;
   }
 }
 
 .granite-initials--sm {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: layout.$size-xs;
+  height: layout.$size-xs;
   border: 2px solid $layer-01;
   @include type-style('label-01');
   @include font-weight('semibold');
@@ -760,13 +779,13 @@ body,
 
 .granite-mentions {
   position: absolute;
-  z-index: 10;
+  z-index: z('dropdown');
   inset-inline-start: 0;
   min-width: 16rem;
   margin: 0;
   padding: $spacing-02 0;
   background: $layer-01;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  @include box-shadow;
   list-style: none;
 }
 
@@ -778,8 +797,8 @@ body,
   cursor: pointer;
 
   .granite-initials {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: layout.$size-xs;
+    height: layout.$size-xs;
     @include type-style('label-01');
   }
 }
@@ -992,16 +1011,14 @@ body,
 
 .granite-cal__day--over,
 .granite-cal__side--over.cds--tile {
-  background: $highlight;
-  outline: 2px dashed $interactive;
-  outline-offset: -2px;
+  @include focus-outline('outline');
 }
 
 .granite-cal__date {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 1.5rem;
+  min-height: layout.$size-xs;
   padding-inline-start: $spacing-02;
 }
 
@@ -1012,11 +1029,11 @@ body,
 .granite-cal__day--today .granite-cal__num {
   display: inline-grid;
   place-items: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
+  min-width: layout.$size-xs;
+  height: layout.$size-xs;
   padding: 0 $spacing-02;
   margin-inline-start: -$spacing-02;
-  border-radius: 0.75rem;
+  border-radius: $border-radius-max;
   color: $text-on-color;
   background: $interactive;
 }
@@ -1058,8 +1075,7 @@ body,
   }
 
   &:focus {
-    outline: 2px solid $focus;
-    outline-offset: -2px;
+    @include focus-outline('outline');
   }
 
   &[draggable='true'] {
@@ -1091,7 +1107,7 @@ body,
 }
 
 .granite-cal__more.cds--btn {
-  min-height: 1.5rem;
+  min-height: layout.$size-xs;
   margin-top: $spacing-01;
   padding-block: 0;
 }
@@ -1247,8 +1263,7 @@ body,
   touch-action: none;
 
   &:focus {
-    outline: 2px solid $focus;
-    outline-offset: 1px;
+    @include focus-outline('outline');
   }
 }
 
@@ -1258,7 +1273,7 @@ body,
 
 .granite-gantt__bar--drag {
   cursor: grabbing;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  @include box-shadow;
 }
 
 .granite-gantt__handle {
@@ -1549,7 +1564,7 @@ body,
 }
 
 // Below the large breakpoint, charts take half the row and numbers a quarter.
-@media (max-width: 1311px) {
+@include breakpoint-down('xlg') {
   .granite-widget--w3:not(.granite-dash-grid__item--number),
   .granite-widget--w6 {
     grid-column: span 6;
@@ -1633,8 +1648,8 @@ body,
 }
 
 .granite-legend-list__swatch {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: $spacing-04;
+  height: $spacing-04;
   flex: none;
 }
 
@@ -2022,7 +2037,7 @@ mark {
 
 .granite-toast {
   position: fixed;
-  z-index: 9000;
+  z-index: z('modal');
   inset-block-end: $spacing-05;
   inset-inline-end: $spacing-05;
 }
@@ -2059,11 +2074,11 @@ mark {
 // Help > Update app download panel (bottom-right, above everything).
 .granite-update {
   position: fixed;
-  z-index: 9500;
+  z-index: z('dropdown');
   inset-block-end: $spacing-05;
   inset-inline-end: $spacing-05;
   width: 24rem;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  @include box-shadow;
 }
 
 .granite-update__tile {

@@ -82,7 +82,7 @@ export function TaskMeta({ task }) {
     <span className="granite-meta">
       {bits.map(([Icon, n, label]) => (
         <span key={label} className="granite-meta__item" title={label}>
-          <Icon size={14} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
           <span aria-hidden="true">{n}</span>
           <span className="cds--visually-hidden">{label}</span>
         </span>

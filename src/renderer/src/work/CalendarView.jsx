@@ -90,7 +90,7 @@ export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpd
           <span className={`granite-cal__task-title${st?.category === 'done' || st?.category === 'closed' ? ' granite-cal__task-title--done' : ''}`}>
             {t.title}
           </span>
-          {t.repeats && <Renew size={12} aria-label="Repeats" className="granite-cal__icon" />}
+          {t.repeats && <Renew size={16} aria-label="Repeats" className="granite-cal__icon" />}
           {late && <span className="cds--visually-hidden">Overdue</span>}
         </button>
       </li>

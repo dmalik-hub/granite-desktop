@@ -292,7 +292,7 @@ export default function TimelineView({ data, showProject, onOpen, onUpdate }) {
                       </button>
                       <span className="granite-gantt__label" style={{ top: i * ROW, left: g.x + g.w + 8, height: ROW }} aria-hidden="true">
                         {t.title}
-                        {t.repeats && <Renew size={12} className="granite-cal__icon" />}
+                        {t.repeats && <Renew size={16} className="granite-cal__icon" />}
                       </span>
                     </>
                   )}
