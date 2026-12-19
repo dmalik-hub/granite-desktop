@@ -5,6 +5,7 @@ import { CrumbLink } from './PlaceholderPage.jsx';
 import { addDays, dayTitle, formatDuration, mondayOf, today } from '../work/format.js';
 import { useTimer } from '../shell/timer.jsx';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 const cell = (seconds) => (seconds ? formatDuration(seconds) : '–');
 
@@ -53,6 +54,7 @@ export default function TimesheetsPage({ user, navigate }) {
           </p>
         </div>
         <div className="granite-page__actions">
+          <HelpLink topic="time" section="timesheets" navigate={navigate} />
           {sheet?.people.length > 0 && (
             <Dropdown
               id="timesheet-person"

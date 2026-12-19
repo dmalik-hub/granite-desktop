@@ -5,6 +5,7 @@ import { CrumbLink } from './PlaceholderPage.jsx';
 import DateField from '../work/DateField.jsx';
 import { shortDate } from '../work/format.js';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 /** Health of a goal as a Carbon tag. */
 export const HEALTH = {
@@ -78,13 +79,14 @@ export default function GoalsPage({ route, user, navigate, onListsChanged }) {
           <h1 className="granite-page__title">Goals</h1>
           <p className="granite-type-body-01 granite-muted">Each goal has targets: numbers, money, done or not done, or a set of tasks.</p>
         </div>
-        {canCreate && (
-          <div className="granite-page__actions">
+        <div className="granite-page__actions">
+          {canCreate && (
             <Button renderIcon={Add} onClick={() => setCreating(true)}>
               New goal
             </Button>
-          </div>
-        )}
+          )}
+          <HelpLink topic="goals-dashboards" section="goals" navigate={navigate} />
+        </div>
       </div>
 
       {error && <InlineNotification kind="error" title="Something went wrong" subtitle={error} lowContrast onClose={() => setError(null)} />}

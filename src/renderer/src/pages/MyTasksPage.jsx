@@ -7,6 +7,7 @@ import DateField from '../work/DateField.jsx';
 import { PriorityTag, StatusLabel } from '../work/TaskBits.jsx';
 import { addDays, mondayOf, shortDate, today } from '../work/format.js';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 /** Which My Tasks group a task belongs to. */
 function groupOf(t, now) {
@@ -65,6 +66,7 @@ export default function MyTasksPage({ navigate }) {
           <Button kind="tertiary" renderIcon={Alarm} onClick={() => setReminderOpen(true)}>
             New reminder
           </Button>
+          <HelpLink topic="inbox" section="my-tasks" navigate={navigate} />
         </div>
       </div>
 

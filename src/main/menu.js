@@ -64,6 +64,8 @@ export function buildMenu({ getWindow, signedIn, getDbInfo }) {
     {
       label: '&Help',
       submenu: [
+        { label: 'Granite manual', accelerator: 'F1', enabled: signedIn, click: () => send('open-manual') },
+        { type: 'separator' },
         { label: 'Update app…', click: () => runUpdateFromMenu(getWindow) },
         { type: 'separator' },
         { label: 'Open data folder', click: () => shell.openPath(app.getPath('userData')) },

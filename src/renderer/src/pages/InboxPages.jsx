@@ -18,6 +18,7 @@ import { CrumbLink } from './PlaceholderPage.jsx';
 import Initials from '../shell/Initials.jsx';
 import { timeAgo } from '../work/format.js';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 const TYPE_LABELS = {
   assigned: 'Assigned',
@@ -33,7 +34,7 @@ const TYPE_LABELS = {
 };
 const TYPE_TAGS = { overdue: 'red', due_soon: 'magenta', reminder: 'purple', mentioned: 'blue', assigned: 'teal', automation: 'cool-gray' };
 
-function PageHead({ title, description, navigate, actions }) {
+function PageHead({ title, description, navigate, actions, help = 'inbox' }) {
   return (
     <>
       <Breadcrumb noTrailingSlash aria-label="Location">
@@ -45,7 +46,10 @@ function PageHead({ title, description, navigate, actions }) {
           <h1 className="granite-page__title">{title}</h1>
           <p className="granite-type-body-01 granite-muted">{description}</p>
         </div>
-        {actions && <div className="granite-page__actions">{actions}</div>}
+        <div className="granite-page__actions">
+          {actions}
+          <HelpLink topic="inbox" section={help} navigate={navigate} />
+        </div>
       </div>
     </>
   );
@@ -243,7 +247,7 @@ export function RepliesPage({ navigate }) {
   }, []);
   return (
     <div className="granite-page">
-      <PageHead title="Replies" description="New comments on tasks you created, are assigned to or commented on." navigate={navigate} />
+      <PageHead help="replies" title="Replies" description="New comments on tasks you created, are assigned to or commented on." navigate={navigate} />
       {error && <InlineNotification kind="error" title="Something went wrong" subtitle={error} lowContrast hideCloseButton />}
       {!items && !error && <SkeletonText paragraph lineCount={4} />}
       {items && !items.length && (
@@ -282,6 +286,7 @@ export function AssignedCommentsPage({ navigate, onCountsChanged }) {
   return (
     <div className="granite-page">
       <PageHead
+        help="replies"
         title="Assigned comments"
         description="Comments that @mention you. Mark one done when you have dealt with it."
         navigate={navigate}
