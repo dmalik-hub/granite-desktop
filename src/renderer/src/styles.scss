@@ -3,6 +3,12 @@
   $font-path: '@ibm/plex'
 );
 @use '@carbon/react';
+@use '@carbon/react/scss/theme' as *;
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon/react/scss/type' as *;
+
+$sidenav-width: 16rem;
+$header-height: 3rem;
 
 html,
 body,
@@ -11,21 +17,262 @@ body,
   margin: 0;
 }
 
-.granite-main {
-  min-height: 100%;
+.granite-muted {
+  color: $text-secondary;
 }
 
-// Offset the page below the fixed header and beside the side nav rail.
+.granite-gap {
+  margin: $spacing-05 0;
+}
+
+.granite-center {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: $spacing-07;
+}
+
+// ---------------------------------------------------------------------------
+// Setup and sign-in
+// ---------------------------------------------------------------------------
+.granite-auth {
+  display: grid;
+  grid-template-columns: minmax(20rem, 2fr) 3fr;
+  height: 100%;
+}
+
+.granite-auth__brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: $spacing-09 $spacing-08;
+  background: $background;
+  color: $text-primary;
+}
+
+.granite-auth__mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: $interactive;
+  color: $text-on-color;
+  @include type-style('heading-04');
+}
+
+.granite-auth__name {
+  @include type-style('fluid-display-02', true);
+  margin-bottom: $spacing-05;
+}
+
+.granite-auth__tagline {
+  @include type-style('body-02');
+  color: $text-secondary;
+  max-width: 24rem;
+}
+
+.granite-auth__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: $spacing-09 $spacing-07;
+  background: $background;
+}
+
+.granite-auth__form {
+  width: 100%;
+  max-width: 26rem;
+
+  h1 {
+    margin-bottom: $spacing-03;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// App shell
+// ---------------------------------------------------------------------------
+.granite-sidenav.cds--side-nav {
+  top: $header-height;
+  height: calc(100% - #{$header-height});
+  width: $sidenav-width;
+  border-inline-end: 1px solid $border-subtle;
+}
+
+.granite-sidenav .cds--side-nav__items {
+  padding-top: $spacing-03;
+}
+
+.granite-sidenav__top {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  padding: $spacing-05 $spacing-05 $spacing-03;
+}
+
+.granite-sidenav .cds--side-nav__link-text {
+  flex: 1;
+}
+
+.granite-navlabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.granite-navcount.cds--tag {
+  margin: 0;
+}
+
+.granite-sidenav__empty {
+  @include type-style('helper-text-01');
+  color: $text-secondary;
+  padding: $spacing-03 $spacing-05 $spacing-03 3rem;
+  list-style: none;
+}
+
+.granite-spaces {
+  list-style: none;
+}
+
+.granite-spaces__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-02 $spacing-03 $spacing-02 $spacing-05;
+  color: $text-secondary;
+}
+
+.granite-spaces .granite-sidenav__empty {
+  padding-left: $spacing-05;
+}
+
+.granite-tree {
+  padding-bottom: $spacing-03;
+}
+
+.granite-sidenav__footer {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding: $spacing-04 $spacing-03 $spacing-04 $spacing-05;
+  border-top: 1px solid $border-subtle;
+}
+
+.granite-profile {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: $spacing-04;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $focus;
+  }
+}
+
+.granite-profile__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.granite-profile__name {
+  @include type-style('heading-compact-01');
+  color: $text-primary;
+}
+
+.granite-profile__meta {
+  @include type-style('helper-text-01');
+  color: $text-secondary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.granite-initials {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: $interactive;
+  color: $text-on-color;
+  @include type-style('label-02');
+  font-weight: 600;
+}
+
+// Unread dot on the header bell.
+.granite-has-unread {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: $support-error;
+  }
+}
+
+// The page scrolls on its own; the header and sidebar stay put.
 .granite-content.cds--content {
-  margin-top: 3rem;
-  margin-left: 3rem;
-  padding: 2rem;
-  min-height: calc(100vh - 3rem);
-  box-sizing: border-box;
+  position: fixed;
+  inset: $header-height 0 0 $sidenav-width;
+  overflow-y: auto;
+  margin: 0;
+  padding: $spacing-06 $spacing-08 $spacing-08;
+  background: $background;
 }
 
-.granite-page-title {
-  margin-bottom: 0.5rem;
+// ---------------------------------------------------------------------------
+// Pages
+// ---------------------------------------------------------------------------
+.granite-page__title {
+  @include type-style('heading-06');
+  margin: $spacing-04 0 $spacing-02;
+}
+
+.granite-empty.cds--tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-04;
+  max-width: 40rem;
+  margin-top: $spacing-07;
+  padding: $spacing-07;
+}
+
+.granite-empty__icon {
+  fill: $icon-secondary;
+}
+
+.granite-profile-head {
+  display: flex;
+  align-items: center;
+  gap: $spacing-05;
+  margin: $spacing-05 0;
+
+  .granite-initials {
+    width: 4rem;
+    height: 4rem;
+    @include type-style('heading-04');
+  }
+
+  .granite-page__title {
+    margin: 0 0 $spacing-02;
+  }
 }
 
 .granite-tiles {

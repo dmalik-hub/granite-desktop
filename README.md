@@ -2,18 +2,18 @@
 
 Granite is an offline Windows desktop app for organising internal and client marketing projects: spaces, folders, projects and tasks, with users, roles and profiles. All data stays in a local database on your PC. The interface is built with the [IBM Carbon Design System](https://carbondesignsystem.com/).
 
-![Granite home screen](docs/home-screen.png)
+![Granite app shell](docs/app-shell.png)
 
-> **Status: step 1 of 4.** This is the project scaffold and data model. Login, task screens, the installer and the in-app updater come in later steps.
+> **Status: step 2 of 4.** The app shell, local sign-in and navigation are in place. Pages other than Home are placeholders until step 3 (tasks, views, docs, dashboards and the rest). The installer and the in-app updater come in step 4.
 
 ## Run it on Windows
 
 ### 1. Install the tools (one time)
 
-- **Node.js 22 LTS or newer**: download the Windows installer from [nodejs.org](https://nodejs.org/) and keep the default options.
+- **Node.js 24 LTS** (22.13 or newer also works): download the Windows installer from [nodejs.org](https://nodejs.org/) and keep the default options.
 - **Git**: from [git-scm.com](https://git-scm.com/download/win).
 
-No Visual Studio or C++ build tools are needed; the SQLite driver ships ready-made Windows binaries.
+No Python, Visual Studio or C++ build tools are needed. Granite uses the SQLite engine built into Node.js and Electron (`node:sqlite`), so there is nothing native to compile.
 
 ### 2. Get the code
 
@@ -31,7 +31,40 @@ npm install
 npm start
 ```
 
-A Granite window opens. The home screen shows the local database file, its schema version and record counts, which proves the app and database are working.
+A Granite window opens. (`npm install` and `npm start` download the Electron runtime, about 100 MB, if it isn't there yet, so the first run takes a minute. If npm says it skipped install scripts for some packages, that's fine: Granite fetches Electron itself and doesn't need the others.)
+
+**First run:** you see **Set up Granite**. Enter your business name (this becomes the workspace name), your name, a username and a password of at least 8 characters, then click **Create workspace**. This creates the account holder profile and you as the **Owner**, and signs you in.
+
+![First-run setup](docs/first-run-setup.png)
+
+**Every run after that:** you see **Sign in**. Use your username (or email, if you gave one) and password.
+
+### 4. Try it out
+
+- **Create a space:** click **+** next to **Spaces** in the sidebar, or use **File > New space** (Ctrl+Shift+N). Pick Internal or Client. The space appears in the tree and opens.
+- **Move around:** the sidebar links (Home, Inbox, Replies, Assigned comments, My Tasks, Docs, Dashboards, Goals, Timesheets) open placeholder pages. The header icons open Search, Notifications, Help and your Profile.
+- **Menu bar:** File, Edit, View, Help and About. **View** has shortcuts (Ctrl+1 Home, Ctrl+2 Inbox, Ctrl+3 My Tasks, Ctrl+4 Dashboards, Ctrl+K Search). **Help > Update app** is a placeholder until step 4. **About > About Granite** shows the version and where your data is stored.
+- **Sign out:** **File > Sign out**, or the button on your Profile page.
+
+Folders and projects can't be created from the UI yet (step 3), so the tree shows only spaces for now.
+
+### Start again from scratch
+
+Close Granite, then delete the database (this removes all your Granite data):
+
+```powershell
+Remove-Item "$env:APPDATA\Granite\granite.db*"
+```
+
+The next start shows **Set up Granite** again.
+
+### Updating your copy
+
+```powershell
+git pull
+npm install
+npm start
+```
 
 ## Commands
 
@@ -40,7 +73,7 @@ A Granite window opens. The home screen shows the local database file, its schem
 | `npm start` | Builds the app and opens it. |
 | `npm run dev` | Opens the app with live reload while you edit code. |
 | `npm run build` | Builds the app into `out/`. |
-| `npm test` | Runs the database tests. |
+| `npm test` | Runs the database, sign-in and sidebar tests. |
 
 ## Where your data lives
 
@@ -54,23 +87,36 @@ Paste `%APPDATA%\Granite` into File Explorer's address bar to open the folder. D
 
 ```
 src/
-  main/            Electron main process (window, database, IPC)
+  main/            Electron main process
+    index.js       Window and app start-up
+    menu.js        Native menu bar (File, Edit, View, Help, About)
+    ipc.js         Handlers the UI calls; keeps the signed-in user
+    services/      Sign-in, password hashing, sidebar data, spaces
     db/
       migrations/  Numbered schema migrations
       migrate.js   Migration runner
       index.js     Opens the database
   preload/         Safe bridge between the UI and the main process
   renderer/        React + Carbon user interface
+    src/auth/      First-run setup and sign-in screens
+    src/shell/     Header, sidebar, Spaces tree, create-space dialog
+    src/pages/     Home, Profile and placeholder pages
 docs/schema.md     Data model
-test/              Database tests (node:test)
+test/              Tests (node:test)
 ```
 
 ## Tech stack
 
 - [Electron](https://www.electronjs.org/) desktop shell, built with [electron-vite](https://electron-vite.org/)
 - [React](https://react.dev/) and [Carbon](https://github.com/carbon-design-system/carbon) (`@carbon/react`, `@carbon/icons-react`)
-- [SQLite](https://sqlite.org/) through [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)
+- [SQLite](https://sqlite.org/) through Node's built-in [`node:sqlite`](https://nodejs.org/api/sqlite.html) (wrapped in `src/main/db/sqlite.js`)
 
 The UI runs with `contextIsolation` and `sandbox` on; it can only reach data through the functions in `src/preload/index.js`.
+
+## Accounts and security
+
+- Passwords are hashed with **scrypt** (Node's built-in `crypto`, random salt per password) and never stored or logged in plain text.
+- Who is signed in is kept in the main process, not the UI. Every data request checks it, and actions check the user's role permissions (for example, only roles with `spaces.create` see the **+** button and can create spaces).
+- A wrong password gives the same message whether or not the username exists, and failed attempts are counted on the user record.
 
 See [docs/schema.md](docs/schema.md) for the data model.

@@ -1,20 +1,26 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, Menu, shell } from 'electron';
 import { join } from 'node:path';
-import { openDatabase, getDatabaseInfo } from './db/index.js';
+import { openDatabase } from './db/index.js';
+import { registerIpc } from './ipc.js';
+import { buildMenu } from './menu.js';
 
 let db;
 let dbPath;
+let mainWindow = null;
+
+function setMenu(signedIn) {
+  Menu.setApplicationMenu(buildMenu({ getWindow: () => mainWindow, signedIn, dbPath }));
+}
 
 function createWindow() {
-  const win = new BrowserWindow({
-    width: 1280,
-    height: 820,
-    minWidth: 960,
-    minHeight: 600,
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 1100,
+    minHeight: 640,
     title: 'Granite',
-    backgroundColor: '#161616',
+    backgroundColor: '#f4f4f4',
     show: false,
-    autoHideMenuBar: true,
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       contextIsolation: true,
@@ -23,40 +29,58 @@ function createWindow() {
     }
   });
 
-  win.once('ready-to-show', () => win.show());
+  mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
 
   // Granite is offline: never navigate the app window to an outside page.
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) shell.openExternal(url);
     return { action: 'deny' };
   });
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (url !== mainWindow.webContents.getURL()) event.preventDefault();
+  });
 
   if (process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(process.env.ELECTRON_RENDERER_URL);
+    mainWindow.loadURL(process.env.ELECTRON_RENDERER_URL);
   } else {
-    win.loadFile(join(import.meta.dirname, '../renderer/index.html'));
+    mainWindow.loadFile(join(import.meta.dirname, '../renderer/index.html'));
   }
 }
 
-app.whenReady().then(() => {
-  // The database lives in the user's app data folder,
-  // e.g. C:\Users\<you>\AppData\Roaming\Granite\granite.db
-  dbPath = join(app.getPath('userData'), 'granite.db');
-  db = openDatabase(dbPath);
-
-  ipcMain.handle('db:info', () => getDatabaseInfo(db, dbPath));
-  ipcMain.handle('app:info', () => ({ name: app.getName(), version: app.getVersion() }));
-
-  createWindow();
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+// One Granite window at a time; a second launch focuses the first.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
   });
-});
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+  app.whenReady().then(() => {
+    // The database lives in the user's app data folder,
+    // e.g. C:\Users\<you>\AppData\Roaming\Granite\granite.db
+    dbPath = join(app.getPath('userData'), 'granite.db');
+    db = openDatabase(dbPath);
 
-app.on('will-quit', () => {
-  db?.close();
-});
+    registerIpc({ db, dbPath, app, onAuthChange: setMenu });
+    setMenu(false);
+    createWindow();
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    });
+  });
+
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+  });
+
+  app.on('will-quit', () => {
+    db?.close();
+  });
+}

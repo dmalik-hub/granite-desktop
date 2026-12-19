@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import Database from './sqlite.js';
 import { migrate, currentVersion } from './migrate.js';
 
 /**

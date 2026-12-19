@@ -9,13 +9,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "predev": "node node_modules/electron/install.js",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "prestart": "node node_modules/electron/install.js",
     "start": "electron-vite build && electron-vite preview",
     "test": "node --test"
-  },
-  "dependencies": {
-    "better-sqlite3": "^13.2.0"
   },
   "devDependencies": {
     "@carbon/icons-react": "^11.94.0",

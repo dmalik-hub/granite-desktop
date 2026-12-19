@@ -7,13 +7,11 @@ import {
   StructuredListHead,
   StructuredListRow,
   StructuredListWrapper,
-  Tag,
   Tile
 } from '@carbon/react';
+import { api } from '../api.js';
 
 const COUNT_LABELS = {
-  roles: 'Roles',
-  permissions: 'Permissions',
   users: 'Users',
   spaces: 'Spaces',
   folders: 'Folders',
@@ -21,30 +19,31 @@ const COUNT_LABELS = {
   tasks: 'Tasks'
 };
 
-export default function HomePage({ appInfo }) {
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+export default function HomePage({ user, account }) {
   const [info, setInfo] = useState(null);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!window.granite) {
-      setError('The app bridge is not available. Start Granite with npm start.');
-      return;
-    }
-    window.granite.db.info().then(setInfo).catch((e) => setError(String(e)));
+    api.dbInfo().then(setInfo).catch((e) => setError(e.message));
   }, []);
 
   return (
-    <div>
-      <h1 className="cds--type-productive-heading-05 granite-page-title">Welcome to Granite</h1>
-      <p className="cds--type-body-long-02">
-        Your offline workspace for internal and client marketing projects.{' '}
-        {appInfo && <Tag type="cool-gray">v{appInfo.version}</Tag>}
+    <div className="granite-page">
+      <h1 className="granite-page__title">
+        {greeting()}, {user.firstName || user.displayName}
+      </h1>
+      <p className="cds--type-body-01 granite-muted">
+        {account?.businessName} · Signed in as {user.username} ({user.roleName}) · Stored on this PC
       </p>
 
-      {error && (
-        <InlineNotification kind="error" title="Database problem" subtitle={error} hideCloseButton />
-      )}
-
+      {error && <InlineNotification kind="error" title="Database problem" subtitle={error} hideCloseButton />}
       {!info && !error && <SkeletonText paragraph lineCount={4} />}
 
       {info && (
