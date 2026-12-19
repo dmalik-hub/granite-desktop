@@ -10,7 +10,7 @@ Granite is an offline Windows desktop app for organising internal and client mar
 
 1. Open the [Releases page](https://github.com/dmalik-hub/granite-desktop/releases/latest) and download **Granite-Setup-&lt;version&gt;.exe**.
 2. Double-click it. Granite isn't code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"*: click **More info**, then **Run anyway**.
-3. Choose who to install for, then pick the install folder (for example `D:\Softwares\GRANITE`) and click **Install**.
+3. If asked who to install for, keep **Only for me**. Then pick the install folder (for example `D:\Softwares\GRANITE`) and click **Install**.
 4. Granite starts when setup finishes. After that, open it from the **Granite** shortcut on your desktop or in the Start menu.
 
 Your data stays in `%APPDATA%\Granite` (see below), so installing, updating or uninstalling Granite never deletes it.
