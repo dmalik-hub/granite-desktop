@@ -1,8 +1,7 @@
 // Native menu bar: File, Edit, View, Help, About.
 // Items that need a signed-in user are disabled on the login screen.
 import { app, dialog, Menu, shell } from 'electron';
-
-const RELEASES_URL = 'https://github.com/dmalik-hub/granite-desktop/releases';
+import { runUpdateFromMenu } from './updater.js';
 
 /**
  * @param {object} opts
@@ -60,24 +59,7 @@ export function buildMenu({ getWindow, signedIn, dbPath }) {
     {
       label: '&Help',
       submenu: [
-        {
-          label: 'Update app…',
-          click: async () => {
-            // Placeholder until step 4 adds electron-updater.
-            const { response } = await dialog.showMessageBox(getWindow(), {
-              type: 'info',
-              title: 'Update Granite',
-              message: 'Automatic updates are not set up yet.',
-              detail:
-                `You are on version ${app.getVersion()}. In-app updates arrive in a later version. ` +
-                'Until then, new versions are published on GitHub.',
-              buttons: ['OK', 'Open releases page'],
-              defaultId: 0,
-              cancelId: 0
-            });
-            if (response === 1) shell.openExternal(RELEASES_URL);
-          }
-        },
+        { label: 'Update app…', click: () => runUpdateFromMenu(getWindow) },
         { type: 'separator' },
         { label: 'Open data folder', click: () => shell.openPath(app.getPath('userData')) },
         { role: 'toggleDevTools', label: 'Developer tools' }

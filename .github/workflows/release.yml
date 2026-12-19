@@ -1,0 +1,112 @@
+# Builds the Granite Windows installer (Granite-Setup-<version>.exe).
+#
+# - Pull requests: builds the installer and attaches it to the run as a
+#   download ("Artifacts"), so a change can be tried before it is merged.
+# - Release: Actions tab > "Build and release Granite" > Run workflow, type the
+#   new version (for example 0.2.0). Or push a tag like v0.2.0.
+#   The installer and latest.yml are published as a GitHub Release, which is
+#   what Help > Update app in Granite downloads.
+name: Build and release Granite
+
+on:
+  pull_request:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New version number, for example 0.2.0 (must be higher than the last release)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: granite-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Work out the version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            V="${INPUT_VERSION#v}"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            V="${GITHUB_REF_NAME#v}"
+          else
+            V="$(node -p "require('./package.json').version")"
+          fi
+          if ! [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version must look like 1.2.3, got '$V'"; exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Building Granite $V"
+
+      - name: Check the version is new
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "::error::Release v$V already exists. Pick a higher version."; exit 1
+          fi
+          LATEST="$(gh release view --json tagName -q .tagName 2>/dev/null || true)"
+          LATEST="${LATEST#v}"
+          if [ -n "$LATEST" ]; then
+            HIGHEST="$(printf '%s\n%s\n' "$LATEST" "$V" | sort -V | tail -1)"
+            if [ "$HIGHEST" != "$V" ] || [ "$LATEST" = "$V" ]; then
+              echo "::error::Version $V is not higher than the latest release $LATEST, so installed copies would not update."; exit 1
+            fi
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Set the app version
+        run: npm version ${{ steps.version.outputs.version }} --no-git-tag-version --allow-same-version
+
+      - name: Build the installer
+        run: npm run dist
+
+      - name: Attach the installer to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Granite-Setup-${{ steps.version.outputs.version }}
+          path: |
+            release/Granite-Setup-*.exe
+            release/Granite-Setup-*.exe.blockmap
+            release/latest.yml
+          if-no-files-found: error
+
+      - name: Publish the GitHub Release
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$V" \
+            release/Granite-Setup-$V.exe \
+            release/Granite-Setup-$V.exe.blockmap \
+            release/latest.yml \
+            --target "$GITHUB_SHA" \
+            --title "Granite $V" \
+            --notes "Download **Granite-Setup-$V.exe** below and run it to install or update Granite. If Granite is already installed, use **Help > Update app** instead."
