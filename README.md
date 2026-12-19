@@ -4,7 +4,7 @@ Granite is an offline Windows desktop app for organising internal and client mar
 
 ![Granite list view](docs/list-view.png)
 
-> **Status (0.4.0):** the app shell, local sign-in, the Windows installer and in-app updates are in place, plus step 3 parts 1 to 3: folders, projects, tasks and subtasks, list, board, calendar and timeline views, task details, comments with @mentions, checklists, attachments, dependencies, custom fields, repeating tasks, templates, time tracking and estimates, timesheets, goals and dashboards. Docs, automations, search, notifications and CSV import/export come in the next part of step 3.
+> **Status (0.5.0):** step 3 is complete. Granite has the app shell, local sign-in, the Windows installer and in-app updates, folders, projects, tasks and subtasks, list, board, calendar and timeline views, task details, comments with @mentions, checklists, attachments, dependencies, custom fields, repeating tasks, templates, time tracking, timesheets, goals and dashboards, docs, automations, search, filters and saved views, the Inbox with reminders, and CSV import and export.
 
 ## Install on Windows (no PowerShell needed)
 
@@ -148,6 +148,21 @@ Files attached to tasks are copied to `%APPDATA%\Granite\attachments\`.
 
 Paste `%APPDATA%\Granite` into File Explorer's address bar to open the folder. Deleting `granite.db` resets the app to empty (do this only if you mean to). The database is created and upgraded automatically on start-up.
 
+### Docs, inbox, automations, search and CSV (0.5.0)
+
+- **Inbox:** assignments, @mentions, comments on your tasks, status changes, due today and overdue notices, reminders and automation messages. **New**, **Unread** and **Cleared** tabs; each item can be marked read or unread, cleared or restored. Windows also shows a notification; clicking it opens the task. **Replies** lists comments by others on tasks you created, are assigned to or commented on. **Assigned comments** lists comments that @mention you until you mark them done.
+- **My Tasks:** everything assigned to you, grouped into Overdue, Today, Later this week, Later, No due date and Done in the last 7 days, plus your **reminders**. Set a reminder from **New reminder** or from a task's **⋮ > Remind me…**.
+- **Docs:** wiki pages inside a space, with sub-pages. Write in Markdown (headings, bold, italic, lists, `- [ ]` checklists, quotes, code, links); the page saves as you type. **Write**, **Side by side** and **Preview** modes. Private docs are only visible to you.
+- **Automations:** on a space, folder or project, **⋮ > Automations…**. *When* a task is created, its status or priority changes, someone is assigned, a comment is added, all subtasks are done, the due date arrives or it becomes overdue, *then* change the status or priority, assign or unassign, add a tag, post a comment, notify people or set the due date. Rules on a space also apply to its folders and projects. Rules that keep starting each other stop after 3 rounds.
+- **Search:** type in the sidebar search (Ctrl+K) and press Enter. Finds tasks, docs, comments, spaces, folders, projects and people; words match from their start.
+- **Filters and saved views:** under the view tabs, filter by status, assignee, priority and due date, or hide done tasks. **Save view** keeps the filters and the layout; managers can share a view with everyone.
+- **CSV:** **File > Export all tasks to CSV…** and **Export time entries to CSV…**, or **⋮ > Export tasks to CSV…** on a space, folder or project. **⋮ > Import tasks from CSV…** on a project: pick the file, match its columns to task fields and import. Files open in Excel.
+
+| Inbox | Docs |
+| --- | --- |
+| ![Inbox](docs/inbox.png) | ![Doc page](docs/doc-page.png) |
+| ![My Tasks](docs/my-tasks.png) | ![Automations](docs/automations.png) |
+
 ## Project layout
 
 ```
@@ -162,7 +177,10 @@ src/
                    work.js (folders, projects, tasks, comments, checklists),
                    planning.js (dependencies, custom fields, repeats, templates),
                    recurrence.js (repeat rules and date maths),
-                   tracking.js (time, timesheets, goals, dashboards)
+                   tracking.js (time, timesheets, goals, dashboards),
+                   inbox.js (notifications, reminders, My Tasks),
+                   docs.js, automations.js, search.js (search, saved
+                   views), transfer.js (CSV import and export)
     db/
       migrations/  Numbered schema migrations
       migrate.js   Migration runner
@@ -172,12 +190,17 @@ src/
     src/auth/      First-run setup and sign-in screens
     src/shell/     Header, sidebar, Spaces tree, create-space dialog
     src/pages/     Home, Profile, Templates, Dashboards, Goals,
-                   Timesheets and placeholder pages
+                   Timesheets, Inbox, Replies, Assigned comments,
+                   My Tasks, Docs, Search and placeholder pages
     src/work/      Space/folder/project page (list, board, calendar and
                    timeline views), task page, checklists, comments,
                    attachments, dependencies, custom fields, repeat,
                    time tracking, dialogs
-build/icon.png     App and installer icon
+build/icon.ico     App and installer icon (from the brand pack)
+build/icon.png     1024 px app icon
+assets/brand/      The Granite logo pack (logo, favicon, app icons).
+                   Use these files as they are: do not recolour,
+                   stretch or redraw the logo.
 electron-builder.yml  Windows installer settings
 .github/workflows/release.yml  Builds the installer and publishes releases
 docs/schema.md     Data model

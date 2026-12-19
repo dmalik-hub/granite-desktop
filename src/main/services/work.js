@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { AuthError, hasPermission } from './auth.js';
 import { afterStatusChange, taskExtras, viewExtras } from './planning.js';
 import { taskTime } from './tracking.js';
+import { runAutomations } from './automations.js';
 
 const MAX_NAME = 120;
 const MAX_TITLE = 500;
@@ -413,6 +414,7 @@ export function createTask(db, userId, input) {
     ).run(id, projectId, parentTaskId, statusId, title, priority, dueDate, order, userId, statusIsDone(db, statusId) ? 1 : 0);
     log(db, userId, 'task', id, 'created', { title });
   })();
+  runAutomations(db, { type: 'task_created', taskId: id });
   return { id, projectId, parentTaskId, title, statusId };
 }
 
@@ -470,6 +472,8 @@ export function updateTask(db, userId, taskId, patch = {}) {
   }
   let statusChanged = false;
   const wasDone = statusIsDone(db, task.statusId);
+  const priorityBefore = db.prepare('SELECT priority FROM tasks WHERE id = ?').get(taskId).priority;
+  let added = [];
   if ('statusId' in patch && patch.statusId !== task.statusId) {
     checkStatus(db, task.spaceId, patch.statusId);
     put('status_id', patch.statusId, 'statusId');
@@ -488,7 +492,7 @@ export function updateTask(db, userId, taskId, patch = {}) {
         `UPDATE tasks SET ${sets.join(', ')}, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
       ).run(...args, taskId);
     }
-    if (Array.isArray(patch.assigneeIds)) setAssignees(db, userId, task, patch.assigneeIds);
+    if (Array.isArray(patch.assigneeIds)) added = setAssignees(db, userId, task, patch.assigneeIds);
     if (Array.isArray(patch.tags)) setTags(db, task, patch.tags);
     if (statusChanged) {
       const name = db.prepare('SELECT name FROM statuses WHERE id = ?').get(patch.statusId).name;
@@ -501,6 +505,24 @@ export function updateTask(db, userId, taskId, patch = {}) {
       log(db, userId, 'task', taskId, 'updated', changed);
     }
   })();
+
+  // Part 4: automations that react to this change.
+  if (statusChanged) {
+    runAutomations(db, { type: 'status_changed', taskId, statusId: patch.statusId });
+    if (task.parentTaskId && statusIsDone(db, patch.statusId)) {
+      const open = db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM tasks t JOIN statuses s ON s.id = t.status_id
+            WHERE t.parent_task_id = ? AND t.archived_at IS NULL AND s.category NOT IN ('done', 'closed')`
+        )
+        .get(task.parentTaskId).n;
+      if (!open) runAutomations(db, { type: 'all_subtasks_done', taskId: task.parentTaskId });
+    }
+  }
+  if ('priority' in patch && changed.priority !== priorityBefore) {
+    runAutomations(db, { type: 'priority_changed', taskId, priority: changed.priority });
+  }
+  if (added.length) runAutomations(db, { type: 'assignee_added', taskId, userIds: added });
   return getTask(db, userId, taskId);
 }
 
@@ -514,6 +536,7 @@ export function setAssignees(db, userId, task, ids) {
     add.run(task.id, id);
     if (!before.has(id)) notify(db, id, userId, 'assigned', task.id, `You were assigned to ${task.title}`);
   }
+  return valid.filter((id) => !before.has(id));
 }
 
 export function setTags(db, task, names) {
@@ -660,6 +683,7 @@ export function addComment(db, userId, taskId, body) {
     }
     log(db, userId, 'task', taskId, 'commented');
   })();
+  runAutomations(db, { type: 'comment_added', taskId, commentId: id });
   return getComments(db, taskId);
 }
 

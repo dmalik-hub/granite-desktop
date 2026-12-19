@@ -20,6 +20,8 @@ function createWindow() {
     minHeight: 640,
     title: 'Granite',
     backgroundColor: '#f4f4f4',
+    // The installed app takes its icon from Granite.exe; this covers running from source.
+    ...(app.isPackaged ? {} : { icon: join(app.getAppPath(), 'build', 'icon.png') }),
     show: false,
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
@@ -60,6 +62,9 @@ if (!app.requestSingleInstanceLock()) {
       mainWindow.focus();
     }
   });
+
+  // Windows uses this id for notifications; it matches appId in electron-builder.yml.
+  app.setAppUserModelId('com.dmalikhub.granite');
 
   app.whenReady().then(() => {
     // The database lives in the user's app data folder,

@@ -96,5 +96,39 @@ export const api = {
   deleteDashboard: (id) => call((g) => g.dashboards.remove, id),
   addWidget: (id, input) => call((g) => g.dashboards.addWidget, id, input),
   removeWidget: (id) => call((g) => g.dashboards.removeWidget, id),
-  moveWidget: (id, step) => call((g) => g.dashboards.moveWidget, id, step)
+  moveWidget: (id, step) => call((g) => g.dashboards.moveWidget, id, step),
+
+  notifications: (filter) => call((g) => g.inbox.list, filter),
+  updateNotification: (id, patch) => call((g) => g.inbox.update, id, patch),
+  bulkNotifications: (action) => call((g) => g.inbox.bulk, action),
+  replies: () => call((g) => g.inbox.replies),
+  assignedComments: (done) => call((g) => g.inbox.assigned, done),
+  resolveMention: (id, resolved) => call((g) => g.inbox.resolve, id, resolved),
+  myTasks: () => call((g) => g.inbox.myTasks),
+  createReminder: (input) => call((g) => g.reminders.create, input),
+  updateReminder: (id, patch) => call((g) => g.reminders.update, id, patch),
+  deleteReminder: (id) => call((g) => g.reminders.remove, id),
+
+  docs: (filters) => call((g) => g.docs.list, filters),
+  doc: (id) => call((g) => g.docs.get, id),
+  createDoc: (input) => call((g) => g.docs.create, input),
+  updateDoc: (id, patch) => call((g) => g.docs.update, id, patch),
+  deleteDoc: (id) => call((g) => g.docs.remove, id),
+
+  automations: (location) => call((g) => g.automations.list, location),
+  createAutomation: (input) => call((g) => g.automations.create, input),
+  updateAutomation: (id, patch) => call((g) => g.automations.update, id, patch),
+  deleteAutomation: (id) => call((g) => g.automations.remove, id),
+
+  search: (query, options) => call((g) => g.search.run, query, options),
+  views: (scope) => call((g) => g.views.list, scope),
+  saveView: (input) => call((g) => g.views.save, input),
+  updateView: (id, patch) => call((g) => g.views.update, id, patch),
+  deleteView: (id) => call((g) => g.views.remove, id),
+
+  exportTasks: (scope) => call((g) => g.csv.exportTasks, scope),
+  exportTime: (range) => call((g) => g.csv.exportTime, range),
+  showExport: (fileName) => call((g) => g.csv.showExport, fileName),
+  pickImport: (projectId) => call((g) => g.csv.pickImport, projectId),
+  importTasks: (token, mapping) => call((g) => g.csv.import, token, mapping)
 };

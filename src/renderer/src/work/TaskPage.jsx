@@ -31,6 +31,7 @@ import Dependencies from './Dependencies.jsx';
 import TimeTracking from './TimeTracking.jsx';
 import { RepeatModal, describeRepeat } from './Repeat.jsx';
 import { FieldEditor } from './FieldValue.jsx';
+import { ReminderModal } from '../pages/MyTasksPage.jsx';
 import { api } from '../api.js';
 
 const ACTIONS = {
@@ -57,6 +58,8 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
   const [repeatOpen, setRepeatOpen] = useState(false);
+  const [remindOpen, setRemindOpen] = useState(false);
+  const [reminded, setReminded] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
 
   const load = useCallback(
@@ -124,6 +127,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
         dialogs={dialogs}
         canCreate={user.permissions.includes('tasks.create')}
         onRepeat={() => setRepeatOpen(true)}
+        onRemind={() => setRemindOpen(true)}
       />
 
       <p className="granite-type-body-compact-01 granite-muted granite-task__sub">
@@ -134,6 +138,9 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
 
       {notice && (
         <InlineNotification kind="error" title="That change was not saved" subtitle={notice} lowContrast onClose={() => setNotice(null)} />
+      )}
+      {reminded && (
+        <InlineNotification kind="success" title="Reminder set" subtitle={reminded} lowContrast onClose={() => setReminded(null)} />
       )}
 
       <div className="granite-task__layout">
@@ -286,6 +293,16 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
         )}
         </div>
       </div>
+      {remindOpen && (
+        <ReminderModal
+          task={task}
+          onClose={() => setRemindOpen(false)}
+          onSaved={() => {
+            setRemindOpen(false);
+            setReminded('You will get a notification at that time. Reminders are listed on My Tasks.');
+          }}
+        />
+      )}
       {repeatOpen && (
         <RepeatModal
           task={task}
@@ -300,7 +317,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
   );
 }
 
-function TitleRow({ task, editable, onSave, dialogs, canCreate, onRepeat }) {
+function TitleRow({ task, editable, onSave, dialogs, canCreate, onRepeat, onRemind }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(task.title);
   useEffect(() => setValue(task.title), [task.title]);
@@ -347,26 +364,27 @@ function TitleRow({ task, editable, onSave, dialogs, canCreate, onRepeat }) {
           )}
         </h1>
       )}
-      {editable && (
-        <OverflowMenu aria-label="Task actions" iconDescription="Task actions" flipped size="lg">
-          {!task.parentTaskId && canCreate && (
+      <OverflowMenu aria-label="Task actions" iconDescription="Task actions" flipped size="lg">
+          <OverflowMenuItem itemText="Remind me…" onClick={onRemind} />
+          {editable && !task.parentTaskId && canCreate && (
             <OverflowMenuItem itemText="Add subtask" onClick={() => dialogs.open({ kind: 'create-task', parentTaskId: task.id })} />
           )}
-          {!task.parentTaskId && <OverflowMenuItem itemText={task.recurrence ? 'Change repeat…' : 'Repeat…'} onClick={onRepeat} />}
-          {task.canSaveTemplate && (
+          {editable && !task.parentTaskId && <OverflowMenuItem itemText={task.recurrence ? 'Change repeat…' : 'Repeat…'} onClick={onRepeat} />}
+          {editable && task.canSaveTemplate && (
             <OverflowMenuItem
               itemText="Save as template…"
               onClick={() => dialogs.open({ kind: 'save-template', type: 'task', id: task.id, name: task.title })}
             />
           )}
-          <OverflowMenuItem
-            itemText="Delete task"
-            isDelete
-            hasDivider
-            onClick={() => dialogs.open({ kind: 'delete', type: 'task', id: task.id, name: task.title, projectId: task.projectId, parentTaskId: task.parentTaskId })}
-          />
+          {editable && (
+            <OverflowMenuItem
+              itemText="Delete task"
+              isDelete
+              hasDivider
+              onClick={() => dialogs.open({ kind: 'delete', type: 'task', id: task.id, name: task.title, projectId: task.projectId, parentTaskId: task.parentTaskId })}
+            />
+          )}
         </OverflowMenu>
-      )}
     </div>
   );
 }

@@ -73,7 +73,11 @@ export function getSidebar(db, userId) {
     .prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read_at IS NULL AND cleared_at IS NULL')
     .get(userId).n;
 
-  return { spaces: tree, favorites, counts: { inbox } };
+  const assignedComments = db
+    .prepare('SELECT COUNT(*) AS n FROM mentions WHERE user_id = ? AND comment_id IS NOT NULL AND resolved_at IS NULL')
+    .get(userId).n;
+
+  return { spaces: tree, favorites, counts: { inbox, assignedComments } };
 }
 
 /** Creates a space with the default statuses. Needs the spaces.create permission. */

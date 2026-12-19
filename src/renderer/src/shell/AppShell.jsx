@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Button,
   Content,
   Header,
   HeaderGlobalAction,
   HeaderGlobalBar,
   HeaderName,
   SkipToContent,
-  Theme
+  Theme,
+  ToastNotification
 } from '@carbon/react';
 import { Help, Notification, Search as SearchIcon, StopFilledAlt, Time, UserAvatar } from '@carbon/icons-react';
 import Sidebar from './Sidebar.jsx';
@@ -18,6 +20,10 @@ import TemplatesPage from '../pages/TemplatesPage.jsx';
 import DashboardsPage from '../pages/DashboardsPage.jsx';
 import GoalsPage, { GoalPage } from '../pages/GoalsPage.jsx';
 import TimesheetsPage from '../pages/TimesheetsPage.jsx';
+import { AssignedCommentsPage, InboxPage, RepliesPage } from '../pages/InboxPages.jsx';
+import MyTasksPage from '../pages/MyTasksPage.jsx';
+import SearchPage from '../pages/SearchPage.jsx';
+import DocsPage from '../pages/DocsPage.jsx';
 import { TimerProvider, useTimer } from './timer.jsx';
 import { clock } from '../work/format.js';
 import WorkPage from '../work/WorkPage.jsx';
@@ -25,6 +31,7 @@ import TaskPage from '../work/TaskPage.jsx';
 import { useWorkDialogs } from '../work/WorkDialogs.jsx';
 import { workMenuItems } from '../work/workMenu.js';
 import { api } from '../api.js';
+import logoUrl from '../assets/logo.svg';
 
 /** Everything after sign-in: header, sidebar and the current page. */
 export default function AppShell({ user, account, onSignOut }) {
@@ -69,6 +76,19 @@ export default function AppShell({ user, account, onSignOut }) {
   });
   const menuItems = useCallback((node) => workMenuItems(node, user, dialogs), [user, dialogs]);
 
+  // Inbox refresh: bumped when the main process adds notifications.
+  const [inboxKey, setInboxKey] = useState(0);
+  // Short-lived message after a CSV export from the menu bar.
+  const [toast, setToast] = useState(null);
+  const exportCsv = useCallback(async (run) => {
+    try {
+      const result = await run();
+      if (result?.saved) setToast({ kind: 'success', title: 'Export saved', subtitle: `${result.rowCount} rows saved to ${result.fileName}.`, reveal: true });
+    } catch (e) {
+      setToast({ kind: 'error', title: 'Export failed', subtitle: e.message });
+    }
+  }, []);
+
   // Commands from the native menu bar (File, View...).
   useEffect(
     () =>
@@ -77,8 +97,15 @@ export default function AppShell({ user, account, onSignOut }) {
         if (command === 'new-space' && canCreateSpace) setCreateOpen(true);
         if (command === 'sign-out') onSignOut();
         if (command === 'focus-search') searchRef.current?.focus();
+        if (command === 'inbox-changed') {
+          refresh();
+          setInboxKey((k) => k + 1);
+        }
+        if (command === 'open-task' && payload) setRoute({ page: 'task', id: payload.taskId ?? payload, projectId: payload.projectId });
+        if (command === 'export-tasks') exportCsv(() => api.exportTasks({ type: 'all' }));
+        if (command === 'export-time') exportCsv(() => api.exportTime({}));
       }),
-    [canCreateSpace, onSignOut]
+    [canCreateSpace, onSignOut, refresh, exportCsv]
   );
 
   const unread = sidebar?.counts?.inbox ?? 0;
@@ -96,6 +123,7 @@ export default function AppShell({ user, account, onSignOut }) {
               setRoute({ page: 'home' });
             }}
           >
+            <img src={logoUrl} alt="" width={24} height={24} className="granite-header-logo" />
             Granite
           </HeaderName>
           <HeaderGlobalBar>
@@ -148,11 +176,32 @@ export default function AppShell({ user, account, onSignOut }) {
             navigate={setRoute}
             dialogs={dialogs}
             version={version}
+            inboxKey={inboxKey}
+            onCountsChanged={refresh}
+            exportCsv={exportCsv}
           />
         </Content>
       </Theme>
 
       {dialogs.element}
+
+      {toast && (
+        <div className="granite-toast">
+          <ToastNotification
+            kind={toast.kind}
+            title={toast.title}
+            subtitle={toast.subtitle}
+            timeout={toast.kind === 'success' ? 8000 : 0}
+            onClose={() => setToast(null)}
+          >
+            {toast.reveal && (
+              <Button kind="ghost" size="sm" onClick={() => api.showExport()}>
+                Show in folder
+              </Button>
+            )}
+          </ToastNotification>
+        </div>
+      )}
 
       <CreateSpaceModal
         open={createOpen}
@@ -189,8 +238,14 @@ function HeaderTimer({ navigate }) {
   );
 }
 
-function Page({ route, user, account, onSignOut, navigate, dialogs, version }) {
+function Page({ route, user, account, onSignOut, navigate, dialogs, version, inboxKey, onCountsChanged, exportCsv }) {
   if (route.page === 'home') return <HomePage user={user} account={account} />;
+  if (route.page === 'inbox') return <InboxPage navigate={navigate} onCountsChanged={onCountsChanged} refreshKey={inboxKey} />;
+  if (route.page === 'replies') return <RepliesPage key={inboxKey} navigate={navigate} />;
+  if (route.page === 'assigned-comments') return <AssignedCommentsPage key={inboxKey} navigate={navigate} onCountsChanged={onCountsChanged} />;
+  if (route.page === 'my-tasks') return <MyTasksPage key={`${version}:${inboxKey}`} navigate={navigate} />;
+  if (route.page === 'search') return <SearchPage key={route.query ?? ''} route={route} navigate={navigate} />;
+  if (route.page === 'docs' || route.page === 'doc') return <DocsPage key={version} route={route} navigate={navigate} />;
   if (route.page === 'profile') {
     return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
   }
@@ -200,7 +255,17 @@ function Page({ route, user, account, onSignOut, navigate, dialogs, version }) {
   if (route.page === 'goal') return <GoalPage key={route.id} route={route} user={user} navigate={navigate} />;
   if (route.page === 'timesheets') return <TimesheetsPage key={version} user={user} navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
-    return <WorkPage key={`${route.page}:${route.id}`} route={route} user={user} navigate={navigate} dialogs={dialogs} version={version} />;
+    return (
+      <WorkPage
+        key={`${route.page}:${route.id}`}
+        route={route}
+        user={user}
+        navigate={navigate}
+        dialogs={dialogs}
+        version={version}
+        exportCsv={exportCsv}
+      />
+    );
   }
   if (route.page === 'task') {
     return <TaskPage key={route.id} route={route} user={user} navigate={navigate} dialogs={dialogs} version={version} />;

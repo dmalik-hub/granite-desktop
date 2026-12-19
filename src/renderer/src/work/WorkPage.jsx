@@ -23,6 +23,9 @@ import BoardView from './BoardView.jsx';
 import CalendarView from './CalendarView.jsx';
 import TimelineView from './TimelineView.jsx';
 import CustomFieldsModal from './CustomFieldsModal.jsx';
+import FilterBar, { EMPTY_FILTERS, applyFilters, filtersActive } from './FilterBar.jsx';
+import AutomationsModal from './AutomationsModal.jsx';
+import ImportModal from './ImportModal.jsx';
 import { api } from '../api.js';
 
 const VIEWS = ['list', 'board', 'calendar', 'timeline'];
@@ -32,11 +35,13 @@ const viewKey = (scope) => `granite.view.${scope.type}.${scope.id}`;
  * A space, folder or project: header with actions, then List and Board
  * views of every task inside it.
  */
-export default function WorkPage({ route, user, navigate, dialogs, version }) {
+export default function WorkPage({ route, user, navigate, dialogs, version, exportCsv }) {
   const scope = useMemo(() => ({ type: route.page, id: route.id }), [route.page, route.id]);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [filter, setFilter] = useState('');
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [automationsOpen, setAutomationsOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [view, setView] = useState(() => {
     const saved = localStorage.getItem(viewKey(scope));
     return VIEWS.includes(saved) ? saved : 'list';
@@ -58,10 +63,12 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
     load();
   }, [load, version]);
 
-  const chooseView = (index) => {
-    setView(VIEWS[index]);
-    localStorage.setItem(viewKey(scope), VIEWS[index]);
+  const chooseLayout = (name) => {
+    if (!VIEWS.includes(name)) return;
+    setView(name);
+    localStorage.setItem(viewKey(scope), name);
   };
+  const chooseView = (index) => chooseLayout(VIEWS[index]);
 
   /** Saves a change to a task, showing it at once and undoing it on error. */
   const updateTask = useCallback(
@@ -111,6 +118,11 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
   const can = (key) => user.permissions.includes(key);
   const menu = [
     ...(can('custom_fields.manage') && data.access !== 'view' ? [{ label: 'Custom fields…', onClick: () => setFieldsOpen(true) }] : []),
+    ...(can('automations.manage') && data.access !== 'view' ? [{ label: 'Automations…', onClick: () => setAutomationsOpen(true) }] : []),
+    ...(can('data.export') ? [{ label: 'Export tasks to CSV…', onClick: () => exportCsv?.(() => api.exportTasks(scope)) }] : []),
+    ...(scope.type === 'project' && can('data.import') && can('tasks.create') && data.access !== 'view'
+      ? [{ label: 'Import tasks from CSV…', onClick: () => setImportOpen(true) }]
+      : []),
     ...(scope.type === 'project' && can('templates.manage')
       ? [{ label: 'Save as template…', onClick: () => dialogs.open({ kind: 'save-template', type: 'project', id: scope.id, name: title }) }]
       : []),
@@ -125,10 +137,8 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
   ].filter(Boolean);
   const canCreateTask = user.permissions.includes('tasks.create') && data.access !== 'view' && data.projects.length > 0;
   const topLevel = data.tasks.filter((t) => !t.parentTaskId);
-  const q = filter.trim().toLowerCase();
-  const visible = q
-    ? { ...data, tasks: data.tasks.filter((t) => t.title.toLowerCase().includes(q) || t.tags.some((g) => g.name.toLowerCase().includes(q))) }
-    : data;
+  const q = filtersActive(filters);
+  const visible = applyFilters(data, filters);
 
   const newTask = (extra = {}) =>
     dialogs.open({
@@ -229,11 +239,20 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
               labelText="Filter tasks"
               placeholder="Filter by name or tag"
               closeButtonLabelText="Clear filter"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              value={filters.text}
+              onChange={(e) => setFilters((f) => ({ ...f, text: e.target.value }))}
               className="granite-work__filter"
             />
           </div>
+          <FilterBar
+            scope={scope}
+            data={data}
+            user={user}
+            filters={filters}
+            onFilters={setFilters}
+            layout={view}
+            onLayout={chooseLayout}
+          />
           <TabPanels>
             <TabPanel className="granite-work__panel">
               {view === 'list' && (
@@ -295,6 +314,17 @@ export default function WorkPage({ route, user, navigate, dialogs, version }) {
         onClose={() => setFieldsOpen(false)}
         onChanged={load}
       />
+      {automationsOpen && (
+        <AutomationsModal scope={scope} title={title} onClose={() => setAutomationsOpen(false)} />
+      )}
+      {importOpen && (
+        <ImportModal
+          projectId={scope.id}
+          title={title}
+          onClose={() => setImportOpen(false)}
+          onImported={load}
+        />
+      )}
     </div>
   );
 }

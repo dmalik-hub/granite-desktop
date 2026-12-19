@@ -59,14 +59,18 @@ body,
   color: $text-primary;
 }
 
-.granite-auth__mark {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  background: $interactive;
-  color: $text-on-color;
-  @include type-style('heading-04');
+// The Granite logo is used as supplied (assets/brand): never recoloured or cropped.
+.granite-auth__logo {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+}
+
+.granite-header-logo {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-end: $spacing-03;
 }
 
 .granite-auth__name {
@@ -1662,4 +1666,393 @@ body,
 // Keep dates and priority tags on one line; task and project names may wrap.
 .granite-widget .cds--data-table td:nth-child(n + 4) {
   white-space: nowrap;
+}
+
+// ---------------------------------------------------------------------------
+// Step 3 part 4: inbox, My Tasks, search, docs, Markdown, filters
+// ---------------------------------------------------------------------------
+.granite-switcher {
+  max-width: 32rem;
+  margin-block-end: $spacing-05;
+}
+
+.granite-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid $border-subtle-01;
+}
+
+.granite-note {
+  display: grid;
+  grid-template-columns: $spacing-03 minmax(0, 1fr) auto;
+  gap: $spacing-04;
+  align-items: start;
+  padding: $spacing-04 $spacing-05;
+  background: $layer-01;
+  border-block-end: 1px solid $border-subtle-01;
+}
+
+.granite-note--unread {
+  background: $layer-accent-01;
+}
+
+.granite-note__dot {
+  width: $spacing-03;
+  height: $spacing-03;
+  margin-block-start: $spacing-03;
+  border-radius: 50%;
+}
+
+.granite-note--unread .granite-note__dot {
+  background: $interactive;
+}
+
+.granite-note__main {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-02;
+  min-width: 0;
+}
+
+.granite-note__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  align-items: center;
+}
+
+.granite-note__title {
+  @include type-style('heading-compact-01');
+}
+
+.granite-note__body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.granite-note__actions {
+  display: flex;
+  gap: $spacing-02;
+  align-items: center;
+}
+
+.granite-mywork {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: $spacing-06;
+  align-items: start;
+}
+
+.granite-mywork__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-06;
+  min-width: 0;
+}
+
+.granite-mywork__list,
+.granite-mywork__reminders ul,
+.granite-doc__children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.granite-mywork__row {
+  display: flex;
+  gap: $spacing-05;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-04 $spacing-05;
+  background: $layer-01;
+  border-block-end: 1px solid $border-subtle-01;
+}
+
+.granite-mywork__title {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-01;
+  min-width: 0;
+}
+
+.granite-mywork__reminders {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+}
+
+.granite-reminder {
+  display: flex;
+  gap: $spacing-03;
+  align-items: flex-start;
+  padding-block: $spacing-03;
+  border-block-end: 1px solid $border-subtle-01;
+}
+
+.granite-reminder__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: $spacing-01;
+  min-width: 0;
+}
+
+.granite-reminder__due {
+  color: $support-error;
+}
+
+.granite-search-page .cds--search {
+  max-width: 48rem;
+  margin-block: $spacing-05;
+}
+
+.granite-results {
+  margin-block-start: $spacing-06;
+
+  > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: $spacing-04 $spacing-05;
+    background: $layer-01;
+    border-block-end: 1px solid $border-subtle-01;
+  }
+}
+
+.granite-results__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  align-items: center;
+}
+
+.granite-results__snippet {
+  margin-block-start: $spacing-02;
+  color: $text-secondary;
+}
+
+.granite-results__person {
+  display: flex;
+  gap: $spacing-04;
+  align-items: center;
+}
+
+mark {
+  background: $highlight;
+  color: $text-primary;
+}
+
+.granite-docs__layout {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: $spacing-06;
+  align-items: start;
+}
+
+.granite-docs__tree {
+  position: sticky;
+  top: 0;
+  padding: $spacing-04 0;
+  background: $layer-01;
+}
+
+.granite-docs__tree-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: $spacing-05 $spacing-03;
+}
+
+.granite-docs__main {
+  min-width: 0;
+}
+
+.granite-doc__trail {
+  margin-block-end: $spacing-03;
+}
+
+.granite-doc__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.granite-doc__title-input .cds--text-input {
+  @include type-style('heading-05');
+  height: auto;
+  padding-block: $spacing-03;
+}
+
+.granite-doc__body {
+  display: grid;
+  gap: $spacing-05;
+  margin-block: $spacing-05;
+}
+
+.granite-doc__body--split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.granite-doc__editor textarea {
+  min-height: 28rem;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.granite-doc__preview {
+  min-height: 28rem;
+  overflow-wrap: anywhere;
+}
+
+.granite-doc__children li {
+  padding: $spacing-03 $spacing-05;
+  background: $layer-01;
+  border-block-end: 1px solid $border-subtle-01;
+}
+
+.granite-md {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+}
+
+.granite-md__p,
+.granite-md__ul,
+.granite-md__ol {
+  @include type-style('body-02');
+  margin: 0;
+}
+
+.granite-md__ul,
+.granite-md__ol {
+  padding-inline-start: $spacing-06;
+}
+
+.granite-md__ul {
+  list-style: disc;
+}
+
+.granite-md__ol {
+  list-style: decimal;
+}
+
+.granite-md__task {
+  list-style: none;
+  margin-inline-start: -$spacing-05;
+}
+
+.granite-md__h1 {
+  @include type-style('heading-05');
+}
+
+.granite-md__h2 {
+  @include type-style('heading-04');
+}
+
+.granite-md__h3 {
+  @include type-style('heading-03');
+}
+
+.granite-md__h4,
+.granite-md__h5,
+.granite-md__h6 {
+  @include type-style('heading-02');
+}
+
+.granite-md__code {
+  @include type-style('code-01');
+  padding: 0 $spacing-02;
+  background: $layer-02;
+}
+
+.granite-md__pre {
+  @include type-style('code-02');
+  margin: 0;
+  padding: $spacing-04;
+  overflow-x: auto;
+  background: $layer-02;
+}
+
+.granite-md__quote {
+  margin: 0;
+  padding-inline-start: $spacing-05;
+  border-inline-start: 3px solid $border-strong-01;
+  color: $text-secondary;
+}
+
+.granite-md__hr {
+  width: 100%;
+  border: 0;
+  border-block-start: 1px solid $border-subtle-01;
+}
+
+.granite-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-04;
+  align-items: flex-end;
+  margin-block-end: $spacing-05;
+
+  > .cds--dropdown__wrapper,
+  > .cds--list-box__wrapper {
+    width: 12rem;
+  }
+}
+
+.granite-rule {
+  display: flex;
+  gap: $spacing-05;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-04 0;
+  border-block-end: 1px solid $border-subtle-01;
+}
+
+.granite-rule__main {
+  min-width: 0;
+}
+
+.granite-rule-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: $spacing-03;
+  align-items: end;
+}
+
+.granite-toast {
+  position: fixed;
+  z-index: 9000;
+  inset-block-end: $spacing-05;
+  inset-inline-end: $spacing-05;
+}
+
+.granite-filters__check {
+  align-self: center;
+  margin-block-start: $spacing-05;
+}
+
+.granite-filters__actions {
+  display: flex;
+  gap: $spacing-03;
+  margin-inline-start: auto;
+}
+
+.granite-import-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-05;
+}
+
+.granite-rule .cds--toggle {
+  flex-shrink: 0;
+}
+
+.granite-doc .granite-page__actions {
+  flex-wrap: nowrap;
+}
+
+.granite-doc__modes {
+  width: 22rem;
 }

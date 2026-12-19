@@ -118,6 +118,49 @@ contextBridge.exposeInMainWorld('granite', {
     removeWidget: (id) => call('dashboards:removeWidget', id),
     moveWidget: (id, step) => call('dashboards:moveWidget', id, step)
   },
+  inbox: {
+    list: (filter) => call('inbox:list', filter),
+    update: (id, patch) => call('inbox:update', id, patch),
+    bulk: (action) => call('inbox:bulk', action),
+    replies: () => call('inbox:replies'),
+    assigned: (done) => call('inbox:assigned', done),
+    resolve: (id, resolved) => call('inbox:resolve', id, resolved),
+    myTasks: () => call('inbox:myTasks')
+  },
+  reminders: {
+    create: (input) => call('reminders:create', input),
+    update: (id, patch) => call('reminders:update', id, patch),
+    remove: (id) => call('reminders:delete', id)
+  },
+  docs: {
+    list: (filters) => call('docs:list', filters),
+    get: (id) => call('docs:get', id),
+    create: (input) => call('docs:create', input),
+    update: (id, patch) => call('docs:update', id, patch),
+    remove: (id) => call('docs:delete', id)
+  },
+  automations: {
+    list: (location) => call('automations:list', location),
+    create: (input) => call('automations:create', input),
+    update: (id, patch) => call('automations:update', id, patch),
+    remove: (id) => call('automations:delete', id)
+  },
+  search: {
+    run: (query, options) => call('search:run', query, options)
+  },
+  views: {
+    list: (scope) => call('views:list', scope),
+    save: (input) => call('views:save', input),
+    update: (id, patch) => call('views:update', id, patch),
+    remove: (id) => call('views:delete', id)
+  },
+  csv: {
+    exportTasks: (scope) => call('csv:exportTasks', scope),
+    exportTime: (range) => call('csv:exportTime', range),
+    showExport: (fileName) => call('csv:showExport', fileName),
+    pickImport: (projectId) => call('csv:pickImport', projectId),
+    import: (token, mapping) => call('csv:import', token, mapping)
+  },
   /** Listen for native menu commands. Returns a function that stops listening. */
   onMenuCommand: (callback) => {
     const listener = (_event, message) => callback(message);
