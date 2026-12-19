@@ -1,24 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  Button,
-  DismissibleTag,
-  IconButton,
-  InlineNotification,
-  Layer,
-  Tag,
-  MultiSelect,
-  OverflowMenu,
-  OverflowMenuItem,
-  Select,
-  SelectItem,
-  SkeletonText,
-  Stack,
-  TextArea,
-  TextInput,
-  Tile
-} from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, DismissibleTag, IconButton, InlineNotification, Layer, Tag, MultiSelect, OverflowMenu, OverflowMenuItem, Select, SelectItem, SkeletonText, Stack, TextArea, TextInput, Tile, Grid, Column } from '@carbon/react';
 import { Add, Edit, Renew } from '@carbon/icons-react';
 import { CrumbLink } from '../pages/PlaceholderPage.jsx';
 import { PRIORITIES, formatDuration, isOverdue, shortDate, timeAgo } from './format.js';
@@ -143,8 +124,8 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
         <InlineNotification kind="success" title="Reminder set" subtitle={reminded} lowContrast onClose={() => setReminded(null)} />
       )}
 
-      <div className="granite-task__layout">
-        <div className="granite-task__main">
+      <Grid withRowGap className="granite-task__layout">
+        <Column sm={4} md={8} lg={11} className="granite-task__main">
           <Description task={task} editable={editable} onSave={(description) => update({ description })} />
 
           {!task.parentTaskId && (
@@ -170,9 +151,9 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
               ))}
             </ul>
           </section>
-        </div>
+        </Column>
 
-        <div className="granite-task__aside">
+        <Column sm={4} md={8} lg={5} className="granite-task__aside">
         <Tile className="granite-task__side">
           <h2 className="granite-section__title">Details</h2>
           <Layer>
@@ -291,8 +272,8 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
             </Layer>
           </Tile>
         )}
-        </div>
-      </div>
+        </Column>
+      </Grid>
       {remindOpen && (
         <ReminderModal
           task={task}

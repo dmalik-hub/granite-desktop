@@ -1,16 +1,6 @@
 // Search across tasks, docs, comments, spaces/folders/projects and people.
 import { Fragment, useEffect, useState } from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  ContentSwitcher,
-  InlineNotification,
-  Link,
-  Search,
-  SkeletonText,
-  Switch,
-  Tile
-} from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, ContentSwitcher, InlineNotification, Link, Search, SkeletonText, Switch, Tile, Grid, Column } from '@carbon/react';
 import { Search as SearchIcon } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import Initials from '../shell/Initials.jsx';
@@ -83,6 +73,8 @@ export default function SearchPage({ route, navigate }) {
         <BreadcrumbItem isCurrentPage>Search</BreadcrumbItem>
       </Breadcrumb>
       <h1 className="granite-page__title">Search</h1>
+      <Grid>
+        <Column sm={4} md={8} lg={8}>
       <Search
         id="search-page-input"
         size="lg"
@@ -93,6 +85,8 @@ export default function SearchPage({ route, navigate }) {
         autoFocus
         onChange={(e) => setQuery(e.target.value)}
       />
+        </Column>
+      </Grid>
       <ContentSwitcher
         size="md"
         className="granite-switcher"

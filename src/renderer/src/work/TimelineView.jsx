@@ -3,11 +3,13 @@ import { Button, ContentSwitcher, IconButton, Switch } from '@carbon/react';
 import { ChevronLeft, ChevronRight, Renew } from '@carbon/icons-react';
 import { addDays, dayTitle, daysBetween, monthTitle, today, weekday } from './format.js';
 
-const ROW = 36;
+// Chart geometry in Carbon mini units (8px): rows are Carbon's md row height (40px),
+// the header is lg (48px).
+const ROW = 40;
 const HEAD = 48;
 const ZOOMS = {
-  weeks: { label: 'Weeks', dayWidth: 36, days: 42, step: 14 },
-  months: { label: 'Months', dayWidth: 12, days: 126, step: 28 }
+  weeks: { label: 'Weeks', dayWidth: 40, days: 42, step: 14 },
+  months: { label: 'Months', dayWidth: 16, days: 126, step: 28 }
 };
 
 const span = (t) => {
@@ -195,7 +197,7 @@ export default function TimelineView({ data, showProject, onOpen, onUpdate }) {
       </p>
 
       <div className="granite-gantt__scroll">
-        <div className="granite-gantt__grid" style={{ gridTemplateColumns: `minmax(14rem, 18rem) ${width}px` }}>
+        <div className="granite-gantt__grid" style={{ '--granite-gantt-chart-width': `${width}px` }}>
           {/* Header */}
           <div className="granite-gantt__corner" style={{ height: HEAD }}>
             Task
@@ -227,7 +229,7 @@ export default function TimelineView({ data, showProject, onOpen, onUpdate }) {
                   {r.name}
                 </div>
               ) : (
-                <div key={r.id} className="granite-gantt__name" style={{ height: ROW, paddingInlineStart: `${1 + r.depth * 1.25}rem` }}>
+                <div key={r.id} className="granite-gantt__name" style={{ height: ROW, '--granite-gantt-depth': r.depth }}>
                   <span className="granite-status__swatch" style={{ background: status(r.task)?.color }} aria-hidden="true" />
                   <button type="button" className="granite-link-button" onClick={() => onOpen(r.task)}>
                     {r.task.title}
