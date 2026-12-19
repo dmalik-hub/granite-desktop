@@ -15,6 +15,7 @@ import {
 } from '@carbon/react';
 import { Add, ChevronDown, ChevronRight } from '@carbon/icons-react';
 import { Assignees, DueDate, PriorityTag, StatusLabel, TaskMeta, TaskTags } from './TaskBits.jsx';
+import { FieldDisplay } from './FieldValue.jsx';
 
 /**
  * List view: one table per status (like ClickUp's grouped list). Subtasks
@@ -51,6 +52,7 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
     ['Due date', 'due'],
     ['Priority', 'priority'],
     ['Tags', 'tags'],
+    ...(data.fields ?? []).map((f) => [f.name, `field-${f.id}`]),
     ['', 'actions']
   ];
 
@@ -103,6 +105,11 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
           <TableCell>
             <TaskTags tags={t.tags} />
           </TableCell>
+          {(data.fields ?? []).map((f) => (
+            <TableCell key={f.id} className="granite-col-field">
+              <FieldDisplay field={f} value={t.customValues?.[f.id]} users={data.users} />
+            </TableCell>
+          ))}
           <TableCell className="cds--table-column-menu">
             <OverflowMenu aria-label={`${t.title} actions`} iconDescription={`${t.title} actions`} size="sm" flipped>
               <OverflowMenuItem itemText="Open" onClick={() => onOpen(t)} />
@@ -149,12 +156,12 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
               <StatusLabel status={status} count={tasks.length} />
             </div>
             {!isCollapsed && (
-              <TableContainer className="granite-group__table">
+              <TableContainer className={`granite-group__table${data.fields?.length ? ' granite-group__table--wide' : ''}`}>
                 <Table size="md" aria-label={`${status.name} tasks`}>
                   <TableHead>
                     <TableRow>
                       {headers.map(([h, key]) => (
-                        <TableHeader key={key} className={`granite-col-${key}`}>
+                        <TableHeader key={key} className={key.startsWith('field-') ? 'granite-col-field' : `granite-col-${key}`}>
                           {h || <span className="cds--visually-hidden">Actions</span>}
                         </TableHeader>
                       ))}

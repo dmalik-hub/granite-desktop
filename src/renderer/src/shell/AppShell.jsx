@@ -14,6 +14,7 @@ import CreateSpaceModal from './CreateSpaceModal.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import PlaceholderPage from '../pages/PlaceholderPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
+import TemplatesPage from '../pages/TemplatesPage.jsx';
 import WorkPage from '../work/WorkPage.jsx';
 import TaskPage from '../work/TaskPage.jsx';
 import { useWorkDialogs } from '../work/WorkDialogs.jsx';
@@ -165,6 +166,7 @@ function Page({ route, user, account, onSignOut, navigate, dialogs, version }) {
   if (route.page === 'profile') {
     return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
   }
+  if (route.page === 'templates') return <TemplatesPage key={version} navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
     return <WorkPage key={`${route.page}:${route.id}`} route={route} user={user} navigate={navigate} dialogs={dialogs} version={version} />;
   }

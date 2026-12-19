@@ -49,5 +49,24 @@ export const api = {
   addAttachments: (taskId) => call((g) => g.attachments.add, taskId),
   openAttachment: (id) => call((g) => g.attachments.open, id),
   showAttachment: (id) => call((g) => g.attachments.show, id),
-  deleteAttachment: (id) => call((g) => g.attachments.remove, id)
+  deleteAttachment: (id) => call((g) => g.attachments.remove, id),
+
+  addDependency: (taskId, otherId, relation) => call((g) => g.dependencies.add, taskId, otherId, relation),
+  removeDependency: (taskId, otherId) => call((g) => g.dependencies.remove, taskId, otherId),
+  dependencyChoices: (taskId, query) => call((g) => g.dependencies.choices, taskId, query),
+
+  createField: (input) => call((g) => g.fields.create, input),
+  updateField: (id, patch) => call((g) => g.fields.update, id, patch),
+  deleteField: (id) => call((g) => g.fields.remove, id),
+  setFieldValue: (taskId, fieldId, value) => call((g) => g.fields.setValue, taskId, fieldId, value),
+
+  setRecurrence: (taskId, input) => call((g) => g.recurrence.set, taskId, input),
+
+  templates: (kind) => call((g) => g.templates.list, kind),
+  saveTaskTemplate: (taskId, input) => call((g) => g.templates.saveTask, taskId, input),
+  saveProjectTemplate: (projectId, input) => call((g) => g.templates.saveProject, projectId, input),
+  createTaskFromTemplate: (id, input) => call((g) => g.templates.createTask, id, input),
+  createProjectFromTemplate: (id, input) => call((g) => g.templates.createProject, id, input),
+  renameTemplate: (id, name) => call((g) => g.templates.rename, id, name),
+  deleteTemplate: (id) => call((g) => g.templates.remove, id)
 };

@@ -4,6 +4,7 @@
 // Every function takes the signed-in user's id first and checks access.
 import { randomUUID } from 'node:crypto';
 import { AuthError, hasPermission } from './auth.js';
+import { afterStatusChange, taskExtras, viewExtras } from './planning.js';
 
 const MAX_NAME = 120;
 const MAX_TITLE = 500;
@@ -12,14 +13,14 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-function text(value, field, label, max = MAX_NAME) {
+export function text(value, field, label, max = MAX_NAME) {
   const v = typeof value === 'string' ? value.trim() : '';
   if (!v) throw new AuthError(`Enter a ${label}.`, field);
   if (v.length > max) throw new AuthError(`Keep the ${label} under ${max} characters.`, field);
   return v;
 }
 
-function optionalDate(value, field) {
+export function optionalDate(value, field) {
   if (value === null || value === undefined || value === '') return null;
   if (typeof value !== 'string' || !DATE_RE.test(value) || Number.isNaN(Date.parse(value))) {
     throw new AuthError('Use a date like 2026-12-31.', field);
@@ -27,13 +28,13 @@ function optionalDate(value, field) {
   return value;
 }
 
-function log(db, userId, type, id, action, details) {
+export function log(db, userId, type, id, action, details) {
   db.prepare(
     'INSERT INTO activity_log (user_id, entity_type, entity_id, action, details) VALUES (?, ?, ?, ?, ?)'
   ).run(userId, type, id, action, details ? JSON.stringify(details) : null);
 }
 
-function notFound(what) {
+export function notFound(what) {
   return new AuthError(`That ${what} no longer exists. It may have been deleted.`);
 }
 
@@ -55,30 +56,30 @@ export function spaceAccess(db, userId, spaceId) {
   return 'edit';
 }
 
-const canEdit = (level) => level === 'edit' || level === 'full';
-const canComment = (level) => level !== 'view';
+export const canEdit = (level) => level === 'edit' || level === 'full';
+export const canComment = (level) => level !== 'view';
 
-function requireEdit(db, userId, spaceId) {
+export function requireEdit(db, userId, spaceId) {
   if (!canEdit(spaceAccess(db, userId, spaceId))) {
     throw new AuthError('You can only view this space. Ask its owner for edit access.');
   }
 }
 
-function requirePermission(db, userId, key, message) {
+export function requirePermission(db, userId, key, message) {
   if (!hasPermission(db, userId, key)) throw new AuthError(message);
 }
 
-function nextOrder(db, sql, ...args) {
+export function nextOrder(db, sql, ...args) {
   return db.prepare(sql).get(...args).n;
 }
 
-function getFolderRow(db, folderId) {
+export function getFolderRow(db, folderId) {
   const row = db.prepare('SELECT id, space_id AS spaceId, name FROM folders WHERE id = ? AND archived_at IS NULL').get(folderId);
   if (!row) throw notFound('folder');
   return row;
 }
 
-function getProjectRow(db, projectId) {
+export function getProjectRow(db, projectId) {
   const row = db
     .prepare(
       `SELECT id, space_id AS spaceId, folder_id AS folderId, name, created_by AS createdBy
@@ -89,7 +90,7 @@ function getProjectRow(db, projectId) {
   return row;
 }
 
-function getTaskRow(db, taskId) {
+export function getTaskRow(db, taskId) {
   const row = db
     .prepare(
       `SELECT t.id, t.project_id AS projectId, t.parent_task_id AS parentTaskId, t.title,
@@ -104,7 +105,7 @@ function getTaskRow(db, taskId) {
 
 /** Can the user change this task? Needs edit access to the space and either
  *  tasks.edit_any, or to have created it, or to be assigned to it. */
-function requireTaskEdit(db, userId, task) {
+export function requireTaskEdit(db, userId, task) {
   requireEdit(db, userId, task.spaceId);
   if (hasPermission(db, userId, 'tasks.edit_any') || task.createdBy === userId) return;
   const assigned = db.prepare('SELECT 1 FROM task_assignees WHERE task_id = ? AND user_id = ?').get(task.id, userId);
@@ -266,7 +267,7 @@ export function getSpaceOptions(db, spaceId) {
   };
 }
 
-function attachTaskExtras(db, tasks) {
+export function attachTaskExtras(db, tasks) {
   if (!tasks.length) return tasks;
   const ids = tasks.map((t) => t.id);
   const marks = ids.map(() => '?').join(',');
@@ -361,14 +362,15 @@ export function getWork(db, userId, scope) {
     folders,
     projects,
     ...getSpaceOptions(db, info.spaceId),
-    tasks: attachTaskExtras(db, tasks)
+    // Part 2: custom field values, dependencies and repeat flags.
+    ...viewExtras(db, scope, info.spaceId, attachTaskExtras(db, tasks))
   };
 }
 
 // ---------------------------------------------------------------------------
 // Tasks
 // ---------------------------------------------------------------------------
-function statusIsDone(db, statusId) {
+export function statusIsDone(db, statusId) {
   const s = db.prepare('SELECT category FROM statuses WHERE id = ?').get(statusId);
   return s && (s.category === 'done' || s.category === 'closed');
 }
@@ -410,14 +412,14 @@ export function createTask(db, userId, input) {
   return { id, projectId, parentTaskId, title, statusId };
 }
 
-function normalisePriority(value) {
+export function normalisePriority(value) {
   if (value === null || value === undefined || value === '' || value === 0) return null;
   const n = Number(value);
   if (![1, 2, 3, 4].includes(n)) throw new AuthError('Pick a priority from the list.', 'priority');
   return n;
 }
 
-function notify(db, recipientId, actorId, type, taskId, title, body) {
+export function notify(db, recipientId, actorId, type, taskId, title, body) {
   if (!recipientId || recipientId === actorId) return;
   db.prepare(
     `INSERT INTO notifications (id, user_id, actor_id, type, entity_type, entity_id, title, body)
@@ -457,6 +459,7 @@ export function updateTask(db, userId, taskId, patch = {}) {
     put('sort_order', n, 'sortOrder');
   }
   let statusChanged = false;
+  const wasDone = statusIsDone(db, task.statusId);
   if ('statusId' in patch && patch.statusId !== task.statusId) {
     checkStatus(db, task.spaceId, patch.statusId);
     put('status_id', patch.statusId, 'statusId');
@@ -482,6 +485,8 @@ export function updateTask(db, userId, taskId, patch = {}) {
       log(db, userId, 'task', taskId, 'status_changed', { statusId: patch.statusId, name });
       const people = db.prepare('SELECT user_id AS id FROM task_assignees WHERE task_id = ?').all(taskId);
       for (const p of people) notify(db, p.id, userId, 'status_changed', taskId, `${task.title} moved to ${name}`);
+      // Unblock waiting tasks and create the next copy of a repeating task.
+      afterStatusChange(db, userId, taskId, wasDone, statusIsDone(db, patch.statusId));
     } else if (sets.length) {
       log(db, userId, 'task', taskId, 'updated', changed);
     }
@@ -489,7 +494,7 @@ export function updateTask(db, userId, taskId, patch = {}) {
   return getTask(db, userId, taskId);
 }
 
-function setAssignees(db, userId, task, ids) {
+export function setAssignees(db, userId, task, ids) {
   const wanted = [...new Set(ids.filter((x) => typeof x === 'string'))];
   const valid = wanted.filter((id) => db.prepare("SELECT 1 FROM users WHERE id = ? AND status = 'active'").get(id));
   const before = new Set(db.prepare('SELECT user_id AS id FROM task_assignees WHERE task_id = ?').all(task.id).map((r) => r.id));
@@ -501,7 +506,7 @@ function setAssignees(db, userId, task, ids) {
   }
 }
 
-function setTags(db, task, names) {
+export function setTags(db, task, names) {
   const clean = [...new Set(names.map((n) => (typeof n === 'string' ? n.trim() : '')).filter(Boolean))];
   if (clean.some((n) => n.length > 40)) throw new AuthError('Keep tags under 40 characters.', 'tags');
   db.prepare('DELETE FROM task_tags WHERE task_id = ?').run(task.id);
@@ -597,7 +602,9 @@ export function getTask(db, userId, taskId) {
       .all(taskId)
       .map((r) => ({ ...r, details: r.details ? JSON.parse(r.details) : null })),
     // Choices for the pickers (statuses, every tag in the space, people).
-    options: getSpaceOptions(db, task.spaceId)
+    options: getSpaceOptions(db, task.spaceId),
+    // Part 2: custom fields, dependencies, repeat settings.
+    ...taskExtras(db, userId, { id: taskId, projectId: task.projectId, access: level })
   };
 }
 
@@ -676,7 +683,7 @@ export function deleteComment(db, userId, commentId) {
 // ---------------------------------------------------------------------------
 // Checklists
 // ---------------------------------------------------------------------------
-function getChecklists(db, taskId) {
+export function getChecklists(db, taskId) {
   const lists = db.prepare('SELECT id, name FROM checklists WHERE task_id = ? ORDER BY sort_order, created_at').all(taskId);
   const items = db.prepare(
     'SELECT id, text, is_done AS isDone FROM checklist_items WHERE checklist_id = ? ORDER BY sort_order, created_at'

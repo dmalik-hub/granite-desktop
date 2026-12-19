@@ -4,7 +4,7 @@ Granite is an offline Windows desktop app for organising internal and client mar
 
 ![Granite list view](docs/list-view.png)
 
-> **Status (0.2.0):** the app shell, local sign-in, the Windows installer and in-app updates are in place, plus the core of step 3: folders, projects, tasks and subtasks, list and board views, task details, comments with @mentions, checklists and attachments. Calendar and timeline views, custom fields, time tracking, docs, dashboards and the rest come in the next parts of step 3.
+> **Status (0.3.0):** the app shell, local sign-in, the Windows installer and in-app updates are in place, plus step 3 parts 1 and 2: folders, projects, tasks and subtasks, list, board, calendar and timeline views, task details, comments with @mentions, checklists, attachments, dependencies, custom fields, repeating tasks and templates. Time tracking, goals, dashboards, docs and the rest come in the next parts of step 3.
 
 ## Install on Windows (no PowerShell needed)
 
@@ -86,6 +86,19 @@ A Granite window opens. (`npm install` and `npm start` download the Electron run
 | --- | --- |
 | ![Board view](docs/board-view.png) | ![Task details](docs/task-details.png) |
 
+### Planning (0.3.0)
+
+- **Calendar view:** tasks on their due date, by month or week. Drag a task to another day to move it (a task with a start date keeps its length). **+** on a day adds a task due that day. Tasks without dates wait in **Unscheduled**; drag one onto a day to schedule it, or drag a task back to clear its dates.
+- **Timeline view:** a Gantt chart with one bar per task from its start to its due date. Drag a bar to move it, or drag either end to change the dates. With the keyboard, focus a bar and use Left/Right (Shift+Left/Right changes the due date). Click an empty row to schedule an undated task on that day. Arrows show tasks waiting on other tasks; a red dashed arrow means a task is planned to start before the task it waits on is due.
+- **Dependencies:** on a task, **Add dependency**, then pick whether this task is *waiting on*, *blocking* or just *linked to* another task in the space. Loops are refused. When the last task something waits on is done, the people on the waiting task get a notification. A lock icon in the list shows how many unfinished tasks a task waits on.
+- **Custom fields:** **⋮ > Custom fields…** on a space, folder or project. Fields set on a space apply to every folder and project in it (a whole-workspace option is there for admins). Types: short and long text, number, money (with currency), date, checkbox, dropdown, labels, email, phone, website, rating, progress and people. Values are edited on the task page and shown as columns in the list view.
+- **Repeating tasks:** **Repeat** on a task's details panel (or **⋮ > Repeat…**). Every n days, weeks (optionally on chosen weekdays), months or years; counted from the due date or from the day it is done; create a new copy or reopen the same task; stop never, after a date or after a number of times. The next copy keeps the assignees, tags, checklists (unticked), custom field values and subtasks.
+- **Templates:** **⋮ > Save as template…** on a task or project. Pick the template under **Start from** when creating a task or project. **File > Templates** lists them to rename or delete.
+
+| Calendar | Timeline |
+| --- | --- |
+| ![Calendar view](docs/calendar-view.png) | ![Timeline view](docs/timeline-view.png) |
+
 ### Start again from scratch
 
 Close Granite, then delete the database (this removes all your Granite data):
@@ -135,7 +148,9 @@ src/
     ipc.js         Handlers the UI calls; keeps the signed-in user
     attachments.js Copies attached files into the data folder
     services/      Sign-in, password hashing, sidebar data, spaces,
-                   work.js (folders, projects, tasks, comments, checklists)
+                   work.js (folders, projects, tasks, comments, checklists),
+                   planning.js (dependencies, custom fields, repeats, templates),
+                   recurrence.js (repeat rules and date maths)
     db/
       migrations/  Numbered schema migrations
       migrate.js   Migration runner
@@ -145,8 +160,9 @@ src/
     src/auth/      First-run setup and sign-in screens
     src/shell/     Header, sidebar, Spaces tree, create-space dialog
     src/pages/     Home, Profile and placeholder pages
-    src/work/      Space/folder/project page (list and board views),
-                   task page, checklists, comments, attachments, dialogs
+    src/work/      Space/folder/project page (list, board, calendar and
+                   timeline views), task page, checklists, comments,
+                   attachments, dependencies, custom fields, repeat, dialogs
 build/icon.png     App and installer icon
 electron-builder.yml  Windows installer settings
 .github/workflows/release.yml  Builds the installer and publishes releases

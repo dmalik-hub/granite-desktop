@@ -1,6 +1,6 @@
 // Small pieces shared by the list view, the board and the task page.
 import { Tag } from '@carbon/react';
-import { Attachment, Chat, CheckboxChecked, TreeViewAlt } from '@carbon/icons-react';
+import { Attachment, Chat, CheckboxChecked, Locked, Renew, TreeViewAlt } from '@carbon/icons-react';
 import { initialsOf } from '../shell/Initials.jsx';
 import { isOverdue, priorityOf, shortDate } from './format.js';
 
@@ -75,6 +75,8 @@ export function TaskMeta({ task }) {
   }
   if (task.commentCount) bits.push([Chat, task.commentCount, `${task.commentCount} comments`]);
   if (task.attachmentCount) bits.push([Attachment, task.attachmentCount, `${task.attachmentCount} files`]);
+  if (task.waitingOn) bits.push([Locked, task.waitingOn, `Waiting on ${task.waitingOn} ${task.waitingOn === 1 ? 'task' : 'tasks'}`]);
+  if (task.repeats) bits.push([Renew, '', 'Repeats']);
   if (!bits.length) return null;
   return (
     <span className="granite-meta">

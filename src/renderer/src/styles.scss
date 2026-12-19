@@ -6,6 +6,7 @@
 @use '@carbon/react/scss/theme' as *;
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
+@use '@carbon/react/scss/motion' as *;
 
 $sidenav-width: 16rem;
 $header-height: 3rem;
@@ -599,9 +600,11 @@ body,
   margin-top: $spacing-05;
 }
 
-.granite-task__side.cds--tile {
+.granite-task__aside {
   position: sticky;
   top: 0;
+  display: grid;
+  gap: $spacing-05;
 }
 
 .granite-task__status-preview {
@@ -791,4 +794,561 @@ body,
 .granite-task__overdue.cds--tag {
   justify-self: start;
   margin-top: -$spacing-04;
+}
+
+// ---------------------------------------------------------------------------
+// Step 3, part 2: custom fields, dependencies, repeat, calendar, timeline
+// ---------------------------------------------------------------------------
+.granite-gap-xs {
+  margin-top: $spacing-03;
+}
+
+.granite-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.granite-col-field {
+  min-width: 8rem;
+}
+
+.granite-cell-text {
+  display: inline-block;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.granite-check {
+  display: inline-flex;
+  color: $support-success;
+}
+
+.granite-rating {
+  color: $text-primary;
+  letter-spacing: 0.05em;
+}
+
+.granite-rating__empty {
+  color: $border-subtle-01;
+}
+
+.granite-progress-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-03;
+
+  .cds--progress-bar {
+    width: 5rem;
+  }
+}
+
+.granite-done-text {
+  text-decoration: line-through;
+}
+
+.granite-row-actions {
+  white-space: nowrap;
+  text-align: end;
+}
+
+.granite-options {
+  display: grid;
+  gap: $spacing-03;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.granite-options__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem 7rem auto;
+  align-items: center;
+  gap: $spacing-03;
+}
+
+.granite-options__preview.cds--tag {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.granite-repeat__every {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: $spacing-05;
+  align-items: end;
+}
+
+.granite-repeat__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $spacing-05;
+}
+
+.granite-repeat__summary {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  margin-top: $spacing-02;
+}
+
+.granite-deps__group {
+  margin-bottom: $spacing-04;
+
+  h3 {
+    margin-bottom: $spacing-02;
+  }
+}
+
+.granite-deps__add {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
+  align-items: end;
+  gap: $spacing-04;
+  margin-top: $spacing-03;
+}
+
+.granite-deps__choice {
+  display: flex;
+  flex-direction: column;
+}
+
+// Shared toolbar of the calendar and timeline views.
+.granite-viewbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-05;
+  margin-bottom: $spacing-05;
+}
+
+.granite-viewbar__nav {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+}
+
+.granite-viewbar__title {
+  @include type-style('heading-03');
+  margin-inline-start: $spacing-04;
+}
+
+.granite-viewbar__switch.cds--content-switcher {
+  width: 14rem;
+}
+
+// Calendar
+.granite-cal__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  align-items: start;
+  gap: $spacing-05;
+}
+
+.granite-cal__grid {
+  border-top: 1px solid $border-subtle-01;
+  border-inline-start: 1px solid $border-subtle-01;
+  background: $layer-01;
+}
+
+.granite-cal__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.granite-cal__weekday {
+  @include type-style('label-01');
+  padding: $spacing-03;
+  border-inline-end: 1px solid $border-subtle-01;
+  border-bottom: 1px solid $border-subtle-01;
+  color: $text-secondary;
+  background: $layer-accent-01;
+}
+
+.granite-cal__day {
+  position: relative;
+  min-height: 8rem;
+  padding: $spacing-02 $spacing-02 $spacing-03;
+  border-inline-end: 1px solid $border-subtle-01;
+  border-bottom: 1px solid $border-subtle-01;
+  transition: background-color $duration-fast-01 motion(standard, productive);
+}
+
+.granite-cal__grid--week .granite-cal__day {
+  min-height: 24rem;
+}
+
+.granite-cal__day--outside {
+  background: $background;
+
+  .granite-cal__num {
+    color: $text-disabled;
+  }
+}
+
+.granite-cal__day--over,
+.granite-cal__side--over.cds--tile {
+  background: $highlight;
+  outline: 2px dashed $interactive;
+  outline-offset: -2px;
+}
+
+.granite-cal__date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.5rem;
+  padding-inline-start: $spacing-02;
+}
+
+.granite-cal__num {
+  @include type-style('label-01');
+}
+
+.granite-cal__day--today .granite-cal__num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 $spacing-02;
+  margin-inline-start: -$spacing-02;
+  border-radius: 0.75rem;
+  color: $text-on-color;
+  background: $interactive;
+}
+
+// The add button shows on hover, and always for keyboard focus.
+.granite-cal__add {
+  opacity: 0;
+}
+
+.granite-cal__day:hover .granite-cal__add,
+.granite-cal__add:focus,
+.granite-cal__add:focus-within {
+  opacity: 1;
+}
+
+.granite-cal__tasks {
+  display: grid;
+  gap: $spacing-01;
+  margin: $spacing-02 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.granite-cal__task {
+  @include type-style('label-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+  width: 100%;
+  padding: $spacing-02 $spacing-03;
+  border: 0;
+  color: $text-primary;
+  background: $layer-02;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: $layer-hover-02;
+  }
+
+  &:focus {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  &[draggable='true'] {
+    cursor: grab;
+  }
+}
+
+.granite-cal__task--dragging {
+  opacity: 0.5;
+}
+
+.granite-cal__task-title {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.granite-cal__task-title--done {
+  color: $text-secondary;
+  text-decoration: line-through;
+}
+
+.granite-cal__icon {
+  flex: none;
+  margin-inline-start: $spacing-02;
+  fill: $icon-secondary;
+  vertical-align: middle;
+}
+
+.granite-cal__more.cds--btn {
+  min-height: 1.5rem;
+  margin-top: $spacing-01;
+  padding-block: 0;
+}
+
+.granite-cal__side.cds--tile {
+  position: sticky;
+  top: 0;
+
+  .granite-cal__task {
+    background: $layer-02;
+  }
+}
+
+// Timeline (Gantt)
+.granite-gantt__help {
+  margin: -$spacing-03 0 $spacing-04;
+}
+
+.granite-gantt__scroll {
+  overflow: auto;
+  max-height: calc(100vh - 20rem);
+  border: 1px solid $border-subtle-01;
+  background: $layer-01;
+}
+
+.granite-gantt__grid {
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+}
+
+.granite-gantt__corner,
+.granite-gantt__names {
+  position: sticky;
+  z-index: 2;
+  inset-inline-start: 0;
+  border-inline-end: 1px solid $border-subtle-01;
+  background: $layer-01;
+}
+
+.granite-gantt__corner {
+  @include type-style('heading-compact-01');
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: $spacing-03 $spacing-05;
+  border-bottom: 1px solid $border-subtle-01;
+}
+
+.granite-gantt__head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  border-bottom: 1px solid $border-subtle-01;
+  background: $layer-01;
+}
+
+.granite-gantt__month {
+  @include type-style('label-01');
+  position: absolute;
+  top: $spacing-02;
+  padding-inline-start: $spacing-02;
+  border-inline-start: 1px solid $border-subtle-01;
+  color: $text-secondary;
+  white-space: nowrap;
+}
+
+.granite-gantt__daynum {
+  @include type-style('label-01');
+  position: absolute;
+  bottom: $spacing-02;
+  text-align: center;
+  color: $text-secondary;
+}
+
+.granite-gantt__daynum--today {
+  color: $text-on-color;
+  background: $interactive;
+}
+
+.granite-gantt__name {
+  @include type-style('body-compact-01');
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  overflow: hidden;
+  padding-inline-end: $spacing-04;
+  border-bottom: 1px solid $border-subtle-00;
+  white-space: nowrap;
+
+  .granite-link-button {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.granite-gantt__name--project {
+  @include type-style('heading-compact-01');
+  padding-inline-start: $spacing-05;
+  background: $layer-accent-01;
+}
+
+.granite-gantt__nodates {
+  @include type-style('helper-text-01');
+  margin-inline-start: auto;
+}
+
+.granite-gantt__chart {
+  position: relative;
+}
+
+.granite-gantt__weekend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: $background;
+}
+
+.granite-gantt__today {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: $interactive;
+}
+
+.granite-gantt__track {
+  position: absolute;
+  inset-inline: 0;
+  border-bottom: 1px solid $border-subtle-00;
+}
+
+.granite-gantt__track--project {
+  background: $layer-accent-01;
+}
+
+.granite-gantt__track--empty {
+  cursor: copy;
+
+  &:hover {
+    background: $layer-hover-01;
+  }
+}
+
+.granite-gantt__bar {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: 1px solid $border-strong-01;
+  cursor: grab;
+  touch-action: none;
+
+  &:focus {
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+}
+
+.granite-gantt__bar--done {
+  opacity: 0.6;
+}
+
+.granite-gantt__bar--drag {
+  cursor: grabbing;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.granite-gantt__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.granite-gantt__handle--start {
+  inset-inline-start: -1px;
+}
+
+.granite-gantt__handle--end {
+  inset-inline-end: -1px;
+}
+
+.granite-gantt__label {
+  @include type-style('label-01');
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  color: $text-primary;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.granite-gantt__links {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.granite-gantt__link {
+  fill: none;
+  stroke: $icon-secondary;
+  stroke-width: 1.5;
+}
+
+.granite-gantt__link--bad {
+  stroke: $support-error;
+  stroke-dasharray: 4 3;
+}
+
+.granite-gantt__arrowhead {
+  fill: $icon-secondary;
+}
+
+.granite-gantt__arrowhead--bad {
+  fill: $support-error;
+}
+
+// With custom field columns the list scrolls sideways instead of squeezing.
+.granite-group__table--wide {
+  .cds--data-table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+
+  .granite-col-name {
+    width: 22rem;
+  }
+
+  .granite-col-project {
+    width: 10rem;
+  }
+
+  .granite-col-assignees {
+    width: 7rem;
+  }
+
+  .granite-col-due {
+    width: 7.5rem;
+  }
+
+  .granite-col-priority {
+    width: 6.5rem;
+  }
+
+  .granite-col-tags {
+    width: 8rem;
+  }
+
+  .granite-col-field {
+    width: 10rem;
+  }
 }

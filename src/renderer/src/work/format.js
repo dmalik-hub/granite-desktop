@@ -56,3 +56,42 @@ export function fileSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
+
+// Date-only arithmetic on YYYY-MM-DD strings (UTC inside, so no DST shifts).
+const utc = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+};
+const isoOf = (date) => date.toISOString().slice(0, 10);
+
+export function addDays(iso, days) {
+  const d = utc(iso);
+  d.setUTCDate(d.getUTCDate() + days);
+  return isoOf(d);
+}
+
+export function daysBetween(a, b) {
+  return Math.round((utc(b) - utc(a)) / 86400000);
+}
+
+/** 0 = Sunday ... 6 = Saturday. */
+export const weekday = (iso) => utc(iso).getUTCDay();
+
+/** First day of the month of iso, as YYYY-MM-01. */
+export const monthStart = (iso) => `${iso.slice(0, 7)}-01`;
+
+export function addMonths(iso, months) {
+  const d = utc(monthStart(iso));
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return isoOf(d);
+}
+
+/** "December 2026" */
+export function monthTitle(iso) {
+  return utc(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** "Mon, Dec 21" */
+export function dayTitle(iso, opts = { weekday: 'short', month: 'short', day: 'numeric' }) {
+  return utc(iso).toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
+}
