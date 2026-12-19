@@ -17,7 +17,7 @@ Your data stays in `%APPDATA%\Granite` (see below), so installing, updating or u
 
 ### Updating
 
-Use **Help > Update app**. Granite checks GitHub for a newer version, downloads it (progress shows on the taskbar icon), then asks to **Restart now**. It installs into the same folder and opens again. If you pick **Later**, the update installs the next time you close Granite. Checking for updates is the only time Granite goes online.
+Use **Help > Update app**. Granite checks GitHub for a newer version, downloads the whole installer (a panel in the bottom-right corner shows MB downloaded, speed in MB/s, time left and a **Cancel** button; the taskbar icon shows progress too), then asks to **Restart now**. It installs into the same folder and opens again. If you pick **Later**, the update installs the next time you close Granite. Checking for updates is the only time Granite goes online. Update messages are saved to `%APPDATA%\Granite\logs\updater.log`. You can also install a newer version by running its Setup .exe from the releases page: it installs over the old one and keeps your data.
 
 ### Uninstalling
 

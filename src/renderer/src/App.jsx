@@ -3,10 +3,21 @@ import { InlineNotification, Loading } from '@carbon/react';
 import SetupPage from './auth/SetupPage.jsx';
 import LoginPage from './auth/LoginPage.jsx';
 import AppShell from './shell/AppShell.jsx';
+import UpdatePanel from './shell/UpdatePanel.jsx';
 import { api } from './api.js';
 
-/** Decides between first-run setup, sign-in and the app itself. */
+/** The current screen plus the update download panel, which shows on every screen. */
 export default function App() {
+  return (
+    <>
+      <Screen />
+      <UpdatePanel />
+    </>
+  );
+}
+
+/** Decides between first-run setup, sign-in and the app itself. */
+function Screen() {
   const [state, setState] = useState(null);
   const [error, setError] = useState(null);
 

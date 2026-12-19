@@ -1,24 +1,68 @@
 // Help > Update app: checks GitHub Releases for a newer Granite, downloads it,
 // installs it over the current copy (same folder) and restarts.
 // Your data in %APPDATA%\Granite is not touched by updates.
-import { app, dialog, shell } from 'electron';
+import { app, dialog, ipcMain, shell } from 'electron';
 import electronUpdater from 'electron-updater';
+import { CancellationToken } from 'builder-util-runtime';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 const RELEASES_URL = 'https://github.com/dmalik-hub/granite-desktop/releases';
 
 let updater = null;
 let busy = false;
 let downloadedVersion = null;
+let cancelToken = null;
+
+/**
+ * Writes the updater's messages to %APPDATA%\Granite\logs\updater.log as
+ * well as the console, so a slow or failed update can be looked into later.
+ */
+function fileLogger() {
+  const write = (level, args) => {
+    const line = `${new Date().toISOString()} ${level} ${args.map((a) => (a instanceof Error ? a.stack : String(a))).join(' ')}\n`;
+    try {
+      const dir = app.getPath('logs');
+      mkdirSync(dir, { recursive: true });
+      appendFileSync(join(dir, 'updater.log'), line);
+    } catch {
+      // logging must never break an update
+    }
+  };
+  return {
+    info: (...a) => (console.log(...a), write('INFO', a)),
+    warn: (...a) => (console.warn(...a), write('WARN', a)),
+    error: (...a) => (console.error(...a), write('ERROR', a)),
+    debug: () => {}
+  };
+}
 
 function getUpdater() {
   if (!updater) {
     updater = electronUpdater.autoUpdater;
     updater.autoDownload = false; // we download right after the check, with progress
     updater.autoInstallOnAppQuit = true; // "Later" still installs when Granite closes
-    updater.logger = console;
+    updater.logger = fileLogger();
+    // GitHub can't serve many byte ranges in one request, so a "differential"
+    // update becomes hundreds of small sequential requests (each redirected to
+    // GitHub's file storage). That is far slower than one plain download of the
+    // installer, so always download the whole file.
+    updater.disableDifferentialDownload = true;
+    updater.disableWebInstaller = true;
   }
   return updater;
 }
+
+/** Progress and status for the in-app download panel. */
+function sendStatus(getWindow, status) {
+  const win = getWindow();
+  if (win && !win.isDestroyed()) win.webContents.send('update:status', status);
+}
+
+ipcMain.handle('update:cancel', () => {
+  cancelToken?.cancel();
+  return true;
+});
 
 /** Short, plain-English reason for a failed check or download. */
 export function describeUpdateError(err) {
@@ -60,7 +104,22 @@ export async function runUpdateFromMenu(getWindow) {
 
   const u = getUpdater();
   busy = true;
-  const onProgress = (p) => getWindow()?.setProgressBar(Math.max(0, Math.min(1, p.percent / 100)));
+  let next = null;
+  let lastSent = 0;
+  const onProgress = (p) => {
+    getWindow()?.setProgressBar(Math.max(0, Math.min(1, p.percent / 100)));
+    const now = Date.now();
+    if (now - lastSent < 250 && p.percent < 100) return; // a few updates a second is enough
+    lastSent = now;
+    sendStatus(getWindow, {
+      state: 'downloading',
+      version: next,
+      percent: p.percent,
+      transferred: p.transferred,
+      total: p.total,
+      bytesPerSecond: p.bytesPerSecond
+    });
+  };
   try {
     const result = await u.checkForUpdates();
     if (!result?.isUpdateAvailable) {
@@ -68,19 +127,26 @@ export async function runUpdateFromMenu(getWindow) {
       return;
     }
 
-    const next = result.updateInfo.version;
-    // Don't wait for this dialog: the download starts straight away.
-    show({
-      type: 'info',
-      message: `Downloading Granite ${next}…`,
-      detail: `You have ${app.getVersion()}. You can keep working; progress shows on the taskbar icon and Granite will ask to restart when the update is ready.`
-    });
+    next = result.updateInfo.version;
+    const total = result.updateInfo.files?.[0]?.size ?? 0;
+    // The download panel in the window shows progress and speed; no dialog
+    // here, so Granite stays usable while it downloads.
+    sendStatus(getWindow, { state: 'downloading', version: next, percent: 0, transferred: 0, total, bytesPerSecond: 0 });
 
     u.on('download-progress', onProgress);
-    await u.downloadUpdate();
+    cancelToken = new CancellationToken();
+    const started = Date.now();
+    await u.downloadUpdate(cancelToken);
     downloadedVersion = next;
+    u.logger.info(`[granite] downloaded ${next} in ${Math.round((Date.now() - started) / 1000)} s`);
+    sendStatus(getWindow, { state: 'downloaded', version: next });
     await offerRestart(show, next);
   } catch (err) {
+    if (err?.name === 'CancellationError' || cancelToken?.cancelled) {
+      sendStatus(getWindow, { state: 'cancelled', version: next });
+      return;
+    }
+    sendStatus(getWindow, { state: 'error', version: next, message: describeUpdateError(err) });
     console.error('[updater]', err);
     const { response } = await show({
       type: 'error',
@@ -93,6 +159,7 @@ export async function runUpdateFromMenu(getWindow) {
     if (response === 1) shell.openExternal(RELEASES_URL);
   } finally {
     u.removeListener('download-progress', onProgress);
+    cancelToken = null;
     getWindow()?.setProgressBar(-1);
     busy = false;
   }
