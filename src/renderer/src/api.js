@@ -19,5 +19,35 @@ export const api = {
   signOut: () => call((g) => g.auth.signOut),
   dbInfo: () => call((g) => g.db.info),
   sidebar: () => call((g) => g.workspace.sidebar),
-  createSpace: (input) => call((g) => g.spaces.create, input)
+  createSpace: (input) => call((g) => g.spaces.create, input),
+  renameSpace: (id, name) => call((g) => g.spaces.rename, id, name),
+  deleteSpace: (id) => call((g) => g.spaces.remove, id),
+  createFolder: (input) => call((g) => g.folders.create, input),
+  renameFolder: (id, name) => call((g) => g.folders.rename, id, name),
+  deleteFolder: (id) => call((g) => g.folders.remove, id),
+  createProject: (input) => call((g) => g.projects.create, input),
+  renameProject: (id, name) => call((g) => g.projects.rename, id, name),
+  deleteProject: (id) => call((g) => g.projects.remove, id),
+
+  work: (scope) => call((g) => g.work.get, scope),
+  task: (id) => call((g) => g.tasks.get, id),
+  createTask: (input) => call((g) => g.tasks.create, input),
+  updateTask: (id, patch) => call((g) => g.tasks.update, id, patch),
+  deleteTask: (id) => call((g) => g.tasks.remove, id),
+
+  addComment: (taskId, body) => call((g) => g.comments.add, taskId, body),
+  editComment: (id, body) => call((g) => g.comments.edit, id, body),
+  deleteComment: (id) => call((g) => g.comments.remove, id),
+
+  createChecklist: (taskId, name) => call((g) => g.checklists.create, taskId, name),
+  renameChecklist: (id, name) => call((g) => g.checklists.rename, id, name),
+  deleteChecklist: (id) => call((g) => g.checklists.remove, id),
+  addChecklistItem: (id, text) => call((g) => g.checklists.addItem, id, text),
+  updateChecklistItem: (id, patch) => call((g) => g.checklists.updateItem, id, patch),
+  deleteChecklistItem: (id) => call((g) => g.checklists.removeItem, id),
+
+  addAttachments: (taskId) => call((g) => g.attachments.add, taskId),
+  openAttachment: (id) => call((g) => g.attachments.open, id),
+  showAttachment: (id) => call((g) => g.attachments.show, id),
+  deleteAttachment: (id) => call((g) => g.attachments.remove, id)
 };

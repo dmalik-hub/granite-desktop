@@ -14,6 +14,10 @@ import CreateSpaceModal from './CreateSpaceModal.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import PlaceholderPage from '../pages/PlaceholderPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
+import WorkPage from '../work/WorkPage.jsx';
+import TaskPage from '../work/TaskPage.jsx';
+import { useWorkDialogs } from '../work/WorkDialogs.jsx';
+import { workMenuItems } from '../work/workMenu.js';
 import { api } from '../api.js';
 
 /** Everything after sign-in: header, sidebar and the current page. */
@@ -29,6 +33,35 @@ export default function AppShell({ user, account, onSignOut }) {
   }, [refresh]);
 
   const canCreateSpace = user.permissions.includes('spaces.create');
+
+  // Bumped after every create, rename or delete so open pages reload.
+  const [version, setVersion] = useState(0);
+  const routeRef = useRef(route);
+  routeRef.current = route;
+
+  const dialogs = useWorkDialogs((action, result) => {
+    refresh();
+    setVersion((v) => v + 1);
+    const here = routeRef.current;
+    if (action.kind === 'create-folder') setRoute({ page: 'folder', id: result.id });
+    if (action.kind === 'create-project') setRoute({ page: 'project', id: result.id });
+    if (action.kind === 'delete') {
+      const { type, id } = action;
+      if (type === 'space' && (here.page === 'space' ? here.id === id : true)) setRoute({ page: 'home' });
+      if (type === 'folder') setRoute({ page: 'space', id: action.spaceId });
+      if (type === 'project') {
+        setRoute(action.folderId ? { page: 'folder', id: action.folderId } : { page: 'space', id: action.spaceId });
+      }
+      if (type === 'task' && here.page === 'task' && here.id === id) {
+        setRoute(
+          action.parentTaskId
+            ? { page: 'task', id: action.parentTaskId, projectId: action.projectId }
+            : { page: 'project', id: action.projectId }
+        );
+      }
+    }
+  });
+  const menuItems = useCallback((node) => workMenuItems(node, user, dialogs), [user, dialogs]);
 
   // Commands from the native menu bar (File, View...).
   useEffect(
@@ -94,13 +127,25 @@ export default function AppShell({ user, account, onSignOut }) {
         navigate={setRoute}
         onCreateSpace={() => setCreateOpen(true)}
         searchRef={searchRef}
+        menuItems={menuItems}
       />
 
       <Theme theme="g10" className="granite-main">
         <Content id="main-content" className="granite-content">
-          <Page route={route} user={user} account={account} sidebar={sidebar} onSignOut={onSignOut} navigate={setRoute} />
+          <Page
+            route={route}
+            user={user}
+            account={account}
+            sidebar={sidebar}
+            onSignOut={onSignOut}
+            navigate={setRoute}
+            dialogs={dialogs}
+            version={version}
+          />
         </Content>
       </Theme>
+
+      {dialogs.element}
 
       <CreateSpaceModal
         open={createOpen}
@@ -115,40 +160,16 @@ export default function AppShell({ user, account, onSignOut }) {
   );
 }
 
-function findInTree(sidebar, route) {
-  for (const s of sidebar?.spaces ?? []) {
-    const space = { page: 'space', id: s.id, name: s.name };
-    if (route.page === 'space' && s.id === route.id) return { trail: [], name: s.name };
-    for (const f of s.folders) {
-      const folder = { page: 'folder', id: f.id, name: f.name };
-      if (route.page === 'folder' && f.id === route.id) return { trail: [space], name: f.name };
-      const p = f.projects.find((x) => x.id === route.id);
-      if (route.page === 'project' && p) return { trail: [space, folder], name: p.name };
-    }
-    const p = s.projects.find((x) => x.id === route.id);
-    if (route.page === 'project' && p) return { trail: [space], name: p.name };
-  }
-  return null;
-}
-
-function Page({ route, user, account, sidebar, onSignOut, navigate }) {
+function Page({ route, user, account, onSignOut, navigate, dialogs, version }) {
   if (route.page === 'home') return <HomePage user={user} account={account} />;
   if (route.page === 'profile') {
     return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
   }
   if (['space', 'folder', 'project'].includes(route.page)) {
-    const found = findInTree(sidebar, route);
-    const kind = { space: 'Space', folder: 'Folder', project: 'Project' }[route.page];
-    return (
-      <PlaceholderPage
-        key={`${route.page}:${route.id}`}
-        pageKey={route.page}
-        title={found?.name ?? kind}
-        trail={found?.trail}
-        navigate={navigate}
-        description={`${kind} views (list, board, calendar, Gantt and table) arrive in step 3.`}
-      />
-    );
+    return <WorkPage key={`${route.page}:${route.id}`} route={route} user={user} navigate={navigate} dialogs={dialogs} version={version} />;
+  }
+  if (route.page === 'task') {
+    return <TaskPage key={route.id} route={route} user={user} navigate={navigate} dialogs={dialogs} version={version} />;
   }
   return <PlaceholderPage key={route.page} pageKey={route.page} query={route.query} navigate={navigate} />;
 }

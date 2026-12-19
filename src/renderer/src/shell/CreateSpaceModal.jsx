@@ -46,7 +46,7 @@ export default function CreateSpaceModal({ open, onClose, onCreated }) {
       size="sm"
     >
       <Stack gap={6}>
-        <p className="cds--type-body-01">
+        <p className="granite-type-body-01">
           A space holds the folders and projects for one client or one internal area, such as Marketing.
         </p>
         {error && !error.field && (

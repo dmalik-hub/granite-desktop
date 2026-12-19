@@ -2,9 +2,9 @@
 
 Granite is an offline Windows desktop app for organising internal and client marketing projects: spaces, folders, projects and tasks, with users, roles and profiles. All data stays in a local database on your PC. The interface is built with the [IBM Carbon Design System](https://carbondesignsystem.com/).
 
-![Granite app shell](docs/app-shell.png)
+![Granite list view](docs/list-view.png)
 
-> **Status:** the app shell, local sign-in, navigation, the Windows installer and in-app updates are in place. Pages other than Home are placeholders until step 3 (tasks, views, docs, dashboards and the rest).
+> **Status (0.2.0):** the app shell, local sign-in, the Windows installer and in-app updates are in place, plus the core of step 3: folders, projects, tasks and subtasks, list and board views, task details, comments with @mentions, checklists and attachments. Calendar and timeline views, custom fields, time tracking, docs, dashboards and the rest come in the next parts of step 3.
 
 ## Install on Windows (no PowerShell needed)
 
@@ -73,7 +73,18 @@ A Granite window opens. (`npm install` and `npm start` download the Electron run
 - **Menu bar:** File, Edit, View, Help and About. **View** has shortcuts (Ctrl+1 Home, Ctrl+2 Inbox, Ctrl+3 My Tasks, Ctrl+4 Dashboards, Ctrl+K Search). **Help > Update app** installs the latest release (in the installed app; when run from source it points you to the Releases page). **About > About Granite** shows the version and where your data is stored.
 - **Sign out:** **File > Sign out**, or the button on your Profile page.
 
-Folders and projects can't be created from the UI yet (step 3), so the tree shows only spaces for now.
+### Working with tasks (0.2.0)
+
+- **Folders and projects:** right-click a space, folder or project in the sidebar tree for **New folder**, **New project**, **New task**, **Rename** and **Delete**. The same actions are in the **⋮** menu at the top right of each page. Deleting a folder deletes the projects and tasks inside it.
+- **List view:** tasks grouped by status. Click **Add task** at the bottom of a group to type a task straight in (Enter saves, Escape cancels). The chevron next to a task shows its subtasks. The **⋮** at the end of a row moves the task to another status, adds a subtask, renames or deletes it.
+- **Board view:** one column per status. Drag a card to another column, or between cards, to change its status and order.
+- **Filter:** the box above the views filters by task name or tag.
+- **Task details:** click a task's name. Change the status, priority, start and due dates, assignees (several people) and tags on the right. On the left: description, subtasks, checklists, attachments (files are copied into Granite's data folder), comments and the task's activity.
+- **@mentions:** type `@` in a comment and pick a person (arrow keys and Enter, or click). They get a notification, which shows as the Inbox count. Ctrl+Enter sends the comment.
+
+| Board | Task details |
+| --- | --- |
+| ![Board view](docs/board-view.png) | ![Task details](docs/task-details.png) |
 
 ### Start again from scratch
 
@@ -109,6 +120,8 @@ npm start
 %APPDATA%\Granite\granite.db
 ```
 
+Files attached to tasks are copied to `%APPDATA%\Granite\attachments\`.
+
 Paste `%APPDATA%\Granite` into File Explorer's address bar to open the folder. Deleting `granite.db` resets the app to empty (do this only if you mean to). The database is created and upgraded automatically on start-up.
 
 ## Project layout
@@ -120,7 +133,9 @@ src/
     menu.js        Native menu bar (File, Edit, View, Help, About)
     updater.js     Help > Update app (electron-updater + GitHub Releases)
     ipc.js         Handlers the UI calls; keeps the signed-in user
-    services/      Sign-in, password hashing, sidebar data, spaces
+    attachments.js Copies attached files into the data folder
+    services/      Sign-in, password hashing, sidebar data, spaces,
+                   work.js (folders, projects, tasks, comments, checklists)
     db/
       migrations/  Numbered schema migrations
       migrate.js   Migration runner
@@ -130,6 +145,8 @@ src/
     src/auth/      First-run setup and sign-in screens
     src/shell/     Header, sidebar, Spaces tree, create-space dialog
     src/pages/     Home, Profile and placeholder pages
+    src/work/      Space/folder/project page (list and board views),
+                   task page, checklists, comments, attachments, dialogs
 build/icon.png     App and installer icon
 electron-builder.yml  Windows installer settings
 .github/workflows/release.yml  Builds the installer and publishes releases
