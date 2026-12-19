@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  InlineNotification,
-  SkeletonText,
-  StructuredListBody,
-  StructuredListCell,
-  StructuredListHead,
-  StructuredListRow,
-  StructuredListWrapper,
-  Tile
-} from '@carbon/react';
+import { InlineNotification, SkeletonText, StructuredListBody, StructuredListCell, StructuredListHead, StructuredListRow, StructuredListWrapper, Tile, Grid, Column } from '@carbon/react';
 import { api } from '../api.js';
 
 const COUNT_LABELS = {
@@ -40,7 +31,7 @@ export default function HomePage({ user, account }) {
         {greeting()}, {user.firstName || user.displayName}
       </h1>
       <p className="granite-type-body-01 granite-muted">
-        {account?.businessName} · Signed in as {user.username} ({user.roleName}) · Stored on this PC
+        {account?.businessName} · Signed in as {user.username} ({user.roleName})
       </p>
 
       {error && <InlineNotification kind="error" title="Database problem" subtitle={error} hideCloseButton />}
@@ -48,14 +39,14 @@ export default function HomePage({ user, account }) {
 
       {info && (
         <>
-          <div className="granite-tiles">
+          <Grid withRowGap className="granite-tiles">
             {Object.entries(COUNT_LABELS).map(([key, label]) => (
-              <Tile key={key}>
+              <Column as={Tile} sm={2} md={4} lg={4} key={key}>
                 <div className="granite-type-label-01">{label}</div>
                 <div className="granite-tile-value">{info.counts[key]}</div>
-              </Tile>
+              </Column>
             ))}
-          </div>
+          </Grid>
 
           <StructuredListWrapper aria-label="Database details">
             <StructuredListHead>

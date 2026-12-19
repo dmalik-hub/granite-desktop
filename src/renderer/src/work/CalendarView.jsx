@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, ContentSwitcher, IconButton, Switch, Tile } from '@carbon/react';
+import { Button, ContentSwitcher, IconButton, Switch, Tile, Grid, Column } from '@carbon/react';
 import { Add, ChevronLeft, ChevronRight, Renew } from '@carbon/icons-react';
 import { addDays, addMonths, dayTitle, daysBetween, isOverdue, monthStart, monthTitle, today, weekday } from './format.js';
 
@@ -90,7 +90,7 @@ export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpd
           <span className={`granite-cal__task-title${st?.category === 'done' || st?.category === 'closed' ? ' granite-cal__task-title--done' : ''}`}>
             {t.title}
           </span>
-          {t.repeats && <Renew size={12} aria-label="Repeats" className="granite-cal__icon" />}
+          {t.repeats && <Renew size={16} aria-label="Repeats" className="granite-cal__icon" />}
           {late && <span className="cds--visually-hidden">Overdue</span>}
         </button>
       </li>
@@ -128,7 +128,8 @@ export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpd
         </ContentSwitcher>
       </div>
 
-      <div className="granite-cal__layout">
+      <Grid withRowGap className="granite-cal__layout">
+        <Column sm={4} md={8} lg={12}>
         <div className={`granite-cal__grid granite-cal__grid--${mode}`} role="grid" aria-label={title}>
           <div className="granite-cal__row granite-cal__row--head" role="row">
             {WEEKDAYS.map((d) => (
@@ -201,7 +202,9 @@ export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpd
             </div>
           ))}
         </div>
+        </Column>
 
+        <Column sm={4} md={8} lg={4}>
         <Tile
           className={`granite-cal__side${overDay === 'none' ? ' granite-cal__side--over' : ''}`}
           aria-label="Unscheduled tasks"
@@ -225,7 +228,8 @@ export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpd
           <p className="granite-type-helper-text-01 granite-muted">Drag a task onto a day to give it a due date. Drag it back here to clear its dates.</p>
           {unscheduled.length ? <ul className="granite-cal__tasks">{unscheduled.map(chip)}</ul> : <p className="granite-muted">Every task has a date.</p>}
         </Tile>
-      </div>
+        </Column>
+      </Grid>
     </div>
   );
 }

@@ -81,8 +81,6 @@ export function buildMenu({ getWindow, signedIn, dbPath }) {
               title: 'About Granite',
               message: `Granite ${app.getVersion()}`,
               detail: [
-                'Offline project and marketing organizer.',
-                '',
                 `Electron ${process.versions.electron}`,
                 `Chromium ${process.versions.chrome}`,
                 `Node.js ${process.versions.node}`,

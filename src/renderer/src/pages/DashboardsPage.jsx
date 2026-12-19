@@ -1,32 +1,7 @@
 // Dashboards (step 3, part 3): number tiles, charts, workload, overdue tasks,
 // goals and recent activity, laid out like the approved mockup.
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  Button,
-  Checkbox,
-  Dropdown,
-  IconButton,
-  InlineNotification,
-  Link,
-  Modal,
-  OverflowMenu,
-  OverflowMenuItem,
-  ProgressBar,
-  Select,
-  SelectItem,
-  SkeletonText,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TextInput,
-  Tile
-} from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, Checkbox, Dropdown, IconButton, InlineNotification, Link, Modal, OverflowMenu, OverflowMenuItem, ProgressBar, Select, SelectItem, SkeletonText, Stack, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TextInput, Tile, Grid, Column } from '@carbon/react';
 import { Add, CaretDown, CaretUp, CheckmarkOutline, Renew, Task, Time, WarningAlt } from '@carbon/icons-react';
 import { DonutChart, SimpleBarChart, StackedBarChart } from '@carbon/charts-react';
 import '@carbon/charts-react/styles.css';
@@ -137,7 +112,7 @@ export default function DashboardsPage({ route, user, navigate }) {
         <div>
           <h1 className="granite-page__title">{dash.name}</h1>
           <p className="granite-type-body-01 granite-muted">
-            {space.id ? space.name : 'All client and internal spaces'} · Updated {timeAgo(loadedAt)} · Stored on this PC
+            {space.id ? space.name : 'All client and internal spaces'} · Updated {timeAgo(loadedAt)}
           </p>
         </div>
         <div className="granite-page__actions">
@@ -210,7 +185,7 @@ export default function DashboardsPage({ route, user, navigate }) {
         </Tile>
       )}
 
-      <div className="granite-dash-grid">
+      <Grid withRowGap className="granite-dash-grid">
         {dash.widgets.map((w, i) => (
           <Widget
             key={w.id}
@@ -229,7 +204,7 @@ export default function DashboardsPage({ route, user, navigate }) {
             }
           />
         ))}
-      </div>
+      </Grid>
 
       {modal === 'widget' && (
         <AddWidgetModal
@@ -286,7 +261,16 @@ export default function DashboardsPage({ route, user, navigate }) {
 // Widgets
 // ---------------------------------------------------------------------------
 function Widget({ widget, data, period, spaceName, navigate, menu }) {
-  const span = widget.type === 'number' ? 'granite-dash-grid__item--number' : '';
+  // Carbon 2x Grid spans (16 columns at lg). Numbers take a quarter of the row;
+  // charts and lists take half, and a narrow chart takes a quarter from xlg up.
+  const spans =
+    widget.type === 'number'
+      ? { sm: 2, md: 4, lg: 4 }
+      : widget.width >= 12
+        ? { sm: 4, md: 8, lg: 16 }
+        : widget.width >= 6
+          ? { sm: 4, md: 8, lg: 8 }
+          : { sm: 4, md: 8, lg: 8, xlg: 4 };
   const body = {
     number: () => <NumberWidget widget={widget} data={data} period={period} />,
     pie_chart: () => <StatusWidget data={data} />,
@@ -309,7 +293,7 @@ function Widget({ widget, data, period, spaceName, navigate, menu }) {
   }[widget.type];
 
   return (
-    <Tile className={`granite-widget granite-widget--w${widget.width} ${span}`} role="region" aria-label={widget.title}>
+    <Column as={Tile} {...spans} className="granite-widget" role="region" aria-label={widget.title}>
       {widget.type !== 'number' && (
         <div className="granite-widget__head">
           <div>
@@ -325,7 +309,7 @@ function Widget({ widget, data, period, spaceName, navigate, menu }) {
           <WidgetMenu widget={widget} menu={menu} />
         </div>
       )}
-    </Tile>
+    </Column>
   );
 }
 

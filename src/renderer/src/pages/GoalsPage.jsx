@@ -1,27 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  Button,
-  Checkbox,
-  FilterableMultiSelect,
-  InlineNotification,
-  Layer,
-  Link,
-  Modal,
-  NumberInput,
-  OverflowMenu,
-  OverflowMenuItem,
-  ProgressBar,
-  Select,
-  SelectItem,
-  SkeletonText,
-  Stack,
-  Tag,
-  TextArea,
-  TextInput,
-  Tile
-} from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, Checkbox, FilterableMultiSelect, InlineNotification, Layer, Link, Modal, NumberInput, OverflowMenu, OverflowMenuItem, ProgressBar, Select, SelectItem, SkeletonText, Stack, Tag, TextArea, TextInput, Tile, Grid, Column } from '@carbon/react';
 import { Add, CheckmarkFilled, Trophy } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import DateField from '../work/DateField.jsx';
@@ -114,9 +92,9 @@ export default function GoalsPage({ user, navigate }) {
         </Tile>
       )}
       {goals?.length > 0 && (
-        <div className="granite-goal-grid">
+        <Grid withRowGap className="granite-goal-grid">
           {goals.map((g) => (
-            <Tile key={g.id} className="granite-goal-card">
+            <Column as={Tile} sm={4} md={4} lg={8} key={g.id} className="granite-goal-card">
               <div className="granite-goal-card__head">
                 <Link
                   href="#"
@@ -142,9 +120,9 @@ export default function GoalsPage({ user, navigate }) {
                 size="small"
                 helperText={`${g.percent}% · ${g.targets.length} ${g.targets.length === 1 ? 'target' : 'targets'}`}
               />
-            </Tile>
+            </Column>
           ))}
-        </div>
+        </Grid>
       )}
 
       {creating && (
@@ -221,19 +199,23 @@ export function GoalPage({ route, navigate, user }) {
 
       {notice && <InlineNotification kind="error" title="That change was not saved" subtitle={notice} lowContrast onClose={() => setNotice(null)} />}
 
-      <Tile className="granite-goal-summary">
+      <Grid>
+        <Column as={Tile} sm={4} md={8} lg={10} className="granite-goal-summary">
         <div className="granite-goal-card__head">
           <span className="granite-type-heading-03">{goal.percent}%</span>
           <HealthTag health={goal.health} />
         </div>
         <ProgressBar label="Overall progress" value={goal.percent} max={100} helperText="The average of all targets" />
         {goal.description && <p className="granite-type-body-01 granite-goal-summary__desc">{goal.description}</p>}
-      </Tile>
+      </Column>
+      </Grid>
 
       <h2 className="granite-section__title granite-goal-targets__title">Targets</h2>
       {goal.targets.length === 0 && (
         <p className="granite-type-body-01 granite-muted">No targets yet. {canEdit ? 'Choose “Add target” to measure this goal.' : ''}</p>
       )}
+      <Grid>
+        <Column sm={4} md={8} lg={10}>
       <Stack gap={4}>
         {goal.targets.map((t) => (
           <Tile key={t.id} className="granite-target">
@@ -282,6 +264,8 @@ export function GoalPage({ route, navigate, user }) {
           </Tile>
         ))}
       </Stack>
+        </Column>
+      </Grid>
 
       {modal === 'goal' && (
         <GoalModal

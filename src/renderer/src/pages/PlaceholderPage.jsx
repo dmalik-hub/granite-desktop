@@ -42,7 +42,7 @@ export default function PlaceholderPage({ pageKey, title, trail = [], descriptio
           {query ? `Search for "${query}"` : 'Nothing here yet'}
         </h2>
         <p className="granite-type-body-01">
-          This screen is part of step 3 of the Granite plan. The navigation and your local database are ready for it.
+          This screen is part of step 3 of the Granite plan.
         </p>
       </Tile>
     </div>

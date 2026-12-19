@@ -37,7 +37,7 @@ export default function UpdatePanel() {
   const label = {
     downloading: `Downloading Granite ${status.version}`,
     downloaded: `Granite ${status.version} is ready to install`,
-    cancelled: 'Update cancelled',
+    cancelled: 'Update canceled',
     error: 'Update failed'
   }[status.state];
 
@@ -74,7 +74,7 @@ export default function UpdatePanel() {
                   window.granite.updates.cancel();
                 }}
               >
-                {cancelling ? 'Cancelling…' : 'Cancel'}
+                {cancelling ? 'Canceling…' : 'Cancel'}
               </Button>
             ) : (
               <Button kind="ghost" size="sm" onClick={() => setStatus(null)}>

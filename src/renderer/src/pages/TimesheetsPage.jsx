@@ -1,21 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  Button,
-  Dropdown,
-  IconButton,
-  InlineNotification,
-  Link,
-  SkeletonText,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Tile
-} from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, Dropdown, IconButton, InlineNotification, Link, SkeletonText, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tile, Grid, Column } from '@carbon/react';
 import { ChevronLeft, ChevronRight, Time } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import { addDays, dayTitle, formatDuration, mondayOf, today } from '../work/format.js';
@@ -105,23 +89,23 @@ export default function TimesheetsPage({ user, navigate }) {
 
       {sheet && (
         <>
-          <div className="granite-tiles granite-tiles--3">
-            <Tile>
+          <Grid withRowGap className="granite-tiles">
+            <Column as={Tile} sm={4} md={4} lg={4}>
               <div className="granite-type-label-01">Total this week</div>
               <div className="granite-tile-value">{formatDuration(sheet.totalSeconds)}</div>
-            </Tile>
-            <Tile>
+            </Column>
+            <Column as={Tile} sm={4} md={4} lg={4}>
               <div className="granite-type-label-01">Billable</div>
               <div className="granite-tile-value">{formatDuration(sheet.billableSeconds)}</div>
               <div className="granite-type-helper-text-01 granite-muted">
                 {sheet.totalSeconds ? `${Math.round((sheet.billableSeconds / sheet.totalSeconds) * 100)}% of tracked time` : 'No time yet'}
               </div>
-            </Tile>
-            <Tile>
+            </Column>
+            <Column as={Tile} sm={4} md={4} lg={4}>
               <div className="granite-type-label-01">Tasks worked on</div>
               <div className="granite-tile-value">{sheet.rows.length}</div>
-            </Tile>
-          </div>
+            </Column>
+          </Grid>
 
           {sheet.rows.length === 0 ? (
             <Tile className="granite-empty">

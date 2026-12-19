@@ -1,15 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Button,
-  Content,
-  Header,
-  HeaderGlobalAction,
-  HeaderGlobalBar,
-  HeaderName,
-  SkipToContent,
-  Theme,
-  ToastNotification
-} from '@carbon/react';
+import { Button, Content, Header, HeaderGlobalAction, HeaderGlobalBar, HeaderName, SkipToContent, Theme, ToastNotification, Grid, Column } from '@carbon/react';
 import { Help, Notification, Search as SearchIcon, StopFilledAlt, Time, UserAvatar } from '@carbon/icons-react';
 import Sidebar from './Sidebar.jsx';
 import CreateSpaceModal from './CreateSpaceModal.jsx';
@@ -116,6 +106,7 @@ export default function AppShell({ user, account, onSignOut }) {
         <Header aria-label="Granite">
           <SkipToContent />
           <HeaderName
+            className="granite-header-name"
             href="#"
             prefix=""
             onClick={(e) => {
@@ -123,7 +114,7 @@ export default function AppShell({ user, account, onSignOut }) {
               setRoute({ page: 'home' });
             }}
           >
-            <img src={logoUrl} alt="" width={24} height={24} className="granite-header-logo" />
+            <img src={logoUrl} alt="" width={20} height={20} className="granite-header-logo" />
             Granite
           </HeaderName>
           <HeaderGlobalBar>
@@ -167,6 +158,9 @@ export default function AppShell({ user, account, onSignOut }) {
 
       <Theme theme="g10" className="granite-main">
         <Content id="main-content" className="granite-content">
+          {/* Every page sits on Carbon's 2x Grid; layouts inside pages are subgrids. */}
+          <Grid>
+            <Column sm={4} md={8} lg={16}>
           <Page
             route={route}
             user={user}
@@ -180,6 +174,8 @@ export default function AppShell({ user, account, onSignOut }) {
             onCountsChanged={refresh}
             exportCsv={exportCsv}
           />
+            </Column>
+          </Grid>
         </Content>
       </Theme>
 

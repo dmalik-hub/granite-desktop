@@ -1,29 +1,7 @@
 // Docs (step 3, part 4): a list of every doc by space, and the doc page
 // with its page tree, a Markdown editor and a preview.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  Button,
-  Checkbox,
-  ContentSwitcher,
-  FeatureFlags,
-  InlineNotification,
-  Link,
-  Modal,
-  OverflowMenu,
-  OverflowMenuItem,
-  Select,
-  SelectItem,
-  SkeletonText,
-  Stack,
-  Switch,
-  TextArea,
-  TextInput,
-  Tile,
-  TreeNode,
-  TreeView
-} from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, Checkbox, ContentSwitcher, FeatureFlags, InlineNotification, Link, Modal, OverflowMenu, OverflowMenuItem, Select, SelectItem, SkeletonText, Stack, Switch, TextArea, TextInput, Tile, TreeNode, TreeView, Grid, Column } from '@carbon/react';
 import { Add, Document, DocumentAdd } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import Markdown from '../shell/Markdown.jsx';
@@ -104,7 +82,8 @@ export default function DocsPage({ route, navigate }) {
       {error && <InlineNotification kind="error" title="Something went wrong" subtitle={error} lowContrast onClose={() => setError(null)} />}
       {!list && !error && <SkeletonText paragraph lineCount={4} />}
       {list && (
-        <div className="granite-docs__layout">
+        <Grid withRowGap className="granite-docs__layout">
+          <Column sm={4} md={8} lg={4}>
           <aside className="granite-docs__tree" aria-label="All docs">
             <div className="granite-docs__tree-head">
               <h2 className="granite-section__title">Docs</h2>
@@ -115,7 +94,8 @@ export default function DocsPage({ route, navigate }) {
             <DocTree docs={list.docs} selected={route.page === 'doc' ? route.id : null} onOpen={open} />
             {!list.docs.length && <p className="granite-type-body-compact-01 granite-muted">No docs yet.</p>}
           </aside>
-          <div className="granite-docs__main">
+          </Column>
+          <Column sm={4} md={8} lg={12} className="granite-docs__main">
             {route.page === 'doc' ? (
               <DocEditor
                 key={route.id}
@@ -127,8 +107,8 @@ export default function DocsPage({ route, navigate }) {
             ) : (
               <DocsHome list={list} onOpen={open} onCreate={() => setCreating({})} />
             )}
-          </div>
-        </div>
+          </Column>
+        </Grid>
       )}
       {creating && list && (
         <NewDocModal
@@ -172,9 +152,9 @@ function DocsHome({ list, onOpen, onCreate }) {
       ) : (
         <>
           <h2 className="granite-section__title">Recently updated</h2>
-          <div className="granite-goal-grid">
+          <Grid withRowGap className="granite-goal-grid">
             {recent.map((d) => (
-              <Tile key={d.id} className="granite-goal-card">
+              <Column as={Tile} sm={4} md={4} lg={8} key={d.id} className="granite-goal-card">
                 <Link
                   href="#"
                   className="granite-type-heading-compact-01"
@@ -190,9 +170,9 @@ function DocsHome({ list, onOpen, onCreate }) {
                   {d.updatedByName ? ` by ${d.updatedByName}` : ''}
                   {d.isPrivate ? ' · Private' : ''}
                 </p>
-              </Tile>
+              </Column>
             ))}
-          </div>
+          </Grid>
         </>
       )}
     </>
