@@ -5,6 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { AuthError, hasPermission } from './auth.js';
 import { afterStatusChange, taskExtras, viewExtras } from './planning.js';
+import { taskTime } from './tracking.js';
 
 const MAX_NAME = 120;
 const MAX_TITLE = 500;
@@ -325,6 +326,9 @@ export function attachTaskExtras(db, tasks) {
 const TASK_COLUMNS = `t.id, t.project_id AS projectId, p.name AS projectName, t.parent_task_id AS parentTaskId,
   t.title, t.status_id AS statusId, t.priority, t.start_date AS startDate, t.due_date AS dueDate,
   t.sort_order AS sortOrder, t.completed_at AS completedAt, t.created_at AS createdAt,
+  t.time_estimate_minutes AS timeEstimateMinutes,
+  (SELECT COALESCE(SUM(COALESCE(e.duration_seconds, CAST((julianday('now') - julianday(e.started_at)) * 86400 AS INTEGER))), 0)
+     FROM time_entries e WHERE e.task_id = t.id) AS trackedSeconds,
   (SELECT COUNT(*) FROM tasks st WHERE st.parent_task_id = t.id AND st.archived_at IS NULL) AS subtaskCount`;
 
 /**
@@ -453,6 +457,12 @@ export function updateTask(db, userId, taskId, patch = {}) {
   if ('priority' in patch) put('priority', normalisePriority(patch.priority), 'priority');
   if ('startDate' in patch) put('start_date', optionalDate(patch.startDate, 'startDate'), 'startDate');
   if ('dueDate' in patch) put('due_date', optionalDate(patch.dueDate, 'dueDate'), 'dueDate');
+  if ('timeEstimateMinutes' in patch) {
+    const v = patch.timeEstimateMinutes;
+    const n = v === null || v === '' || v === undefined ? null : Math.round(Number(v));
+    if (n !== null && (!Number.isFinite(n) || n < 0 || n > 100000)) throw new AuthError('Enter an estimate like 2h 30m.', 'timeEstimateMinutes');
+    put('time_estimate_minutes', n, 'timeEstimateMinutes');
+  }
   if ('sortOrder' in patch) {
     const n = Number(patch.sortOrder);
     if (!Number.isFinite(n)) throw new AuthError('Invalid position.');
@@ -604,7 +614,9 @@ export function getTask(db, userId, taskId) {
     // Choices for the pickers (statuses, every tag in the space, people).
     options: getSpaceOptions(db, task.spaceId),
     // Part 2: custom fields, dependencies, repeat settings.
-    ...taskExtras(db, userId, { id: taskId, projectId: task.projectId, access: level })
+    ...taskExtras(db, userId, { id: taskId, projectId: task.projectId, access: level }),
+    // Part 3: time tracked and the estimate.
+    time: taskTime(db, userId, taskId)
   };
 }
 

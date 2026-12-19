@@ -87,6 +87,37 @@ contextBridge.exposeInMainWorld('granite', {
     rename: (id, name) => call('templates:rename', id, name),
     remove: (id) => call('templates:delete', id)
   },
+  time: {
+    current: () => call('time:current'),
+    start: (taskId, description) => call('time:start', taskId, description),
+    stop: () => call('time:stop'),
+    task: (taskId) => call('time:task', taskId),
+    add: (taskId, input) => call('time:add', taskId, input),
+    update: (id, patch) => call('time:update', id, patch),
+    remove: (id) => call('time:delete', id),
+    timesheet: (input) => call('time:timesheet', input)
+  },
+  goals: {
+    list: () => call('goals:list'),
+    get: (id) => call('goals:get', id),
+    create: (input) => call('goals:create', input),
+    update: (id, patch) => call('goals:update', id, patch),
+    remove: (id) => call('goals:delete', id),
+    addTarget: (goalId, input) => call('goals:addTarget', goalId, input),
+    updateTarget: (id, patch) => call('goals:updateTarget', id, patch),
+    removeTarget: (id) => call('goals:deleteTarget', id),
+    taskChoices: (query, includeIds) => call('goals:taskChoices', query, includeIds)
+  },
+  dashboards: {
+    list: () => call('dashboards:list'),
+    get: (id, filters) => call('dashboards:get', id, filters),
+    create: (input) => call('dashboards:create', input),
+    update: (id, patch) => call('dashboards:update', id, patch),
+    remove: (id) => call('dashboards:delete', id),
+    addWidget: (id, input) => call('dashboards:addWidget', id, input),
+    removeWidget: (id) => call('dashboards:removeWidget', id),
+    moveWidget: (id, step) => call('dashboards:moveWidget', id, step)
+  },
   /** Listen for native menu commands. Returns a function that stops listening. */
   onMenuCommand: (callback) => {
     const listener = (_event, message) => callback(message);

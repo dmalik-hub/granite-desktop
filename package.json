@@ -1,7 +1,7 @@
 {
   "name": "granite-desktop",
   "productName": "Granite",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Granite: an offline project and marketing organizer for Windows.",
   "main": "./out/main/index.js",
   "author": "dmalik-hub",
@@ -19,6 +19,8 @@
     "dist": "electron-vite build && electron-builder --win --x64 --publish never"
   },
   "devDependencies": {
+    "@carbon/charts-react": "^1.27.28",
+    "@carbon/colors": "^11.64.0",
     "@carbon/icons-react": "^11.94.0",
     "@carbon/react": "^1.123.0",
     "@vitejs/plugin-react": "^6.3.1",

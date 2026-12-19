@@ -7,6 +7,7 @@ import { AuthError, getUser, needsSetup, setupOwner, signIn } from './services/a
 import { createSpace, getAccount, getSidebar } from './services/workspace.js';
 import * as work from './services/work.js';
 import * as planning from './services/planning.js';
+import * as tracking from './services/tracking.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
 /** Turns errors into plain objects; only AuthError messages reach the UI. */
@@ -143,4 +144,32 @@ export function registerIpc({ db, dbPath, app, onAuthChange }) {
   handle('templates:createProject', (id, input) => planning.createProjectFromTemplate(db, uid(), id, input));
   handle('templates:rename', (id, name) => planning.renameTemplate(db, uid(), id, name));
   handle('templates:delete', (id) => planning.deleteTemplate(db, uid(), id));
+  // Step 3, part 3: time tracking, timesheets, goals and dashboards.
+  handle('time:current', () => tracking.currentTimer(db, uid()));
+  handle('time:start', (taskId, description) => tracking.startTimer(db, uid(), taskId, description));
+  handle('time:stop', () => tracking.stopTimer(db, uid()));
+  handle('time:task', (taskId) => tracking.taskTime(db, uid(), taskId));
+  handle('time:add', (taskId, input) => tracking.addTimeEntry(db, uid(), taskId, input));
+  handle('time:update', (id, patch) => tracking.updateTimeEntry(db, uid(), id, patch));
+  handle('time:delete', (id) => tracking.deleteTimeEntry(db, uid(), id));
+  handle('time:timesheet', (input) => tracking.timesheet(db, uid(), input));
+
+  handle('goals:list', () => tracking.listGoals(db, uid()));
+  handle('goals:get', (id) => tracking.getGoal(db, uid(), id));
+  handle('goals:create', (input) => tracking.createGoal(db, uid(), input));
+  handle('goals:update', (id, patch) => tracking.updateGoal(db, uid(), id, patch));
+  handle('goals:delete', (id) => tracking.deleteGoal(db, uid(), id));
+  handle('goals:addTarget', (goalId, input) => tracking.addTarget(db, uid(), goalId, input));
+  handle('goals:updateTarget', (id, patch) => tracking.updateTarget(db, uid(), id, patch));
+  handle('goals:deleteTarget', (id) => tracking.deleteTarget(db, uid(), id));
+  handle('goals:taskChoices', (query, includeIds) => tracking.goalTaskChoices(db, uid(), query, includeIds));
+
+  handle('dashboards:list', () => tracking.listDashboards(db, uid()));
+  handle('dashboards:get', (id, filters) => tracking.getDashboard(db, uid(), id, filters));
+  handle('dashboards:create', (input) => tracking.createDashboard(db, uid(), input));
+  handle('dashboards:update', (id, patch) => tracking.updateDashboard(db, uid(), id, patch));
+  handle('dashboards:delete', (id) => tracking.deleteDashboard(db, uid(), id));
+  handle('dashboards:addWidget', (id, input) => tracking.addWidget(db, uid(), id, input));
+  handle('dashboards:removeWidget', (id) => tracking.removeWidget(db, uid(), id));
+  handle('dashboards:moveWidget', (id, step) => tracking.moveWidget(db, uid(), id, step));
 }

@@ -8,13 +8,18 @@ import {
   SkipToContent,
   Theme
 } from '@carbon/react';
-import { Help, Notification, Search as SearchIcon, UserAvatar } from '@carbon/icons-react';
+import { Help, Notification, Search as SearchIcon, StopFilledAlt, Time, UserAvatar } from '@carbon/icons-react';
 import Sidebar from './Sidebar.jsx';
 import CreateSpaceModal from './CreateSpaceModal.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import PlaceholderPage from '../pages/PlaceholderPage.jsx';
 import ProfilePage from '../pages/ProfilePage.jsx';
 import TemplatesPage from '../pages/TemplatesPage.jsx';
+import DashboardsPage from '../pages/DashboardsPage.jsx';
+import GoalsPage, { GoalPage } from '../pages/GoalsPage.jsx';
+import TimesheetsPage from '../pages/TimesheetsPage.jsx';
+import { TimerProvider, useTimer } from './timer.jsx';
+import { clock } from '../work/format.js';
 import WorkPage from '../work/WorkPage.jsx';
 import TaskPage from '../work/TaskPage.jsx';
 import { useWorkDialogs } from '../work/WorkDialogs.jsx';
@@ -79,7 +84,7 @@ export default function AppShell({ user, account, onSignOut }) {
   const unread = sidebar?.counts?.inbox ?? 0;
 
   return (
-    <>
+    <TimerProvider>
       <Theme theme="g100">
         <Header aria-label="Granite">
           <SkipToContent />
@@ -94,6 +99,7 @@ export default function AppShell({ user, account, onSignOut }) {
             Granite
           </HeaderName>
           <HeaderGlobalBar>
+            <HeaderTimer navigate={setRoute} />
             <HeaderGlobalAction aria-label="Search" onClick={() => searchRef.current?.focus()}>
               <SearchIcon size={20} />
             </HeaderGlobalAction>
@@ -157,6 +163,28 @@ export default function AppShell({ user, account, onSignOut }) {
           setRoute({ page: 'space', id: space.id });
         }}
       />
+    </TimerProvider>
+  );
+}
+
+/** Running timer in the header: elapsed time, open the task, stop. */
+function HeaderTimer({ navigate }) {
+  const { timer, elapsed, stop } = useTimer();
+  if (!timer) return null;
+  return (
+    <>
+      <span className="granite-header-timer" aria-hidden="true">
+        {clock(elapsed)}
+      </span>
+      <HeaderGlobalAction
+        aria-label={`Timer running on ${timer.taskTitle}. Open the task`}
+        onClick={() => navigate({ page: 'task', id: timer.taskId, projectId: timer.projectId })}
+      >
+        <Time size={20} />
+      </HeaderGlobalAction>
+      <HeaderGlobalAction aria-label="Stop timer" onClick={() => stop().catch(console.error)}>
+        <StopFilledAlt size={20} />
+      </HeaderGlobalAction>
     </>
   );
 }
@@ -167,6 +195,10 @@ function Page({ route, user, account, onSignOut, navigate, dialogs, version }) {
     return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
   }
   if (route.page === 'templates') return <TemplatesPage key={version} navigate={navigate} />;
+  if (route.page === 'dashboards') return <DashboardsPage key={version} route={route} user={user} navigate={navigate} />;
+  if (route.page === 'goals') return <GoalsPage key={version} user={user} navigate={navigate} />;
+  if (route.page === 'goal') return <GoalPage key={route.id} route={route} user={user} navigate={navigate} />;
+  if (route.page === 'timesheets') return <TimesheetsPage key={version} user={user} navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
     return <WorkPage key={`${route.page}:${route.id}`} route={route} user={user} navigate={navigate} dialogs={dialogs} version={version} />;
   }
