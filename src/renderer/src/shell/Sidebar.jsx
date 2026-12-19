@@ -15,7 +15,7 @@ import { BOTTOM_NAV, PAGES, TOP_NAV } from '../routes.js';
 import SpacesTree, { nodeId } from './SpacesTree.jsx';
 import Initials from './Initials.jsx';
 
-const BADGES = { inbox: 'inbox' };
+const BADGES = { inbox: 'inbox', 'assigned-comments': 'assignedComments' };
 
 /** Left sidebar: workspace switcher, search, navigation, favourites, spaces tree and profile. */
 export default function Sidebar({ user, account, sidebar, route, navigate, onCreateSpace, searchRef, menuItems }) {
@@ -35,7 +35,7 @@ export default function Sidebar({ user, account, sidebar, route, navigate, onCre
         key={key}
         href="#"
         renderIcon={page.icon}
-        isActive={route.page === key || (key === 'goals' && route.page === 'goal')}
+        isActive={route.page === key || (key === 'goals' && route.page === 'goal') || (key === 'docs' && route.page === 'doc')}
         onClick={(e) => {
           e.preventDefault();
           navigate({ page: key });

@@ -18,7 +18,7 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  icon: build/icon.png
+  icon: build/icon.ico
   artifactName: Granite-Setup-${version}.${ext}
 
 nsis:
@@ -31,6 +31,8 @@ nsis:
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: Granite
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
   runAfterFinish: true
   # Your data lives in %APPDATA%\Granite and is kept when Granite is uninstalled or updated.
   deleteAppDataOnUninstall: false

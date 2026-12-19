@@ -1,7 +1,7 @@
 {
   "name": "granite-desktop",
   "productName": "Granite",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Granite: an offline project and marketing organizer for Windows.",
   "main": "./out/main/index.js",
   "author": "dmalik-hub",

@@ -1,6 +1,9 @@
 // IPC handlers: the only way the UI reaches the database.
 // The signed-in user lives here in the main process, never in the UI.
-import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { BrowserWindow, Notification, dialog, ipcMain, shell } from 'electron';
+import { randomUUID } from 'node:crypto';
+import { readFile, stat, writeFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { join } from 'node:path';
 import { getDatabaseInfo } from './db/index.js';
 import { AuthError, getUser, needsSetup, setupOwner, signIn } from './services/auth.js';
@@ -8,6 +11,11 @@ import { createSpace, getAccount, getSidebar } from './services/workspace.js';
 import * as work from './services/work.js';
 import * as planning from './services/planning.js';
 import * as tracking from './services/tracking.js';
+import * as inbox from './services/inbox.js';
+import * as docs from './services/docs.js';
+import * as automations from './services/automations.js';
+import * as finder from './services/search.js';
+import * as transfer from './services/transfer.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
 /** Turns errors into plain objects; only AuthError messages reach the UI. */
@@ -172,4 +180,110 @@ export function registerIpc({ db, dbPath, app, onAuthChange }) {
   handle('dashboards:addWidget', (id, input) => tracking.addWidget(db, uid(), id, input));
   handle('dashboards:removeWidget', (id) => tracking.removeWidget(db, uid(), id));
   handle('dashboards:moveWidget', (id, step) => tracking.moveWidget(db, uid(), id, step));
+  // Step 3, part 4: inbox, reminders, docs, automations, search, views and CSV.
+  handle('inbox:list', (filter) => inbox.listNotifications(db, uid(), { filter }));
+  handle('inbox:update', (id, patch) => inbox.updateNotification(db, uid(), id, patch));
+  handle('inbox:bulk', (action) => inbox.bulkNotifications(db, uid(), action));
+  handle('inbox:replies', () => inbox.listReplies(db, uid()));
+  handle('inbox:assigned', (done) => inbox.listAssignedComments(db, uid(), { done }));
+  handle('inbox:resolve', (id, resolved) => inbox.resolveMention(db, uid(), id, resolved));
+  handle('inbox:myTasks', () => inbox.myTasks(db, uid()));
+  handle('reminders:create', (input) => inbox.createReminder(db, uid(), input));
+  handle('reminders:update', (id, patch) => inbox.updateReminder(db, uid(), id, patch));
+  handle('reminders:delete', (id) => inbox.deleteReminder(db, uid(), id));
+
+  handle('docs:list', (filters) => docs.listDocs(db, uid(), filters));
+  handle('docs:get', (id) => docs.getDoc(db, uid(), id));
+  handle('docs:create', (input) => docs.createDoc(db, uid(), input));
+  handle('docs:update', (id, patch) => docs.updateDoc(db, uid(), id, patch));
+  handle('docs:delete', (id) => docs.deleteDoc(db, uid(), id));
+
+  handle('automations:list', (location) => automations.listAutomations(db, uid(), location));
+  handle('automations:create', (input) => automations.createAutomation(db, uid(), input));
+  handle('automations:update', (id, patch) => automations.updateAutomation(db, uid(), id, patch));
+  handle('automations:delete', (id) => automations.deleteAutomation(db, uid(), id));
+
+  handle('search:run', (query, options) => finder.search(db, uid(), query, options));
+  handle('views:list', (scope) => finder.listViews(db, uid(), scope));
+  handle('views:save', (input) => finder.saveView(db, uid(), input));
+  handle('views:update', (id, patch) => finder.updateView(db, uid(), id, patch));
+  handle('views:delete', (id) => finder.deleteView(db, uid(), id));
+
+  // CSV: the save and open dialogs run here, so the UI never sees file paths.
+  let lastExport = null; // full path of the last saved export, never sent to the UI
+  const saveCsv = async (result) => {
+    const win = BrowserWindow.getFocusedWindow();
+    const choice = await dialog.showSaveDialog(win, {
+      title: 'Export to CSV',
+      defaultPath: join(app.getPath('documents'), result.fileName),
+      filters: [{ name: 'CSV file', extensions: ['csv'] }]
+    });
+    if (choice.canceled || !choice.filePath) return { saved: false };
+    await writeFile(choice.filePath, result.csv, 'utf8');
+    lastExport = choice.filePath;
+    return { saved: true, fileName: basename(choice.filePath), rowCount: result.rowCount };
+  };
+  handle('csv:exportTasks', (scope) => saveCsv(transfer.exportTasks(db, uid(), scope)));
+  handle('csv:exportTime', (range) => saveCsv(transfer.exportTime(db, uid(), range)));
+  handle('csv:showExport', () => {
+    if (lastExport) shell.showItemInFolder(lastExport);
+    return Boolean(lastExport);
+  });
+
+  const pendingImports = new Map(); // token -> { text, fileName, projectId }
+  handle('csv:pickImport', async (projectId) => {
+    const userId = uid();
+    const win = BrowserWindow.getFocusedWindow();
+    const choice = await dialog.showOpenDialog(win, {
+      title: 'Import tasks from CSV',
+      properties: ['openFile'],
+      filters: [{ name: 'CSV file', extensions: ['csv', 'txt'] }]
+    });
+    if (choice.canceled || !choice.filePaths.length) return null;
+    const path = choice.filePaths[0];
+    if ((await stat(path)).size > 20 * 1024 * 1024) throw new AuthError('That file is larger than 20 MB.');
+    const text = await readFile(path, 'utf8');
+    const preview = transfer.previewImport(db, userId, projectId, text);
+    const token = randomUUID();
+    pendingImports.clear();
+    pendingImports.set(token, { text, fileName: basename(path), projectId });
+    return { token, fileName: basename(path), ...preview };
+  });
+  handle('csv:import', (token, mapping) => {
+    const pending = pendingImports.get(token);
+    if (!pending) throw new AuthError('Choose the file again.');
+    pendingImports.delete(token);
+    return transfer.importTasks(db, uid(), pending.projectId, pending.text, mapping, pending.fileName);
+  });
+
+  // Every minute: due reminders, "due today"/"overdue" notices and date
+  // automations. The signed-in user also gets a Windows notification.
+  const tick = () => {
+    try {
+      const created = inbox.runDueChecks(db);
+      const ran = automations.runDateAutomations(db);
+      const mine = created.filter((n) => n.userId === currentUserId);
+      if (mine.length && Notification.isSupported()) {
+        for (const n of mine.slice(0, 3)) {
+          const note = new Notification({ title: n.title, body: n.body ?? (n.type === 'reminder' ? 'Reminder' : 'Granite'), silent: false });
+          note.on('click', () => {
+            const win = BrowserWindow.getAllWindows()[0];
+            if (!win) return;
+            if (win.isMinimized()) win.restore();
+            win.focus();
+            if (n.entityType === 'task') win.webContents.send('menu:command', { command: 'open-task', payload: n.entityId });
+            else win.webContents.send('menu:command', { command: 'navigate', payload: 'inbox' });
+          });
+          note.show();
+        }
+      }
+      if (created.length || ran) {
+        for (const win of BrowserWindow.getAllWindows()) win.webContents.send('menu:command', { command: 'inbox-changed' });
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  setTimeout(tick, 5000);
+  setInterval(tick, 60 * 1000);
 }
