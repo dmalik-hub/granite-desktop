@@ -1,0 +1,42 @@
+// IBM Carbon Design System styles (fonts are bundled, no internet needed).
+@use '@carbon/react/scss/config' with (
+  $font-path: '@ibm/plex'
+);
+@use '@carbon/react';
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.granite-main {
+  min-height: 100%;
+}
+
+// Offset the page below the fixed header and beside the side nav rail.
+.granite-content.cds--content {
+  margin-top: 3rem;
+  margin-left: 3rem;
+  padding: 2rem;
+  min-height: calc(100vh - 3rem);
+  box-sizing: border-box;
+}
+
+.granite-page-title {
+  margin-bottom: 0.5rem;
+}
+
+.granite-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.granite-tile-value {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin-top: 0.5rem;
+}
