@@ -31,7 +31,7 @@ npm install
 npm start
 ```
 
-A Granite window opens. (The very first `npm start` downloads the Electron runtime, about 100 MB, so it takes a minute.)
+A Granite window opens. (`npm install` and `npm start` download the Electron runtime, about 100 MB, if it isn't there yet, so the first run takes a minute. If npm says it skipped install scripts for some packages, that's fine: Granite fetches Electron itself and doesn't need the others.)
 
 **First run:** you see **Set up Granite**. Enter your business name (this becomes the workspace name), your name, a username and a password of at least 8 characters, then click **Create workspace**. This creates the account holder profile and you as the **Owner**, and signs you in.
 
