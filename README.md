@@ -4,9 +4,36 @@ Granite is an offline Windows desktop app for organising internal and client mar
 
 ![Granite app shell](docs/app-shell.png)
 
-> **Status: step 2 of 4.** The app shell, local sign-in and navigation are in place. Pages other than Home are placeholders until step 3 (tasks, views, docs, dashboards and the rest). The installer and the in-app updater come in step 4.
+> **Status:** the app shell, local sign-in, navigation, the Windows installer and in-app updates are in place. Pages other than Home are placeholders until step 3 (tasks, views, docs, dashboards and the rest).
 
-## Run it on Windows
+## Install on Windows (no PowerShell needed)
+
+1. Open the [Releases page](https://github.com/dmalik-hub/granite-desktop/releases/latest) and download **Granite-Setup-&lt;version&gt;.exe**.
+2. Double-click it. Granite isn't code-signed yet, so Windows SmartScreen may say *"Windows protected your PC"*: click **More info**, then **Run anyway**.
+3. Choose who to install for, then pick the install folder (for example `D:\Softwares\GRANITE`) and click **Install**.
+4. Granite starts when setup finishes. After that, open it from the **Granite** shortcut on your desktop or in the Start menu.
+
+Your data stays in `%APPDATA%\Granite` (see below), so installing, updating or uninstalling Granite never deletes it.
+
+### Updating
+
+Use **Help > Update app**. Granite checks GitHub for a newer version, downloads it (progress shows on the taskbar icon), then asks to **Restart now**. It installs into the same folder and opens again. If you pick **Later**, the update installs the next time you close Granite. Checking for updates is the only time Granite goes online.
+
+### Uninstalling
+
+**Settings > Apps > Installed apps > Granite > Uninstall**. This removes the program but keeps your data in `%APPDATA%\Granite`.
+
+## Releasing a new version
+
+Everything happens on GitHub; nothing needs to be built on your PC.
+
+1. Merge the changes you want into `main`.
+2. Open the repository's **Actions** tab, pick **Build and release Granite**, click **Run workflow**, type the new version (for example `0.2.0`, higher than the last one) and click the green **Run workflow** button.
+3. About 10 minutes later a new release **Granite 0.2.0** appears on the Releases page with the installer. Every installed copy now finds it through **Help > Update app**.
+
+(Pushing a tag such as `v0.2.0` does the same.) Every pull request also builds the installer: open the PR's **Checks** tab, then the **Build and release Granite** run, and download it under **Artifacts** to try the change before merging.
+
+## Run from source (for development)
 
 ### 1. Install the tools (one time)
 
@@ -43,7 +70,7 @@ A Granite window opens. (`npm install` and `npm start` download the Electron run
 
 - **Create a space:** click **+** next to **Spaces** in the sidebar, or use **File > New space** (Ctrl+Shift+N). Pick Internal or Client. The space appears in the tree and opens.
 - **Move around:** the sidebar links (Home, Inbox, Replies, Assigned comments, My Tasks, Docs, Dashboards, Goals, Timesheets) open placeholder pages. The header icons open Search, Notifications, Help and your Profile.
-- **Menu bar:** File, Edit, View, Help and About. **View** has shortcuts (Ctrl+1 Home, Ctrl+2 Inbox, Ctrl+3 My Tasks, Ctrl+4 Dashboards, Ctrl+K Search). **Help > Update app** is a placeholder until step 4. **About > About Granite** shows the version and where your data is stored.
+- **Menu bar:** File, Edit, View, Help and About. **View** has shortcuts (Ctrl+1 Home, Ctrl+2 Inbox, Ctrl+3 My Tasks, Ctrl+4 Dashboards, Ctrl+K Search). **Help > Update app** installs the latest release (in the installed app; when run from source it points you to the Releases page). **About > About Granite** shows the version and where your data is stored.
 - **Sign out:** **File > Sign out**, or the button on your Profile page.
 
 Folders and projects can't be created from the UI yet (step 3), so the tree shows only spaces for now.
@@ -74,6 +101,7 @@ npm start
 | `npm run dev` | Opens the app with live reload while you edit code. |
 | `npm run build` | Builds the app into `out/`. |
 | `npm test` | Runs the database, sign-in and sidebar tests. |
+| `npm run dist` | Builds the Windows installer into `release/` (on Windows; GitHub Actions does this for releases). |
 
 ## Where your data lives
 
@@ -90,6 +118,7 @@ src/
   main/            Electron main process
     index.js       Window and app start-up
     menu.js        Native menu bar (File, Edit, View, Help, About)
+    updater.js     Help > Update app (electron-updater + GitHub Releases)
     ipc.js         Handlers the UI calls; keeps the signed-in user
     services/      Sign-in, password hashing, sidebar data, spaces
     db/
@@ -101,6 +130,9 @@ src/
     src/auth/      First-run setup and sign-in screens
     src/shell/     Header, sidebar, Spaces tree, create-space dialog
     src/pages/     Home, Profile and placeholder pages
+build/icon.png     App and installer icon
+electron-builder.yml  Windows installer settings
+.github/workflows/release.yml  Builds the installer and publishes releases
 docs/schema.md     Data model
 test/              Tests (node:test)
 ```
@@ -108,6 +140,7 @@ test/              Tests (node:test)
 ## Tech stack
 
 - [Electron](https://www.electronjs.org/) desktop shell, built with [electron-vite](https://electron-vite.org/)
+- [electron-builder](https://www.electron.build/) for the Windows installer (NSIS) and [electron-updater](https://www.electron.build/auto-update) for Help > Update app
 - [React](https://react.dev/) and [Carbon](https://github.com/carbon-design-system/carbon) (`@carbon/react`, `@carbon/icons-react`)
 - [SQLite](https://sqlite.org/) through Node's built-in [`node:sqlite`](https://nodejs.org/api/sqlite.html) (wrapped in `src/main/db/sqlite.js`)
 

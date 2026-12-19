@@ -1,0 +1,43 @@
+# Windows installer for Granite (electron-builder).
+# Built and published by .github/workflows/release.yml; see README "Releasing a new version".
+appId: com.dmalikhub.granite
+productName: Granite
+copyright: Copyright © dmalik-hub
+
+directories:
+  buildResources: build
+  output: release
+
+# Only the built app goes into the installer. Production dependencies
+# (electron-updater) are added from node_modules automatically.
+files:
+  - out/**
+  - package.json
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: Granite-Setup-${version}.${ext}
+
+nsis:
+  # A normal "Next, Next, Install" wizard that lets you pick the install folder
+  # (for example D:\Softwares\GRANITE). Updates reuse the same folder.
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Granite
+  runAfterFinish: true
+  # Your data lives in %APPDATA%\Granite and is kept when Granite is uninstalled or updated.
+  deleteAppDataOnUninstall: false
+
+# Where Help > Update app looks for new versions.
+publish:
+  provider: github
+  owner: dmalik-hub
+  repo: granite-desktop
+  releaseType: release
