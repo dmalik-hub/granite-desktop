@@ -16,6 +16,7 @@ import * as docs from './services/docs.js';
 import * as automations from './services/automations.js';
 import * as finder from './services/search.js';
 import * as transfer from './services/transfer.js';
+import * as appearance from './services/appearance.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
 /** Turns errors into plain objects; only AuthError messages reach the UI. */
@@ -84,6 +85,9 @@ export function registerIpc({ db, app, onAuthChange, sessionStore }) {
     setUser(null);
     return true;
   });
+
+  handle('settings:appearance', () => appearance.getAppearance(db, requireUser().id));
+  handle('settings:setAppearance', (patch) => appearance.setAppearance(db, requireUser().id, patch));
 
   handle('workspace:sidebar', () => getSidebar(db, requireUser().id));
   handle('spaces:create', (input) => createSpace(db, requireUser().id, input));

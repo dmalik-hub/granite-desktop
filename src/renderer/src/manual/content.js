@@ -25,6 +25,7 @@ import inbox from '../assets/manual/inbox.png';
 import myTasks from '../assets/manual/my-tasks.png';
 import search from '../assets/manual/search.png';
 import profile from '../assets/manual/profile.png';
+import settings from '../assets/manual/settings.png';
 
 export const SHOTS = {
   signIn: { src: signIn, alt: 'The Granite sign-in screen' },
@@ -45,7 +46,8 @@ export const SHOTS = {
   inbox: { src: inbox, alt: 'The Inbox with notifications' },
   myTasks: { src: myTasks, alt: 'My Tasks, grouped by when tasks are due' },
   search: { src: search, alt: 'Search results grouped by kind' },
-  profile: { src: profile, alt: 'The Profile page' }
+  profile: { src: profile, alt: 'The Profile page' },
+  settings: { src: settings, alt: 'Settings, with the Appearance choices in the Gray 100 theme' }
 };
 
 export const TOPICS = [
@@ -518,7 +520,44 @@ Granite hides actions your role can't use, and checks your access again before i
       {
         id: 'users',
         title: 'Adding users',
-        body: `In this version, the Owner created at setup is the only user. Adding users, changing roles and the Settings page come in a later release.`
+        body: `In this version, the Owner created at setup is the only user. Adding users and changing roles come in a later release.`
+      }
+    ]
+  },
+  {
+    id: 'appearance',
+    title: 'Settings and appearance',
+    summary: 'Choose a light or dark theme, or match Windows.',
+    sections: [
+      {
+        id: 'open-settings',
+        title: 'Open Settings',
+        image: 'settings',
+        body: `Choose **File > Settings** (Ctrl+,), or select the settings icon beside your name at the bottom of the side panel. Changes apply right away, and only you see them. Each person who signs in on this PC keeps their own choice.`
+      },
+      {
+        id: 'themes',
+        title: 'Choose a theme',
+        body: `Granite uses the four themes of IBM's Carbon Design System:
+
+- **White** and **Gray 10**: light themes.
+- **Gray 90** and **Gray 100**: dark themes.
+
+Under **Appearance > Theme**, select one. The top bar stays dark in every theme.`
+      },
+      {
+        id: 'match-windows',
+        title: 'Match Windows light or dark mode',
+        body: `1. Turn on **Match Windows light or dark mode**.
+2. Pick the **light theme** to use when Windows is in light mode: White or Gray 10.
+3. Pick the **dark theme** to use when Windows is in dark mode: Gray 90 or Gray 100.
+
+Granite switches by itself when you change Windows' mode (Windows **Settings > Personalization > Colors**). The line under the choices says which theme is showing now.`
+      },
+      {
+        id: 'accent',
+        title: 'Why there are no accent colors',
+        body: `Carbon uses blue for actions such as buttons, links and selected items, and keeps red, yellow and green for errors, warnings and success. Carbon has no accent color option yet, so Granite stays with blue.`
       }
     ]
   },
@@ -564,6 +603,7 @@ To keep a copy of your work, close Granite and copy the whole folder somewhere s
           ['Ctrl+3', 'My Tasks'],
           ['Ctrl+4', 'Dashboards'],
           ['Ctrl+5', 'Docs'],
+          ['Ctrl+,', 'Settings'],
           ['Ctrl+Shift+N', 'New space'],
           ['Ctrl+Enter', 'Send a comment'],
           ['Enter', 'Save a new task, subtask or checklist item'],

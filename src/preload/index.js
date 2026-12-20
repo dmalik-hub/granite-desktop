@@ -15,6 +15,10 @@ contextBridge.exposeInMainWorld('granite', {
     signIn: (login, password) => call('auth:signIn', login, password),
     signOut: () => call('auth:signOut')
   },
+  settings: {
+    appearance: () => call('settings:appearance'),
+    setAppearance: (patch) => call('settings:setAppearance', patch)
+  },
   workspace: {
     sidebar: () => call('workspace:sidebar')
   },

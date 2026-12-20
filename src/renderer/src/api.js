@@ -17,6 +17,8 @@ export const api = {
   setup: (input) => call((g) => g.auth.setup, input),
   signIn: (login, password) => call((g) => g.auth.signIn, login, password),
   signOut: () => call((g) => g.auth.signOut),
+  appearance: () => call((g) => g.settings.appearance),
+  setAppearance: (patch) => call((g) => g.settings.setAppearance, patch),
   sidebar: () => call((g) => g.workspace.sidebar),
   createSpace: (input) => call((g) => g.spaces.create, input),
   renameSpace: (id, name) => call((g) => g.spaces.rename, id, name),

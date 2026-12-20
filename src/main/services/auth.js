@@ -123,7 +123,8 @@ export function getUser(db, userId) {
       `SELECT u.id, u.username, u.email, u.status, u.must_change_password AS mustChangePassword,
               u.last_login_at AS lastLoginAt,
               p.display_name AS displayName, p.first_name AS firstName, p.last_name AS lastName,
-              p.job_title AS jobTitle, p.theme,
+              p.job_title AS jobTitle, p.theme, p.theme_mode AS themeMode,
+              p.theme_light AS themeLight, p.theme_dark AS themeDark,
               r.id AS roleId, r.key AS roleKey, r.name AS roleName
          FROM users u
          JOIN roles r ON r.id = u.role_id
