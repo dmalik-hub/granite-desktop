@@ -12,6 +12,7 @@ import Initials from '../shell/Initials.jsx';
 import { PriorityTag } from '../work/TaskBits.jsx';
 import { dayTitle, formatDuration, hours, shortDate, timeAgo } from '../work/format.js';
 import { api } from '../api.js';
+import { useAppearance } from '../shell/appearance.jsx';
 import HelpLink from '../manual/HelpLink.jsx';
 
 const RANGES = [
@@ -396,13 +397,19 @@ function NumberWidget({ widget, data, period }) {
   );
 }
 
-const chartBase = {
-  theme: 'white',
-  toolbar: { enabled: false },
-  animations: false
-};
+// Charts sit on Tiles ($layer-01), so each chart takes the Carbon theme whose
+// $background is that layer: White's layer-01 is Gray 10, Gray 10's is White and
+// Gray 100's is Gray 90. Gray 90's layer-01 (Gray 80) has no chart theme, so it
+// uses Gray 90, the nearest dark one (the chart holder has no fill of its own).
+const CHART_THEME = { white: 'g10', g10: 'white', g90: 'g90', g100: 'g90' };
+
+function useChartBase() {
+  const { theme } = useAppearance();
+  return { theme: CHART_THEME[theme] ?? 'white', toolbar: { enabled: false }, animations: false };
+}
 
 function StatusWidget({ data }) {
+  const chartBase = useChartBase();
   if (!data.totalTasks) return <p className="granite-type-body-01 granite-muted">No tasks yet.</p>;
   const scale = Object.fromEntries(data.byStatus.map((s) => [s.name, s.color]));
   return (
@@ -434,6 +441,7 @@ function StatusWidget({ data }) {
 }
 
 function TimeWidget({ data }) {
+  const chartBase = useChartBase();
   const rows = data.timeByDay.flatMap((d) => {
     const key = dayTitle(d.date, { day: 'numeric' });
     return [
@@ -460,6 +468,7 @@ function TimeWidget({ data }) {
 }
 
 function WorkloadWidget({ data }) {
+  const chartBase = useChartBase();
   if (!data.workload.length) {
     return <p className="granite-type-body-01 granite-muted">No estimated tasks assigned this week. Add estimates and due dates to see workload.</p>;
   }

@@ -18,6 +18,8 @@ import SearchPage from '../pages/SearchPage.jsx';
 import DocsPage from '../pages/DocsPage.jsx';
 import ManualPage from '../manual/ManualPage.jsx';
 import { TimerProvider, useTimer } from './timer.jsx';
+import { AppearanceProvider } from './appearance.jsx';
+import SettingsPage from '../pages/SettingsPage.jsx';
 import { clock } from '../work/format.js';
 import WorkPage from '../work/WorkPage.jsx';
 import TaskPage from '../work/TaskPage.jsx';
@@ -129,7 +131,10 @@ export default function AppShell({ user, account, onSignOut }) {
   const unread = sidebar?.counts?.inbox ?? 0;
 
   return (
+    <AppearanceProvider user={user}>
     <TimerProvider>
+      {/* The header stays Gray 100 in every theme: Carbon's inline-theming example
+          of a high-contrast UI shell (carbon-website elements/color/usage.mdx). */}
       <Theme theme="g100">
         <Header aria-label="Granite">
           <SkipToContent />
@@ -187,7 +192,7 @@ export default function AppShell({ user, account, onSignOut }) {
         menuItems={menuItems}
       />
 
-      <Theme theme="g10" className="granite-main">
+      <div className="granite-main">
         <Content id="main-content" className="granite-content">
           {/* Every page sits on Carbon's 2x Grid; layouts inside pages are subgrids. */}
           <Grid>
@@ -209,7 +214,7 @@ export default function AppShell({ user, account, onSignOut }) {
             </Column>
           </Grid>
         </Content>
-      </Theme>
+      </div>
 
       {dialogs.element}
 
@@ -241,6 +246,7 @@ export default function AppShell({ user, account, onSignOut }) {
         }}
       />
     </TimerProvider>
+    </AppearanceProvider>
   );
 }
 
@@ -277,6 +283,7 @@ function Page({ route, user, account, onSignOut, navigate, dialogs, version, inb
   if (route.page === 'profile') {
     return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
   }
+  if (route.page === 'settings') return <SettingsPage navigate={navigate} />;
   if (route.page === 'help') return <ManualPage route={route} navigate={navigate} />;
   if (route.page === 'templates') return <TemplatesPage key={version} navigate={navigate} />;
   if (route.page === 'dashboards') return <DashboardsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;

@@ -4,6 +4,7 @@
 );
 @use '@carbon/react';
 @use '@carbon/react/scss/theme' as *;
+@use '@carbon/react/scss/themes';
 @use '@carbon/react/scss/spacing' as *;
 @use '@carbon/react/scss/type' as *;
 @use '@carbon/react/scss/motion' as *;
@@ -21,6 +22,22 @@ $sidenav-width: shell.mini-units(32);
 // (@carbon/styles ui-shell/side-nav/_side-nav.scss, .cds--side-nav--rail).
 $rail-width: shell.mini-units(6);
 $header-height: layout.$size-lg;
+
+// Settings > Appearance: the signed-in person's Carbon theme on <html>, as in
+// Carbon's Theme.mdx "Setting the global theme" (shell/appearance.jsx sets the
+// attribute). Without it (sign-in, setup) the page keeps Carbon's White default.
+:root[data-carbon-theme='white'] {
+  @include theme(themes.$white);
+}
+:root[data-carbon-theme='g10'] {
+  @include theme(themes.$g10);
+}
+:root[data-carbon-theme='g90'] {
+  @include theme(themes.$g90);
+}
+:root[data-carbon-theme='g100'] {
+  @include theme(themes.$g100);
+}
 
 html,
 body,
