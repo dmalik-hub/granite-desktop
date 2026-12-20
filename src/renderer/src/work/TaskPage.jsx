@@ -14,6 +14,7 @@ import { RepeatModal, describeRepeat } from './Repeat.jsx';
 import { FieldEditor } from './FieldValue.jsx';
 import { ReminderModal } from '../pages/MyTasksPage.jsx';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 const ACTIONS = {
   created: 'created this task',
@@ -109,6 +110,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
         canCreate={user.permissions.includes('tasks.create')}
         onRepeat={() => setRepeatOpen(true)}
         onRemind={() => setRemindOpen(true)}
+        navigate={navigate}
       />
 
       <p className="granite-type-body-compact-01 granite-muted granite-task__sub">
@@ -298,7 +300,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
   );
 }
 
-function TitleRow({ task, editable, onSave, dialogs, canCreate, onRepeat, onRemind }) {
+function TitleRow({ task, editable, onSave, dialogs, canCreate, onRepeat, onRemind, navigate }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(task.title);
   useEffect(() => setValue(task.title), [task.title]);
@@ -345,6 +347,7 @@ function TitleRow({ task, editable, onSave, dialogs, canCreate, onRepeat, onRemi
           )}
         </h1>
       )}
+      <HelpLink topic="task-details" navigate={navigate} />
       <OverflowMenu aria-label="Task actions" iconDescription="Task actions" flipped size="lg">
           <OverflowMenuItem itemText="Remind me…" onClick={onRemind} />
           {editable && !task.parentTaskId && canCreate && (

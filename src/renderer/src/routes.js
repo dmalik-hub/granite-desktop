@@ -34,7 +34,7 @@ export const PAGES = {
   templates: { title: 'Templates', icon: Template, description: 'Saved task and project templates.' },
   search: { title: 'Search', icon: Search, description: 'Find tasks, docs and people.' },
   settings: { title: 'Settings', icon: Settings, description: 'Users, roles, the account holder profile and app preferences.' },
-  help: { title: 'Help', icon: Help, description: 'Guides, keyboard shortcuts and how to get updates.' },
+  help: { title: 'Granite manual', icon: Help, description: 'How to use Granite: guides, keyboard shortcuts and how to get updates.' },
   profile: { title: 'Profile', icon: UserAvatar, description: 'Your personal profile and password.' }
 };
 

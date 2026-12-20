@@ -8,6 +8,7 @@ import { CrumbLink } from './PlaceholderPage.jsx';
 import Markdown from '../shell/Markdown.jsx';
 import { timeAgo } from '../work/format.js';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 /** Builds space > page > sub-page nodes from the flat list. */
 function buildTree(docs) {
@@ -105,7 +106,7 @@ export default function DocsPage({ route, navigate, onListsChanged }) {
               onAddPage={(parentId) => setCreating({ parentId })}
             />
           ) : (
-            <DocsHome list={list} onOpen={open} onCreate={() => setCreating({})} />
+            <DocsHome list={list} onOpen={open} onCreate={() => setCreating({})} navigate={navigate} />
           )}
         </div>
       )}
@@ -125,7 +126,7 @@ export default function DocsPage({ route, navigate, onListsChanged }) {
   );
 }
 
-function DocsHome({ list, onOpen, onCreate }) {
+function DocsHome({ list, onOpen, onCreate, navigate }) {
   const recent = [...list.docs].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 12);
   return (
     <>
@@ -134,13 +135,14 @@ function DocsHome({ list, onOpen, onCreate }) {
           <h1 className="granite-page__title">Docs</h1>
           <p className="granite-type-body-01 granite-muted">Wiki pages for each space: briefs, processes, meeting notes. Pages can have sub-pages.</p>
         </div>
-        {list.canCreate && (
-          <div className="granite-page__actions">
+        <div className="granite-page__actions">
+          {list.canCreate && (
             <Button renderIcon={DocumentAdd} onClick={onCreate}>
               New doc
             </Button>
-          </div>
-        )}
+          )}
+          <HelpLink topic="docs" navigate={navigate} />
+        </div>
       </div>
       {!list.docs.length ? (
         <Tile className="granite-empty">

@@ -2034,3 +2034,53 @@ mark {
   display: flex;
   justify-content: flex-end;
 }
+
+// ---------------------------------------------------------------------------
+// Help > Granite manual
+// ---------------------------------------------------------------------------
+.granite-manual__layout {
+  margin-block-start: $spacing-05;
+}
+
+// The contents stay in view while the topic scrolls.
+.granite-manual__contents {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-05;
+}
+
+.granite-manual__result-topic {
+  display: block;
+}
+
+.granite-manual__article .granite-page__title {
+  margin-block-start: 0;
+}
+
+.granite-manual__section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-05;
+  margin-block-start: $spacing-09;
+}
+
+.granite-manual__section-title {
+  @include type-style('heading-04');
+}
+
+.granite-manual__shot img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.granite-manual__pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: $spacing-05;
+  margin-block-start: $spacing-10;
+}

@@ -12,6 +12,7 @@ import Initials from '../shell/Initials.jsx';
 import { PriorityTag } from '../work/TaskBits.jsx';
 import { dayTitle, formatDuration, hours, shortDate, timeAgo } from '../work/format.js';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 const RANGES = [
   { id: 'week', text: 'This week', vs: 'last week', noun: 'this week' },
@@ -126,6 +127,7 @@ export default function DashboardsPage({ route, user, navigate, onListsChanged }
           </p>
         </div>
         <div className="granite-page__actions">
+          <HelpLink topic="goals-dashboards" section="dashboards" navigate={navigate} />
           {list?.length > 1 && (
             <Dropdown
               id="dashboard-pick"

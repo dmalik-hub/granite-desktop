@@ -27,6 +27,7 @@ import FilterBar, { EMPTY_FILTERS, applyFilters, filtersActive } from './FilterB
 import AutomationsModal from './AutomationsModal.jsx';
 import ImportModal from './ImportModal.jsx';
 import { api } from '../api.js';
+import HelpLink from '../manual/HelpLink.jsx';
 
 const VIEWS = ['list', 'board', 'calendar', 'timeline'];
 const viewKey = (scope) => `granite.view.${scope.type}.${scope.id}`;
@@ -178,6 +179,7 @@ export default function WorkPage({ route, user, navigate, dialogs, version, expo
               Add task
             </Button>
           )}
+          <HelpLink topic="spaces" navigate={navigate} />
           {menu.length > 0 && (
             <OverflowMenu aria-label={`${title} actions`} iconDescription={`${title} actions`} flipped size="lg">
               {menu

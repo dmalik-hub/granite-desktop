@@ -1,0 +1,599 @@
+// The Granite manual: every topic shown under Help > Granite manual (F1).
+// Written in US English. Keep it in step with the app: when a feature ships
+// or changes, update its topic in the same release.
+//
+// Each topic: { id, title, summary, sections: [{ id, title, body, image? }] }.
+// body is Markdown (see shell/Markdown.jsx): paragraphs, - and 1. lists,
+// **bold** and `code`. image is a key of SHOTS (assets/manual/*.png).
+
+import signIn from '../assets/manual/sign-in.png';
+import home from '../assets/manual/home.png';
+import spaces from '../assets/manual/spaces.png';
+import list from '../assets/manual/list.png';
+import board from '../assets/manual/board.png';
+import calendar from '../assets/manual/calendar.png';
+import timeline from '../assets/manual/timeline.png';
+import task from '../assets/manual/task.png';
+import fields from '../assets/manual/fields.png';
+import repeat from '../assets/manual/repeat.png';
+import timesheets from '../assets/manual/timesheets.png';
+import goal from '../assets/manual/goal.png';
+import dashboard from '../assets/manual/dashboard.png';
+import doc from '../assets/manual/doc.png';
+import automations from '../assets/manual/automations.png';
+import inbox from '../assets/manual/inbox.png';
+import myTasks from '../assets/manual/my-tasks.png';
+import search from '../assets/manual/search.png';
+import profile from '../assets/manual/profile.png';
+
+export const SHOTS = {
+  signIn: { src: signIn, alt: 'The Granite sign-in screen' },
+  home: { src: home, alt: 'Home, with the icon rail, the side panel and the work overview' },
+  spaces: { src: spaces, alt: 'The Spaces panel with a space, a folder and projects' },
+  list: { src: list, alt: 'A project in List view, with tasks grouped by status' },
+  board: { src: board, alt: 'A project in Board view, with one column per status' },
+  calendar: { src: calendar, alt: 'A project in Calendar view' },
+  timeline: { src: timeline, alt: 'A project in Timeline view, with bars and dependency arrows' },
+  task: { src: task, alt: 'A task page with details, subtasks, checklists and comments' },
+  fields: { src: fields, alt: 'The Custom fields dialog' },
+  repeat: { src: repeat, alt: 'The Repeat dialog of a task' },
+  timesheets: { src: timesheets, alt: 'A week on the Timesheets page' },
+  goal: { src: goal, alt: 'A goal with its targets and progress' },
+  dashboard: { src: dashboard, alt: 'A dashboard with number tiles and charts' },
+  doc: { src: doc, alt: 'A doc in side by side mode, with the Markdown text and its preview' },
+  automations: { src: automations, alt: 'The Automations dialog with one rule' },
+  inbox: { src: inbox, alt: 'The Inbox with notifications' },
+  myTasks: { src: myTasks, alt: 'My Tasks, grouped by when tasks are due' },
+  search: { src: search, alt: 'Search results grouped by kind' },
+  profile: { src: profile, alt: 'The Profile page' }
+};
+
+export const TOPICS = [
+  {
+    id: 'getting-started',
+    title: 'Getting started',
+    summary: 'Set up Granite, sign in and find your profile.',
+    sections: [
+      {
+        id: 'first-run',
+        title: 'Set up Granite the first time',
+        body: `The first time Granite opens, it asks you to create your workspace and the owner account.
+
+1. Enter your **business or workspace name**. It shows in the side panel and on your profile.
+2. Enter **your name**, a **username** and, if you like, your email.
+3. Choose a **password** of at least 8 characters and type it again to confirm it.
+4. Select **Create workspace**.
+
+The person who sets up Granite is the **Owner**: the account holder, with full access.`
+      },
+      {
+        id: 'sign-in',
+        title: 'Sign in and sign out',
+        image: 'signIn',
+        body: `Enter your username or email and your password, then select **Sign in**.
+
+Granite keeps you signed in until you sign out, even after you close the app or restart the computer. To sign out, choose **File > Sign out**, or open your profile and select **Sign out**.`
+      },
+      {
+        id: 'profile',
+        title: 'Your profile',
+        image: 'profile',
+        body: `Select your name at the bottom of the side panel, or the profile icon at the top right, to open your profile. It shows your name, username, email, role, workspace and when you last signed in.
+
+In this version the profile is read-only. Editing your profile and password comes in a later release.`
+      },
+      {
+        id: 'account-holder',
+        title: 'The account holder',
+        body: `The account holder is the business or workspace that owns this copy of Granite. Its name comes from setup and shows under your name in the side panel. The Owner role belongs to the account holder and cannot be removed.`
+      }
+    ]
+  },
+  {
+    id: 'finding-your-way',
+    title: 'Finding your way',
+    summary: 'The icon rail, the side panel, Home and search.',
+    sections: [
+      {
+        id: 'layout',
+        title: 'The parts of the window',
+        image: 'home',
+        body: `- **Header** (top): the Granite name takes you Home. On the right are Search, Notifications, Help and your Profile. When a timer runs, its time shows here too.
+- **Icon rail** (far left): one icon per area of the app.
+- **Side panel**: the list for the area you picked on the rail.
+- **Page**: everything else, where you do your work.`
+      },
+      {
+        id: 'rail',
+        title: 'The icon rail',
+        body: `Point at an icon to see its name. Select it to switch the side panel:
+
+- **Home**: the search box, Home, Inbox, Replies, Assigned comments, My Tasks and Favorites.
+- **Spaces**: the tree of your spaces, folders and projects.
+- **Docs**: all docs, by space.
+- **Dashboards**: your dashboards.
+- **Goals**: all goals.
+- **Timesheets**: your weekly timesheet.
+
+The rail follows you: when you open a project, it moves to Spaces; when you open a doc, it moves to Docs.`
+      },
+      {
+        id: 'home',
+        title: 'Home',
+        body: `Home is an overview of your work. The tiles count your open tasks that are **Overdue**, **Due today**, **Due in the next 7 days** and **In progress**. Below them, **Up next** lists your open tasks, soonest due first, and **Goals** shows open goals with their progress. Select a task to open it.`
+      },
+      {
+        id: 'favorites',
+        title: 'Favorites',
+        body: `The Favorites list in the Home panel is for pinned spaces and projects. In this version there is no button to pin one yet, so the list stays empty.`
+      },
+      {
+        id: 'search',
+        title: 'Search',
+        image: 'search',
+        body: `Press **Ctrl+K**, or select the search icon in the header, to jump to the search box in the Home panel. Type and press **Enter**.
+
+The Search page finds tasks, docs, comments, spaces, folders, projects and people, and groups the results by kind. It searches as you type, so you can change the words on the page. Select a result to open it.`
+      }
+    ]
+  },
+  {
+    id: 'spaces',
+    title: 'Spaces, folders, projects and tasks',
+    summary: 'How work is organized, and how to add and change it.',
+    sections: [
+      {
+        id: 'structure',
+        title: 'How work is organized',
+        image: 'spaces',
+        body: `Work in Granite has four levels:
+
+1. **Space**: a client or an internal team.
+2. **Folder** (optional): a group of projects inside a space.
+3. **Project**: a list of tasks.
+4. **Task**: one piece of work. A task can have subtasks.
+
+Every new space starts with the statuses **To do**, **In progress**, **In review** and **Done**.`
+      },
+      {
+        id: 'create-space',
+        title: 'Create a space',
+        body: `1. Choose **File > New space…** (Ctrl+Shift+N), or select **+** at the top of the Spaces panel.
+2. Enter a name and choose **Internal** or **Client**.
+3. To keep it to yourself and the people you add, select **Private**.
+4. Select **Create space**.`
+      },
+      {
+        id: 'folders-projects',
+        title: 'Add folders and projects',
+        body: `Right-click a space in the Spaces panel, or open it and select the **⋮** actions menu next to **Add task**. Choose **New folder** or **New project**. Right-click a folder to add a project inside it.
+
+The same menus have **Rename** and **Delete**. Deleting a space, folder or project asks you to confirm first.`
+      },
+      {
+        id: 'tasks',
+        title: 'Add and change tasks',
+        body: `- Select **Add task** at the top of a space, folder or project.
+- Or, in List view, type a name in the row at the end of a status group and press **Enter**.
+- Right-click a project in the Spaces panel and choose **New task**.
+
+Select a task to open its page. In List view, each task's **⋮** menu can open, rename, move it to another status, add a subtask or delete it.`
+      },
+      {
+        id: 'filters',
+        title: 'Filter and save views',
+        body: `Above the tasks, type in **Filter by name or tag** to narrow the list. The filter bar adds **Status**, **Assignee**, **Priority** and **Due date** filters, and **Show done tasks**.
+
+To keep a set of filters, select **Save view**, name it and, if you like, share it with everyone who can see this place. Saved views remember the layout too (list, board, calendar or timeline). Pick one from **Saved view**.`
+      }
+    ]
+  },
+  {
+    id: 'views',
+    title: 'Views: list, board, calendar and timeline',
+    summary: 'Four ways to see the same tasks.',
+    sections: [
+      {
+        id: 'switch',
+        title: 'Switch views',
+        body: `Every space, folder and project has four tabs: **List**, **Board**, **Calendar** and **Timeline**. Granite remembers the last view you used in each place.`
+      },
+      {
+        id: 'list',
+        title: 'List',
+        image: 'list',
+        body: `One table per status. Subtasks sit under their task. Use the row at the end of a group to add a task with that status.`
+      },
+      {
+        id: 'board',
+        title: 'Board',
+        image: 'board',
+        body: `One column per status. Drag a card to another column to change its status, or between cards to change its place.`
+      },
+      {
+        id: 'calendar',
+        title: 'Calendar',
+        image: 'calendar',
+        body: `Tasks show on their due date, or on their start date if they have no due date.
+
+- Drag a task onto a day to give it that due date.
+- Drag it back to **Unscheduled tasks** to clear its dates.
+- Select the add button on a day to add a task due that day.`
+      },
+      {
+        id: 'timeline',
+        title: 'Timeline',
+        image: 'timeline',
+        body: `One row per task, with a bar from its start date to its due date. Arrows show "waiting on" dependencies. An arrow turns red when a task is planned to start before the task it waits on is due.
+
+- Drag a bar to move it. Drag either end to change the start or due date.
+- Click an empty row to schedule an undated task on that day.
+- With the keyboard: focus a bar, then **Left** and **Right** move it by a day, **Shift+Left** and **Shift+Right** change its due date, and **Enter** opens the task.
+- Switch between **Weeks** and **Months**, and use **Earlier** and **Later** to move through time.`
+      }
+    ]
+  },
+  {
+    id: 'task-details',
+    title: 'Task details',
+    summary: 'Dates, people, checklists, files, comments and dependencies.',
+    sections: [
+      {
+        id: 'details',
+        title: 'Status, priority, dates and people',
+        image: 'task',
+        body: `The **Details** panel on a task page holds:
+
+- **Status** and **Priority** (Urgent, High, Normal, Low or none).
+- **Start date** and **Due date**. A task past its due date shows **Overdue**.
+- **Assignees**: pick one or more people. They get a notification.
+- **Tags**: words that help you filter and find tasks.
+
+Changes save as soon as you make them.`
+      },
+      {
+        id: 'subtasks-checklists',
+        title: 'Subtasks and checklists',
+        body: `- **Subtasks** are tasks of their own, with their own status and people. Type a name in **New subtask** and press **Enter**.
+- **Checklists** are simple to-do lists inside a task. Add a checklist, then type items and press **Enter**. Tick an item when it is done; the progress bar fills up.`
+      },
+      {
+        id: 'attachments',
+        title: 'Attachments',
+        body: `Select **Attach files** and pick one or more files. Granite copies them into its data folder, so they stay with the task even if you move or delete the original. Use a file's **⋮** menu to open it, show it in its folder or remove it.`
+      },
+      {
+        id: 'comments',
+        title: 'Comments and @mentions',
+        body: `Write in the comment box and press **Ctrl+Enter** to send. Type **@** to mention someone: pick a name with the arrow keys and **Enter** or **Tab**. The person you mention gets a notification, and the comment shows on their **Assigned comments** page.
+
+Use a comment's menu to edit or delete it.`
+      },
+      {
+        id: 'dependencies',
+        title: 'Dependencies',
+        body: `In **Dependencies**, choose how this task relates to another one, then find the other task by name:
+
+- **Waiting on**: this task can't start until the other one is done.
+- **Blocking**: the other task waits on this one.
+- **Linked to**: the tasks are related, with no order.
+
+When a task is done, the people on tasks waiting on it get a notification that their task is ready to start.`
+      },
+      {
+        id: 'reminders',
+        title: 'Remind me',
+        body: `From a task's actions menu, choose **Remind me…** and pick a date and time. You get a notification at that time. Your reminders are listed on **My Tasks**.`
+      }
+    ]
+  },
+  {
+    id: 'fields-templates',
+    title: 'Custom fields, repeating tasks and templates',
+    summary: 'Add your own fields, repeat tasks and reuse work.',
+    sections: [
+      {
+        id: 'custom-fields',
+        title: 'Custom fields',
+        image: 'fields',
+        body: `1. Open a space, folder or project and choose **Custom fields…** from the **⋮** actions menu.
+2. Select **Add field**, then enter a **Field name** and pick a **Type**: short text, long text, number, money, date, checkbox, dropdown (pick one), labels (pick many), email, phone, website, rating, progress or people.
+3. In **Applies to**, choose where the field shows: this project, its folder, its space or the whole workspace.
+
+The field then shows on every task there, in the **Custom fields** panel of the task page and as a column in List view. A field's type can't change once it has values. Deleting a field deletes its value on every task.`
+      },
+      {
+        id: 'repeat',
+        title: 'Repeating tasks',
+        image: 'repeat',
+        body: `On a task page, select **Set up repeat** in the Details panel.
+
+1. Choose how often: every so many days, weeks, months or years, and on which days if you like.
+2. Count the next date from **the due date** (a fixed schedule) or from **the day it is marked done**.
+3. Choose what happens when the task is done: **create a new copy** for the next date, or **reopen this task** with the next date.
+4. Choose when to stop: never, after a number of times or after a date.
+
+To stop, select **Stop repeating**.`
+      },
+      {
+        id: 'templates',
+        title: 'Templates',
+        body: `- To save a task as a template, choose **Save as template…** from the task's actions menu.
+- To save a whole project, choose **Save as template…** from the project's **⋮** menu.
+- When you add a task or project, pick a template in **Start from**.
+
+**File > Templates** lists every template. You can rename or delete them there. Tasks and projects already made from a template stay as they are.`
+      }
+    ]
+  },
+  {
+    id: 'time',
+    title: 'Time tracking and timesheets',
+    summary: 'Estimates, timers, manual entries and weekly timesheets.',
+    sections: [
+      {
+        id: 'track',
+        title: 'Track time on a task',
+        body: `The **Time** panel on a task page:
+
+- **Time estimate**: how long you think the task takes, like 2h 30m.
+- **Start timer**: the time runs in the header too, so you can open the task or stop the timer from any page. Only one timer runs at a time.
+- **Add time**: enter time you already spent, like 1h 30m, 45m, 1.5h or 1:30, with a date, a description and whether it is **Billable**.
+
+Use an entry's options to edit or delete it.`
+      },
+      {
+        id: 'timesheets',
+        title: 'Timesheets',
+        image: 'timesheets',
+        body: `Open **Timesheets** on the icon rail. It shows a week of tracked time per task and day, with the week's total and how much of it is billable. Use the arrows to move a week back or forward. If your role allows it, pick another person to see their timesheet.`
+      },
+      {
+        id: 'export-time',
+        title: 'Export time',
+        body: `Choose **File > Export time entries to CSV…** to save your time entries as a spreadsheet file.`
+      }
+    ]
+  },
+  {
+    id: 'goals-dashboards',
+    title: 'Goals and dashboards',
+    summary: 'Measure progress and see it at a glance.',
+    sections: [
+      {
+        id: 'goals',
+        title: 'Goals and targets',
+        image: 'goal',
+        body: `1. Open **Goals** on the icon rail and select **New goal** (or **+** in the panel).
+2. Give it a name, dates and, if you like, a description. A private goal is seen only by its owner.
+3. On the goal page, add **targets**. Each target is measured by a **number**, **money**, **done or not done**, or **tasks completed**. A task target is reached when every linked task is done.
+
+Update a target's value as work moves on. The goal's progress is the average of its targets, and its tag shows how it is doing.`
+      },
+      {
+        id: 'dashboards',
+        title: 'Dashboards',
+        image: 'dashboard',
+        body: `Open **Dashboards** on the icon rail. A new dashboard can start with the standard widgets.
+
+- Choose a **Space** and a **Period** to change what the widgets count.
+- Select **Add widget** to add a number tile (open, overdue, completed or time tracked), tasks by status, time tracked, workload, overdue tasks, goals or recent activity.
+- Use a widget's options to move it earlier or later, or remove it.
+- Share a dashboard with everyone in the workspace, rename it or delete it from the dashboard options. Deleting a dashboard removes only its widgets, never your tasks, time or goals.`
+      }
+    ]
+  },
+  {
+    id: 'docs',
+    title: 'Docs',
+    summary: 'Write wiki pages, briefs and notes inside a space.',
+    sections: [
+      {
+        id: 'create',
+        title: 'Create a doc',
+        body: `1. Open **Docs** on the icon rail and select **New doc** (or **+** in the panel).
+2. Pick a **Space**, enter a **Title** and choose whether it is **Private**.
+3. Select **Create**.
+
+To add a page under a doc, choose **Add sub-page** from the doc options. The Docs panel shows docs by space, with sub-pages under their parent.`
+      },
+      {
+        id: 'write',
+        title: 'Write and format',
+        image: 'doc',
+        body: `Switch between **Write**, **Side by side** and **Preview**. Docs use Markdown:
+
+- \`# Heading\` for headings
+- \`**bold**\` and \`*italic*\`
+- \`- \` for lists and \`- [ ] \` for to-dos
+- \`> \` for quotes
+- \`[text](https://example.com)\` for links
+
+To delete a doc, choose **Delete doc** from the doc options.`
+      }
+    ]
+  },
+  {
+    id: 'automations',
+    title: 'Automations',
+    summary: 'Let Granite do routine steps for you.',
+    sections: [
+      {
+        id: 'rules',
+        title: 'When this happens, do that',
+        image: 'automations',
+        body: `An automation is a rule: **when** something happens to a task, **then** Granite does one or more things.
+
+1. Open a space, folder or project and choose **Automations…** from the **⋮** actions menu.
+2. Give the rule a name, then pick a **Trigger**: a task is created, status changes, priority changes, someone is assigned, a comment is added, all subtasks are done, the due date arrives, or a task becomes overdue.
+3. Add one or more actions: change status, set priority, assign someone, remove all assignees, add a tag, post a comment, send a notification or set the due date.
+4. Select **Add automation**.
+
+Each rule has an on and off switch. A rule in a space also runs for every folder and project inside it.`
+      }
+    ]
+  },
+  {
+    id: 'inbox',
+    title: 'Inbox, notifications and reminders',
+    summary: 'Stay on top of what changed and what is due.',
+    sections: [
+      {
+        id: 'inbox',
+        title: 'Inbox',
+        image: 'inbox',
+        body: `The **Inbox** collects notifications: when you are assigned, mentioned, when a task you are on changes status, when a task you wait on is done, and from automations and reminders. Granite also shows a Windows notification.
+
+- Choose **New**, **Unread** or **Cleared**.
+- Clear a notification when you are done with it, or move it back to the inbox.
+- Use **Mark all read** or **Clear all** for the whole list.
+
+The bell in the header and the count in the Home panel show how many are new.`
+      },
+      {
+        id: 'replies',
+        title: 'Replies and assigned comments',
+        body: `- **Replies**: new comments on tasks you are assigned to, created or commented on.
+- **Assigned comments**: comments that @mention you. Mark one done when you have dealt with it.`
+      },
+      {
+        id: 'my-tasks',
+        title: 'My Tasks and reminders',
+        image: 'myTasks',
+        body: `**My Tasks** lists everything assigned to you across all spaces, grouped as **Overdue**, **Today**, **Later this week**, **Later**, **No due date** and **Done in the last 7 days**.
+
+The **Reminders** list on the same page shows your reminders. Select **New reminder** to set one with a date, time and note. It arrives in your Inbox and as a Windows notification at that time.`
+      }
+    ]
+  },
+  {
+    id: 'csv',
+    title: 'CSV import and export',
+    summary: 'Move tasks and time in and out as spreadsheet files.',
+    sections: [
+      {
+        id: 'export',
+        title: 'Export',
+        body: `- **File > Export all tasks to CSV…** saves every task you can see.
+- **Export tasks to CSV…** in a space, folder or project's **⋮** menu saves only the tasks there.
+- **File > Export time entries to CSV…** saves time entries.
+
+When the file is saved, select **Show in folder** to find it.`
+      },
+      {
+        id: 'import',
+        title: 'Import tasks',
+        body: `1. Open a project and choose **Import tasks from CSV…** from its **⋮** menu.
+2. Pick the CSV file. Granite shows its first rows.
+3. Match each column to a task field: task name (required), description, status, priority, assignees, tags, start date, due date or time estimate. Choose **Don't import** for columns you don't need.
+4. Import. Granite tells you how many tasks it created and lists any rows it skipped, with the reason.
+
+Dates can be written as 2026-12-31 or as month/day/year, the way Excel writes them in the US.`
+      }
+    ]
+  },
+  {
+    id: 'access',
+    title: 'Users, roles and access',
+    summary: 'Who can do what in Granite.',
+    sections: [
+      {
+        id: 'roles',
+        title: 'Built-in roles',
+        body: `Every user has one role:
+
+- **Owner**: the account holder. Full access; cannot be removed.
+- **Admin**: manages users, clients and all work.
+- **Manager**: runs spaces and projects, and manages clients.
+- **Member**: works on tasks in the spaces they belong to.
+- **Guest**: read-only access to spaces they are invited to; can comment.
+
+Granite hides actions your role can't use, and checks your access again before it saves anything.`
+      },
+      {
+        id: 'private',
+        title: 'Private spaces, docs and goals',
+        body: `A private space is seen only by the people added to it. A private doc is seen only by you, and a private goal only by its owner. Where you can only view a place, its page says **View only**.`
+      },
+      {
+        id: 'users',
+        title: 'Adding users',
+        body: `In this version, the Owner created at setup is the only user. Adding users, changing roles and the Settings page come in a later release.`
+      }
+    ]
+  },
+  {
+    id: 'updates-data',
+    title: 'Updating Granite and where your data is kept',
+    summary: 'Get the latest version and find your files.',
+    sections: [
+      {
+        id: 'update',
+        title: 'Update Granite',
+        body: `1. Choose **Help > Update app…**.
+2. If a new version is out, Granite downloads it and shows the progress.
+3. When it is ready, select **Restart now** to install it, or **Later** to install it the next time you close Granite.
+
+If you have the latest version, Granite says you're up to date. **About > About Granite** shows which version you have.`
+      },
+      {
+        id: 'data',
+        title: 'Where your data is kept',
+        body: `Granite keeps everything in one database file, \`granite.db\`, in its data folder (usually \`C:\\Users\\<you>\\AppData\\Roaming\\Granite\`). Attachments are copied into the \`attachments\` folder beside it.
+
+- **Help > Open data folder** opens that folder.
+- **About > About Granite** shows the database file, its schema version and the SQLite version.
+
+To keep a copy of your work, close Granite and copy the whole folder somewhere safe.`
+      }
+    ]
+  },
+  {
+    id: 'shortcuts-faq',
+    title: 'Keyboard shortcuts and FAQ',
+    summary: 'Work faster, and answers to common questions.',
+    sections: [
+      {
+        id: 'shortcuts',
+        title: 'Keyboard shortcuts',
+        shortcuts: [
+          ['F1', 'Open the Granite manual'],
+          ['Ctrl+K', 'Search'],
+          ['Ctrl+1', 'Home'],
+          ['Ctrl+2', 'Inbox'],
+          ['Ctrl+3', 'My Tasks'],
+          ['Ctrl+4', 'Dashboards'],
+          ['Ctrl+5', 'Docs'],
+          ['Ctrl+Shift+N', 'New space'],
+          ['Ctrl+Enter', 'Send a comment'],
+          ['Enter', 'Save a new task, subtask or checklist item'],
+          ['Esc', 'Cancel renaming or adding'],
+          ['Left or Right', 'Timeline: move the focused bar by a day'],
+          ['Shift+Left or Shift+Right', 'Timeline: change the focused bar’s due date'],
+          ['Ctrl+0, Ctrl++ and Ctrl+-', 'Reset, zoom in and zoom out'],
+          ['F11', 'Full screen']
+        ],
+        body: ''
+      },
+      {
+        id: 'faq',
+        title: 'Frequently asked questions',
+        body: `**Do I need the internet?** No. Granite works offline. You need a connection only to update the app.
+
+**Why can't I see a space or a button?** Your role or the space's privacy hides it. Ask the Owner.
+
+**I deleted something by mistake. Can I get it back?** Not from inside Granite. If you kept a copy of the data folder, close Granite and put the copy back.
+
+**Where is my exported file?** Select **Show in folder** on the message that appears after the export.
+
+**How do I find this manual again?** Press **F1**, choose **Help > Granite manual**, or select the help icon in the header. Many pages also have a help button that opens the matching topic.`
+      }
+    ]
+  }
+];
+
+/** Lower-case text of a section, for search. */
+export function sectionText(topic, section) {
+  const extra = (section.shortcuts ?? []).flat().join(' ');
+  return `${topic.title} ${section.title} ${section.body} ${extra}`.replace(/[*`#>[\]()]/g, ' ').toLowerCase();
+}

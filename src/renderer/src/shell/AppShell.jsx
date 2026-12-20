@@ -16,6 +16,7 @@ import { AssignedCommentsPage, InboxPage, RepliesPage } from '../pages/InboxPage
 import MyTasksPage from '../pages/MyTasksPage.jsx';
 import SearchPage from '../pages/SearchPage.jsx';
 import DocsPage from '../pages/DocsPage.jsx';
+import ManualPage from '../manual/ManualPage.jsx';
 import { TimerProvider, useTimer } from './timer.jsx';
 import { clock } from '../work/format.js';
 import WorkPage from '../work/WorkPage.jsx';
@@ -110,6 +111,7 @@ export default function AppShell({ user, account, onSignOut }) {
     () =>
       window.granite?.onMenuCommand(({ command, payload }) => {
         if (command === 'navigate') setRoute({ page: payload });
+        if (command === 'open-manual') setRoute({ page: 'help', topic: payload?.topic });
         if (command === 'new-space' && canCreateSpace) setCreateOpen(true);
         if (command === 'sign-out') onSignOut();
         if (command === 'focus-search') focusSearch();
@@ -275,6 +277,7 @@ function Page({ route, user, account, onSignOut, navigate, dialogs, version, inb
   if (route.page === 'profile') {
     return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
   }
+  if (route.page === 'help') return <ManualPage route={route} navigate={navigate} />;
   if (route.page === 'templates') return <TemplatesPage key={version} navigate={navigate} />;
   if (route.page === 'dashboards') return <DashboardsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'goals') return <GoalsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
