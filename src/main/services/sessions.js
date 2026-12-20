@@ -2,7 +2,7 @@
 // (see main/sessionStore.js); the database keeps only its SHA-256 hash.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
-const hash = (token) => createHash('sha256').update(token).digest('hex');
+export const hash = (token) => createHash('sha256').update(token).digest('hex');
 
 /** Starts a remembered sign-in for the user and returns its secret token. */
 export function createSession(db, userId) {

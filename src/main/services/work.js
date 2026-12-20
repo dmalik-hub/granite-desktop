@@ -252,6 +252,15 @@ function scopeInfo(db, userId, scope) {
 }
 
 /** Statuses, tags and people that the pickers of a space offer. */
+// SQL test: can user u open space @spaceId? Same rules as spaceAccess: a
+// member, anyone with spaces.manage or spaces.view_all, or anyone but a
+// guest when the space is not private.
+export const CAN_SEE_SPACE = `(
+  EXISTS (SELECT 1 FROM space_members m WHERE m.space_id = @spaceId AND m.user_id = u.id)
+  OR EXISTS (SELECT 1 FROM role_permissions rp WHERE rp.role_id = u.role_id
+              AND rp.permission_key IN ('spaces.manage', 'spaces.view_all'))
+  OR ((SELECT is_private FROM spaces WHERE id = @spaceId) = 0 AND u.role_id <> 'role_guest'))`;
+
 export function getSpaceOptions(db, spaceId) {
   return {
     statuses: db
@@ -262,10 +271,10 @@ export function getSpaceOptions(db, spaceId) {
       .prepare(
         `SELECT u.id, u.username, COALESCE(p.display_name, u.username) AS displayName
            FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id
-          WHERE u.status = 'active'
+          WHERE u.status = 'active' AND ${CAN_SEE_SPACE}
           ORDER BY displayName COLLATE NOCASE`
       )
-      .all()
+      .all({ spaceId })
   };
 }
 

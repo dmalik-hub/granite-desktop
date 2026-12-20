@@ -26,6 +26,8 @@ import myTasks from '../assets/manual/my-tasks.png';
 import search from '../assets/manual/search.png';
 import profile from '../assets/manual/profile.png';
 import settings from '../assets/manual/settings.png';
+import users from '../assets/manual/users.png';
+import members from '../assets/manual/members.png';
 
 export const SHOTS = {
   signIn: { src: signIn, alt: 'The Granite sign-in screen' },
@@ -47,14 +49,16 @@ export const SHOTS = {
   myTasks: { src: myTasks, alt: 'My Tasks, grouped by when tasks are due' },
   search: { src: search, alt: 'Search results grouped by kind' },
   profile: { src: profile, alt: 'The Profile page' },
-  settings: { src: settings, alt: 'Settings, with the Appearance choices in the Gray 100 theme' }
+  settings: { src: settings, alt: 'Settings, with the Appearance tab open' },
+  users: { src: users, alt: 'Settings, Users tab: the list of people with their role and status' },
+  members: { src: members, alt: 'The Members and access dialog of a space' }
 };
 
 export const TOPICS = [
   {
     id: 'getting-started',
     title: 'Getting started',
-    summary: 'Set up Granite, sign in and find your profile.',
+    summary: 'Set up Granite, sign in and edit your profile.',
     sections: [
       {
         id: 'first-run',
@@ -74,20 +78,29 @@ The person who sets up Granite is the **Owner**: the account holder, with full a
         image: 'signIn',
         body: `Enter your username or email and your password, then select **Sign in**.
 
-Granite keeps you signed in until you sign out, even after you close the app or restart the computer. To sign out, choose **File > Sign out**, or open your profile and select **Sign out**.`
+Granite keeps you signed in until you sign out, even after you close the app or restart the computer. To sign out, choose **File > Sign out**, or open your profile and select **Sign out**.
+
+If an Admin gave you a temporary password, Granite asks you to choose your own password right after you sign in. Forgot your password? Ask the Owner or an Admin to reset it.`
       },
       {
         id: 'profile',
         title: 'Your profile',
         image: 'profile',
-        body: `Select your name at the bottom of the side panel, or the profile icon at the top right, to open your profile. It shows your name, username, email, role, workspace and when you last signed in.
+        body: `Select your name at the bottom of the side panel, or the profile icon at the top right, to open your profile.
 
-In this version the profile is read-only. Editing your profile and password comes in a later release.`
+1. Under **Personal details**, change your display name, first and last name, job title, email, phone or a few lines about you. The display name is the only one you must fill in.
+2. Select **Save profile**.
+
+Your username can't be changed. Your role shows under your name; only the Owner or an Admin can change it.
+
+To change your password, select **Change password**, enter your current password, then the new one twice (at least 8 characters). Granite keeps you signed in on this PC and signs you out everywhere else.`
       },
       {
         id: 'account-holder',
         title: 'The account holder',
-        body: `The account holder is the business or workspace that owns this copy of Granite. Its name comes from setup and shows under your name in the side panel. The Owner role belongs to the account holder and cannot be removed.`
+        body: `The account holder is the business or workspace that owns this copy of Granite. Its name comes from setup and shows under your name in the side panel. The Owner role belongs to the account holder and cannot be removed.
+
+To see or change the business details, open **Settings** and select the **Account** tab. The Owner can change the business name, legal name, tax ID, contact details and address, then select **Save account details**. Everyone else sees these details read-only.`
       }
     ]
   },
@@ -497,7 +510,7 @@ Dates can be written as 2026-12-31 or as month/day/year, the way Excel writes th
   {
     id: 'access',
     title: 'Users, roles and access',
-    summary: 'Who can do what in Granite.',
+    summary: 'Add people, choose their roles and decide who can open each space.',
     sections: [
       {
         id: 'roles',
@@ -510,7 +523,7 @@ Dates can be written as 2026-12-31 or as month/day/year, the way Excel writes th
 - **Member**: works on tasks in the spaces they belong to.
 - **Guest**: read-only access to spaces they are invited to; can comment.
 
-Granite hides actions your role can't use, and checks your access again before it saves anything.`
+Granite hides actions your role can't use, and checks your access again before it saves anything. To see exactly what each role can do, open **Settings** and select the **Roles** tab.`
       },
       {
         id: 'private',
@@ -520,7 +533,44 @@ Granite hides actions your role can't use, and checks your access again before i
       {
         id: 'users',
         title: 'Adding users',
-        body: `In this version, the Owner created at setup is the only user. Adding users and changing roles come in a later release.`
+        image: 'users',
+        body: `The Owner and Admins add people in **Settings > Users**. Managers and Members can see the list but not change it.
+
+1. Select **Add user**.
+2. Enter the person's name and a username. The username can't be changed later.
+3. If you like, add their email and job title.
+4. Choose their role.
+5. Enter a temporary password twice, then select **Add user**.
+
+Granite works offline, so it sends no invitation. Give the person their username and temporary password. When they first sign in, Granite asks them to choose their own password before anything else opens.
+
+Nobody can give a role above their own, and there is only one Owner.`
+      },
+      {
+        id: 'manage-users',
+        title: 'Changing, resetting or deactivating a user',
+        body: `In **Settings > Users**, open the options menu at the end of a person's row:
+
+- **Edit**: change their name, email, job title or role. Making someone a Guest lowers their access in every space to **Can comment**.
+- **Reset password**: set a new temporary password. They are signed out, and choose their own password when they next sign in. Use this when someone forgets their password.
+- **Deactivate**: for someone who has left. They are signed out and can't sign in, and a running timer of theirs stops. Their tasks, comments and time stay. Choose **Reactivate** to let them back in.
+
+You can't change yourself here (use your Profile), and only the Owner can change the Owner.`
+      },
+      {
+        id: 'space-members',
+        title: 'Who can open a space',
+        image: 'members',
+        body: `Right-click a space in the Spaces panel, or open its page's options menu, and choose **Members and access**. Each person in the list has one access level:
+
+- **Can view**: sees everything, changes nothing.
+- **Can comment**: views and comments.
+- **Can edit**: works on folders, projects and tasks, as their role allows.
+- **Full access**: can also rename the space and change who is in it.
+
+To add someone, choose them under **Add a person**, pick their access and select **Add to space**. To change access, pick a new level in their row. To take someone out, select the remove icon in their row. Changes save right away.
+
+A private space opens only for the people listed. Any other space opens for everyone except guests; add people there to give them a different level, or to let a guest in. Guests can only view or comment. The Owner and Admins can open every space.`
       }
     ]
   },
@@ -533,7 +583,9 @@ Granite hides actions your role can't use, and checks your access again before i
         id: 'open-settings',
         title: 'Open Settings',
         image: 'settings',
-        body: `Choose **File > Settings** (Ctrl+,), or select the settings icon beside your name at the bottom of the side panel. Changes apply right away, and only you see them. Each person who signs in on this PC keeps their own choice.`
+        body: `Choose **File > Settings** (Ctrl+,), or select the settings icon beside your name at the bottom of the side panel. Settings has four tabs: **Appearance**, **Users**, **Roles** and **Account**. Users and Roles show only for roles that can see the list of people.
+
+Appearance changes apply right away, and only you see them. Each person who signs in on this PC keeps their own choice.`
       },
       {
         id: 'themes',

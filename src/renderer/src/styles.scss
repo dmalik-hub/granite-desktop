@@ -385,7 +385,8 @@ body,
   margin-bottom: $spacing-02;
 }
 
-.granite-work__panel.cds--tab-content {
+.granite-work__panel.cds--tab-content,
+.granite-tab-panel.cds--tab-content {
   padding: $spacing-05 0 0;
 }
 
@@ -2100,4 +2101,15 @@ mark {
   justify-content: space-between;
   gap: $spacing-05;
   margin-block-start: $spacing-10;
+}
+
+// Settings and people (users, roles, account, space members).
+.granite-table-empty {
+  padding: $spacing-05;
+}
+
+.granite-members__actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
 }

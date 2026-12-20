@@ -13,7 +13,32 @@ contextBridge.exposeInMainWorld('granite', {
     state: () => call('auth:state'),
     setup: (input) => call('auth:setup', input),
     signIn: (login, password) => call('auth:signIn', login, password),
-    signOut: () => call('auth:signOut')
+    signOut: () => call('auth:signOut'),
+    changePassword: (input) => call('auth:changePassword', input)
+  },
+  users: {
+    list: () => call('users:list'),
+    create: (input) => call('users:create', input),
+    update: (id, patch) => call('users:update', id, patch),
+    setActive: (id, active) => call('users:setActive', id, active),
+    resetPassword: (id, input) => call('users:resetPassword', id, input)
+  },
+  roles: {
+    list: () => call('roles:list')
+  },
+  profile: {
+    get: () => call('profile:get'),
+    update: (input) => call('profile:update', input)
+  },
+  account: {
+    get: () => call('account:get'),
+    update: (input) => call('account:update', input)
+  },
+  spaceMembers: {
+    list: (spaceId) => call('spaceMembers:list', spaceId),
+    add: (spaceId, userId, level) => call('spaceMembers:add', spaceId, userId, level),
+    update: (spaceId, userId, level) => call('spaceMembers:update', spaceId, userId, level),
+    remove: (spaceId, userId) => call('spaceMembers:remove', spaceId, userId)
   },
   settings: {
     appearance: () => call('settings:appearance'),
