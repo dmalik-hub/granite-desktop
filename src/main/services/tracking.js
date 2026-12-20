@@ -57,7 +57,7 @@ export function currentTimer(db, userId) {
   return e ?? null;
 }
 
-function stopRunning(db, userId) {
+export function stopRunning(db, userId) {
   const running = db.prepare('SELECT * FROM time_entries WHERE user_id = ? AND ended_at IS NULL').get(userId);
   if (!running) return null;
   const now = new Date().toISOString();

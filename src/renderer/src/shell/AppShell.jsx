@@ -29,7 +29,7 @@ import { api } from '../api.js';
 import logoUrl from '../assets/logo.svg';
 
 /** Everything after sign-in: header, sidebar and the current page. */
-export default function AppShell({ user, account, onSignOut }) {
+export default function AppShell({ user, account, onSignOut, onRefresh }) {
   const [route, setRoute] = useState({ page: 'home' });
   const [sidebar, setSidebar] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -203,6 +203,7 @@ export default function AppShell({ user, account, onSignOut }) {
             account={account}
             sidebar={sidebar}
             onSignOut={onSignOut}
+            onRefresh={onRefresh}
             navigate={setRoute}
             dialogs={dialogs}
             version={version}
@@ -272,7 +273,7 @@ function HeaderTimer({ navigate }) {
   );
 }
 
-function Page({ route, user, account, onSignOut, navigate, dialogs, version, inboxKey, onCountsChanged, onListsChanged, exportCsv }) {
+function Page({ route, user, account, onSignOut, onRefresh, navigate, dialogs, version, inboxKey, onCountsChanged, onListsChanged, exportCsv }) {
   if (route.page === 'home') return <HomePage key={version} user={user} account={account} navigate={navigate} />;
   if (route.page === 'inbox') return <InboxPage navigate={navigate} onCountsChanged={onCountsChanged} refreshKey={inboxKey} />;
   if (route.page === 'replies') return <RepliesPage key={inboxKey} navigate={navigate} />;
@@ -281,9 +282,11 @@ function Page({ route, user, account, onSignOut, navigate, dialogs, version, inb
   if (route.page === 'search') return <SearchPage key={route.query ?? ''} route={route} navigate={navigate} />;
   if (route.page === 'docs' || route.page === 'doc') return <DocsPage key={version} route={route} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'profile') {
-    return <ProfilePage user={user} account={account} onSignOut={onSignOut} navigate={navigate} />;
+    return <ProfilePage user={user} onSignOut={onSignOut} onRefresh={onRefresh} navigate={navigate} />;
   }
-  if (route.page === 'settings') return <SettingsPage navigate={navigate} />;
+  if (route.page === 'settings') {
+    return <SettingsPage key={route.tab ?? ''} user={user} route={route} navigate={navigate} onRefresh={onRefresh} />;
+  }
   if (route.page === 'help') return <ManualPage route={route} navigate={navigate} />;
   if (route.page === 'templates') return <TemplatesPage key={version} navigate={navigate} />;
   if (route.page === 'dashboards') return <DashboardsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;

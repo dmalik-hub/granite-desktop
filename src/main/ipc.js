@@ -7,7 +7,8 @@ import { basename } from 'node:path';
 import { join } from 'node:path';
 import { AuthError, getUser, needsSetup, setupOwner, signIn } from './services/auth.js';
 import { createSpace, getAccount, getSidebar } from './services/workspace.js';
-import { createSession, endSession, resumeSession } from './services/sessions.js';
+import { createSession, endSession, hash as tokenHash, resumeSession } from './services/sessions.js';
+import * as people from './services/users.js';
 import * as work from './services/work.js';
 import * as planning from './services/planning.js';
 import * as tracking from './services/tracking.js';
@@ -47,6 +48,8 @@ export function registerIpc({ db, app, onAuthChange, sessionStore }) {
       if (currentUserId) setUser(null);
       throw new AuthError('Please sign in again.');
     }
+    // A temporary password (new user or reset) must be replaced before anything else.
+    if (user.mustChangePassword) throw new AuthError('Choose a new password first.');
     return user;
   };
 
@@ -85,6 +88,29 @@ export function registerIpc({ db, app, onAuthChange, sessionStore }) {
     setUser(null);
     return true;
   });
+
+  // Choosing a new password after signing in with a temporary one: the only
+  // call allowed while "must change password" is set.
+  handle('auth:changePassword', async (input) => {
+    if (!currentUserId) throw new AuthError('Please sign in again.');
+    return people.changePassword(db, currentUserId, input, sessionToken ? tokenHash(sessionToken) : null);
+  });
+
+  // Users, roles, profiles and space members.
+  handle('users:list', () => people.listUsers(db, requireUser().id));
+  handle('users:create', (input) => people.createUser(db, requireUser().id, input));
+  handle('users:update', (id, patch) => people.updateUser(db, requireUser().id, id, patch));
+  handle('users:setActive', (id, active) => people.setUserActive(db, requireUser().id, id, !!active));
+  handle('users:resetPassword', (id, input) => people.resetPassword(db, requireUser().id, id, input));
+  handle('roles:list', () => people.listRoles(db, requireUser().id));
+  handle('profile:get', () => people.getProfile(db, requireUser().id));
+  handle('profile:update', (input) => people.updateProfile(db, requireUser().id, input));
+  handle('account:get', () => people.getAccountProfile(db, requireUser().id));
+  handle('account:update', (input) => people.updateAccountProfile(db, requireUser().id, input));
+  handle('spaceMembers:list', (spaceId) => people.listSpaceMembers(db, requireUser().id, spaceId));
+  handle('spaceMembers:add', (spaceId, userId, level) => people.addSpaceMember(db, requireUser().id, spaceId, userId, level));
+  handle('spaceMembers:update', (spaceId, userId, level) => people.updateSpaceMember(db, requireUser().id, spaceId, userId, level));
+  handle('spaceMembers:remove', (spaceId, userId) => people.removeSpaceMember(db, requireUser().id, spaceId, userId));
 
   handle('settings:appearance', () => appearance.getAppearance(db, requireUser().id));
   handle('settings:setAppearance', (patch) => appearance.setAppearance(db, requireUser().id, patch));

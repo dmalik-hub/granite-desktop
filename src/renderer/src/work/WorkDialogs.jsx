@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { InlineNotification, Modal, Select, SelectItem, Stack, TextInput } from '@carbon/react';
 import { api } from '../api.js';
+import SpaceMembersModal from './SpaceMembersModal.jsx';
 
 const TYPE_NAMES = { space: 'space', folder: 'folder', project: 'project', task: 'task' };
 
@@ -14,6 +15,7 @@ const TYPE_NAMES = { space: 'space', folder: 'folder', project: 'project', task:
  * open({ kind: 'save-template', type: 'task' | 'project', id, name })
  * open({ kind: 'rename', type, id, name })
  * open({ kind: 'delete', type, id, name })
+ * open({ kind: 'members', id, name }) (a space's members and access)
  *
  * onDone(action, result) runs after a change is saved.
  */
@@ -23,7 +25,9 @@ export function useWorkDialogs(onDone) {
   const close = useCallback(() => setAction(null), []);
 
   const element = action ? (
-    action.kind === 'delete' ? (
+    action.kind === 'members' ? (
+      <SpaceMembersModal space={action} onClose={close} onChanged={() => onDone(action, null)} />
+    ) : action.kind === 'delete' ? (
       <DeleteModal action={action} onClose={close} onDone={(r) => { close(); onDone(action, r); }} />
     ) : (
       <NameModal action={action} onClose={close} onDone={(r) => { close(); onDone(action, r); }} />

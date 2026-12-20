@@ -1,24 +1,46 @@
 import { useState } from 'react';
-import { Breadcrumb, BreadcrumbItem, InlineNotification, RadioButton, RadioButtonGroup, Stack, Toggle } from '@carbon/react';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  InlineNotification,
+  RadioButton,
+  RadioButtonGroup,
+  Stack,
+  Tab,
+  TabList,
+  TabPanel,
+  TabPanels,
+  Tabs,
+  Toggle
+} from '@carbon/react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import { THEME_LABELS, useAppearance } from '../shell/appearance.jsx';
 import HelpLink from '../manual/HelpLink.jsx';
+import UsersTab from '../settings/UsersTab.jsx';
+import RolesTab from '../settings/RolesTab.jsx';
+import AccountTab from '../settings/AccountTab.jsx';
 
 const THEMES = ['white', 'g10', 'g90', 'g100'];
 
 /**
- * Settings > Appearance. Only Carbon's four themes (carbon-website
- * elements/themes/overview.mdx) and Carbon's light or dark mode
- * (elements/color/usage.mdx, "Light or dark mode").
+ * Settings, as line tabs (carbon-website components/tabs/usage.mdx: tabs
+ * "organize content such as forms, settings"; line tabs for full-page
+ * content). Users and Roles only show for roles with users.view.
  */
-export default function SettingsPage({ navigate }) {
-  const { settings, theme, update } = useAppearance();
-  const [error, setError] = useState(null);
-  const save = (patch) => {
-    setError(null);
-    update(patch).catch((e) => setError(e.message));
-  };
-  const system = settings.mode === 'system';
+export default function SettingsPage({ user, navigate, route, onRefresh }) {
+  const canSeeUsers = user.permissions.includes('users.view');
+  const tabs = [
+    { key: 'appearance', label: 'Appearance', help: 'appearance' },
+    ...(canSeeUsers
+      ? [
+          { key: 'users', label: 'Users', help: 'access' },
+          { key: 'roles', label: 'Roles', help: 'access' }
+        ]
+      : []),
+    { key: 'account', label: 'Account', help: 'access' }
+  ];
+  const [tab, setTab] = useState(() => Math.max(0, tabs.findIndex((t) => t.key === route?.tab)));
+  const current = tabs[tab] ?? tabs[0];
 
   return (
     <div className="granite-page">
@@ -29,19 +51,55 @@ export default function SettingsPage({ navigate }) {
       <div className="granite-page__header">
         <div>
           <h1 className="granite-page__title">Settings</h1>
-          <p className="granite-type-body-01 granite-muted">Your preferences for Granite. Changes apply right away.</p>
+          <p className="granite-type-body-01 granite-muted">People, roles, the account holder and your preferences.</p>
         </div>
         <div className="granite-page__actions">
-          <HelpLink topic="appearance" navigate={navigate} />
+          <HelpLink topic={current.help} navigate={navigate} />
         </div>
       </div>
 
+      <Tabs selectedIndex={tab} onChange={({ selectedIndex }) => setTab(selectedIndex)}>
+        <TabList aria-label="Settings">
+          {tabs.map((t) => (
+            <Tab key={t.key}>{t.label}</Tab>
+          ))}
+        </TabList>
+        <TabPanels>
+          {tabs.map((t) => (
+            <TabPanel key={t.key} className="granite-tab-panel">
+              {t.key === 'appearance' && <AppearanceSettings />}
+              {t.key === 'users' && tab === tabs.indexOf(t) && <UsersTab user={user} />}
+              {t.key === 'roles' && tab === tabs.indexOf(t) && <RolesTab />}
+              {t.key === 'account' && tab === tabs.indexOf(t) && <AccountTab onSaved={onRefresh} />}
+            </TabPanel>
+          ))}
+        </TabPanels>
+      </Tabs>
+    </div>
+  );
+}
+
+/**
+ * Appearance. Only Carbon's four themes (carbon-website
+ * elements/themes/overview.mdx) and Carbon's light or dark mode
+ * (elements/color/usage.mdx, "Light or dark mode").
+ */
+function AppearanceSettings() {
+  const { settings, theme, update } = useAppearance();
+  const [error, setError] = useState(null);
+  const save = (patch) => {
+    setError(null);
+    update(patch).catch((e) => setError(e.message));
+  };
+  const system = settings.mode === 'system';
+
+  return (
       <section aria-labelledby="settings-appearance">
         <Stack gap={7}>
           <div>
             <h2 id="settings-appearance" className="granite-type-heading-03">Appearance</h2>
             <p className="granite-type-body-01 granite-muted">
-              Choose one of Carbon’s four themes. Only you see your choice.
+              Choose one of Carbon’s four themes. Only you see your choice, and it applies right away.
             </p>
           </div>
 
@@ -100,6 +158,5 @@ export default function SettingsPage({ navigate }) {
           )}
         </Stack>
       </section>
-    </div>
   );
 }

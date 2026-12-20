@@ -17,7 +17,10 @@ export function workMenuItems(node, user, dialogs) {
     if (can('projects.create')) {
       items.push({ label: 'New project', onClick: () => dialogs.open({ kind: 'create-project', spaceId: node.id }) });
     }
-    if (can('spaces.manage') || can('spaces.create')) items.push('divider', rename, remove);
+    if (can('spaces.manage') || can('spaces.create')) {
+      items.push('divider', { label: 'Members and access', onClick: () => dialogs.open({ kind: 'members', id: node.id, name: node.name }) });
+      items.push(rename, remove);
+    }
   }
   if (node.type === 'folder') {
     if (can('projects.create')) {
