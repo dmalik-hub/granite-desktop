@@ -148,6 +148,12 @@ Files attached to tasks are copied to `%APPDATA%\Granite\attachments\`.
 
 Paste `%APPDATA%\Granite` into File Explorer's address bar to open the folder. Deleting `granite.db` resets the app to empty (do this only if you mean to). The database is created and upgraded automatically on start-up.
 
+### Clients and contacts (0.5.9)
+
+- **Clients:** the **Clients** icon on the rail (Ctrl+6) lists the companies you work for, with status, industry, main contact, projects and open tasks. Each client has a page with its details, any number of contacts, and its linked spaces and projects.
+- **Linking work:** **Link work** on a client's page, **Client** in a space or project's menu, or the client picker when creating a client space. Projects use their space's client unless they have their own.
+- **Access:** Owner, Admin and Manager can change clients, Members can see them, Guests cannot. Project and task counts include only spaces the person can open.
+
 ### Docs, inbox, automations, search and CSV (0.5.0)
 
 - **Inbox:** assignments, @mentions, comments on your tasks, status changes, due today and overdue notices, reminders and automation messages. **New**, **Unread** and **Cleared** tabs; each item can be marked read or unread, cleared or restored. Windows also shows a notification; clicking it opens the task. **Replies** lists comments by others on tasks you created, are assigned to or commented on. **Assigned comments** lists comments that @mention you until you mark them done.

@@ -4,6 +4,7 @@ import {
   BreadcrumbItem,
   Button,
   InlineNotification,
+  Link,
   OverflowMenu,
   OverflowMenuItem,
   Search,
@@ -171,7 +172,24 @@ export default function WorkPage({ route, user, navigate, dialogs, version, expo
       <div className="granite-work__head">
         <div>
           <h1 className="granite-page__title">{title}</h1>
-          <p className="granite-type-body-compact-01 granite-muted">{summary.join(' · ')}</p>
+          <p className="granite-type-body-compact-01 granite-muted">
+            {summary.join(' · ')}
+            {data.client && (
+              <>
+                {' · Client: '}
+                <Link
+                  href="#"
+                  inline
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate({ page: 'client', id: data.client.id });
+                  }}
+                >
+                  {data.client.name}
+                </Link>
+              </>
+            )}
+          </p>
         </div>
         <div className="granite-work__actions">
           {canCreateTask && (

@@ -7,10 +7,10 @@ import { AREAS } from '../routes.js';
  * its tooltip naming the icon; icons at 16px as in Carbon's IconButton
  * stories and the left panel spec. The rail is Carbon's side-nav rail width.
  */
-export default function Rail({ area, onPick }) {
+export default function Rail({ user, area, onPick }) {
   return (
     <nav aria-label="Areas" className="granite-rail">
-      {AREAS.map((a) => (
+      {AREAS.filter((a) => !a.permission || user.permissions.includes(a.permission)).map((a) => (
         <IconButton
           key={a.key}
           kind="ghost"

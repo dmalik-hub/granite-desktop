@@ -1,9 +1,10 @@
-// Search across tasks, docs, comments, spaces/folders/projects and people.
+// Search across tasks, docs, comments, spaces/folders/projects, clients and people.
 import { Fragment, useEffect, useState } from 'react';
 import { Breadcrumb, BreadcrumbItem, ContentSwitcher, InlineNotification, Link, Search, SkeletonText, Switch, Tile, Grid, Column } from '@carbon/react';
 import { Search as SearchIcon } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import Initials from '../shell/Initials.jsx';
+import { ClientTag } from './ClientsPage.jsx';
 import { StatusLabel } from '../work/TaskBits.jsx';
 import { shortDate, timeAgo } from '../work/format.js';
 import { api } from '../api.js';
@@ -14,6 +15,7 @@ const TYPES = [
   ['docs', 'Docs'],
   ['comments', 'Comments'],
   ['projects', 'Places'],
+  ['clients', 'Clients'],
   ['people', 'People']
 ];
 
@@ -64,7 +66,7 @@ export default function SearchPage({ route, navigate }) {
     return () => clearTimeout(id);
   }, [query, type]);
 
-  const total = result ? result.tasks.length + result.docs.length + result.comments.length + result.projects.length + result.people.length : 0;
+  const total = result ? result.tasks.length + result.docs.length + result.comments.length + result.projects.length + result.clients.length + result.people.length : 0;
 
   return (
     <div className="granite-page granite-search-page">
@@ -78,8 +80,8 @@ export default function SearchPage({ route, navigate }) {
       <Search
         id="search-page-input"
         size="lg"
-        labelText="Search tasks, docs, comments, projects and people"
-        placeholder="Search tasks, docs, comments, projects and people"
+        labelText="Search tasks, docs, comments, projects, clients and people"
+        placeholder="Search tasks, docs, comments, projects, clients and people"
         closeButtonLabelText="Clear search"
         value={query}
         autoFocus
@@ -197,6 +199,25 @@ export default function SearchPage({ route, navigate }) {
                 <p className="granite-type-helper-text-01 granite-muted">
                   {p.type === 'space' ? 'Space' : `${p.type === 'folder' ? 'Folder' : 'Project'} in ${p.spaceName}`}
                 </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {result?.clients.length > 0 && (
+        <section className="granite-results" aria-label="Clients">
+          <h2 className="granite-section__title">Clients</h2>
+          <ul>
+            {result.clients.map((c) => (
+              <li key={c.id}>
+                <div className="granite-results__line">
+                  <Link href="#" onClick={go(navigate, { page: 'client', id: c.id })}>
+                    {c.name}
+                  </Link>
+                  <ClientTag client={c} />
+                </div>
+                {c.contacts && <p className="granite-type-helper-text-01 granite-muted">Contact: {c.contacts}</p>}
               </li>
             ))}
           </ul>

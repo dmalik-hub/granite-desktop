@@ -39,8 +39,9 @@ function createWindow() {
   });
 
   // Granite is offline: never navigate the app window to an outside page.
+  // Web links open in the browser, and email links in the PC's email app.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) shell.openExternal(url);
+    if (url.startsWith('https://') || url.startsWith('mailto:')) shell.openExternal(url);
     return { action: 'deny' };
   });
   mainWindow.webContents.on('will-navigate', (event, url) => {

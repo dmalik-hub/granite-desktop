@@ -4,6 +4,7 @@ import {
   Dashboard,
   Document,
   Email,
+  Enterprise,
   Grid,
   Home,
   Help,
@@ -27,6 +28,7 @@ export const PAGES = {
     description: 'Comments assigned to you as action items.'
   },
   'my-tasks': { title: 'My Tasks', icon: Task, description: 'Every task assigned to you, across all spaces.' },
+  clients: { title: 'Clients', icon: Enterprise, description: 'Client records, contacts and the work linked to them.' },
   docs: { title: 'Docs', icon: Document, description: 'Wiki pages and documents inside your spaces.' },
   dashboards: { title: 'Dashboards', icon: Dashboard, description: 'Charts, workload and progress across spaces.' },
   goals: { title: 'Goals', icon: Trophy, description: 'Goals with progress targets linked to tasks.' },
@@ -42,9 +44,11 @@ export const TOP_NAV = ['home', 'inbox', 'replies', 'assigned-comments', 'my-tas
 
 // Icon rail (ClickUp-style): each area opens its own list in the panel beside it.
 // `page` is where clicking the area's icon goes; Spaces only switches the panel.
+// `permission` hides the area from roles without it.
 export const AREAS = [
   { key: 'home', label: 'Home', icon: Home, page: 'home' },
   { key: 'spaces', label: 'Spaces', icon: Grid, page: null },
+  { key: 'clients', label: 'Clients', icon: Enterprise, page: 'clients', permission: 'clients.view' },
   { key: 'docs', label: 'Docs', icon: Document, page: 'docs' },
   { key: 'dashboards', label: 'Dashboards', icon: Dashboard, page: 'dashboards' },
   { key: 'goals', label: 'Goals', icon: Trophy, page: 'goals' },
@@ -61,6 +65,8 @@ const AREA_OF_PAGE = {
   folder: 'spaces',
   project: 'spaces',
   task: 'spaces',
+  clients: 'clients',
+  client: 'clients',
   docs: 'docs',
   doc: 'docs',
   dashboards: 'dashboards',

@@ -2118,3 +2118,8 @@ mark {
   align-items: center;
   gap: $spacing-03;
 }
+
+// Clients: notes keep the line breaks they were typed with.
+.granite-prewrap {
+  white-space: pre-wrap;
+}

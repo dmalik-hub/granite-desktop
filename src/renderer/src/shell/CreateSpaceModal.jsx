@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Checkbox, InlineNotification, Modal, RadioButton, RadioButtonGroup, Stack, TextInput } from '@carbon/react';
+import { Checkbox, ComboBox, InlineNotification, Modal, RadioButton, RadioButtonGroup, Stack, TextInput } from '@carbon/react';
 import { api } from '../api.js';
+import { matches } from '../work/ClientLinkModal.jsx';
 
-export default function CreateSpaceModal({ open, onClose, onCreated }) {
+export default function CreateSpaceModal({ user, open, onClose, onCreated }) {
+  const canSeeClients = user.permissions.includes('clients.view');
   const [name, setName] = useState('');
   const [kind, setKind] = useState('internal');
+  const [client, setClient] = useState(null);
+  const [clients, setClients] = useState([]);
   const [isPrivate, setIsPrivate] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -13,18 +17,20 @@ export default function CreateSpaceModal({ open, onClose, onCreated }) {
     if (open) {
       setName('');
       setKind('internal');
+      setClient(null);
+      if (canSeeClients) api.clientChoices().then(setClients).catch(() => setClients([]));
       setIsPrivate(false);
       setError(null);
       setBusy(false);
     }
-  }, [open]);
+  }, [open, canSeeClients]);
 
   async function submit() {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      const space = await api.createSpace({ name, kind, isPrivate });
+      const space = await api.createSpace({ name, kind, clientId: client?.id, isPrivate });
       onCreated(space);
     } catch (err) {
       setError(err);
@@ -66,6 +72,22 @@ export default function CreateSpaceModal({ open, onClose, onCreated }) {
           <RadioButton id="space-kind-internal" labelText="Internal" value="internal" />
           <RadioButton id="space-kind-client" labelText="Client" value="client" />
         </RadioButtonGroup>
+        {kind === 'client' && canSeeClients && (
+          <ComboBox
+            id="space-client"
+            titleText="Client (optional)"
+            placeholder="Choose a client"
+            helperText={clients.length ? 'You can link or change the client later.' : 'There are no clients yet. Add them on the Clients page, then link this space.'}
+            items={clients}
+            itemToString={(c) => c?.name ?? ''}
+            shouldFilterItem={({ item, inputValue }) => matches(item.name, inputValue, client?.name)}
+            selectedItem={client}
+            onChange={({ selectedItem }) => setClient(selectedItem ?? null)}
+            invalid={error?.field === 'clientId'}
+            invalidText={error?.field === 'clientId' ? error.message : undefined}
+            autoAlign
+          />
+        )}
         <Checkbox
           id="space-private"
           labelText="Private: only people I add can see it"

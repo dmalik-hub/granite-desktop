@@ -7,6 +7,7 @@ import { AuthError, hasPermission } from './auth.js';
 import { afterStatusChange, taskExtras, viewExtras } from './planning.js';
 import { taskTime } from './tracking.js';
 import { runAutomations } from './automations.js';
+import { clientOf } from './clients.js';
 
 const MAX_NAME = 120;
 const MAX_TITLE = 500;
@@ -117,11 +118,14 @@ export function requireTaskEdit(db, userId, task) {
 // ---------------------------------------------------------------------------
 // Spaces (rename and delete; creating is in workspace.js)
 // ---------------------------------------------------------------------------
-export function renameSpace(db, userId, spaceId, name) {
+/** Renaming a space or changing its client needs full access to it. */
+export function requireSpaceManage(db, userId, spaceId, message = 'Only people with full access to the space can change it.') {
   const level = spaceAccess(db, userId, spaceId);
-  if (level !== 'full' && !hasPermission(db, userId, 'spaces.manage')) {
-    throw new AuthError('Only people with full access to the space can rename it.');
-  }
+  if (level !== 'full' && !hasPermission(db, userId, 'spaces.manage')) throw new AuthError(message);
+}
+
+export function renameSpace(db, userId, spaceId, name) {
+  requireSpaceManage(db, userId, spaceId, 'Only people with full access to the space can rename it.');
   const clean = text(name, 'name', 'name', 80);
   db.prepare("UPDATE spaces SET name = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").run(clean, spaceId);
   log(db, userId, 'space', spaceId, 'renamed', { name: clean });
@@ -129,10 +133,7 @@ export function renameSpace(db, userId, spaceId, name) {
 }
 
 export function deleteSpace(db, userId, spaceId) {
-  const level = spaceAccess(db, userId, spaceId);
-  if (level !== 'full' && !hasPermission(db, userId, 'spaces.manage')) {
-    throw new AuthError('Only people with full access to the space can delete it.');
-  }
+  requireSpaceManage(db, userId, spaceId, 'Only people with full access to the space can delete it.');
   db.transaction(() => {
     db.prepare('DELETE FROM user_favorites WHERE entity_id = ? OR entity_id IN (SELECT id FROM folders WHERE space_id = ?) OR entity_id IN (SELECT id FROM projects WHERE space_id = ?)').run(spaceId, spaceId, spaceId);
     db.prepare('DELETE FROM spaces WHERE id = ?').run(spaceId);
@@ -199,7 +200,7 @@ export function createProject(db, userId, input) {
   return { id, spaceId, folderId, name };
 }
 
-function requireProjectManage(db, userId, project) {
+export function requireProjectManage(db, userId, project) {
   requireEdit(db, userId, project.spaceId);
   if (!hasPermission(db, userId, 'projects.manage') && project.createdBy !== userId) {
     throw new AuthError('Your role can only change projects you created.');
@@ -373,6 +374,7 @@ export function getWork(db, userId, scope) {
     folder: info.folder ? { id: info.folder.id, name: info.folder.name } : null,
     project: info.project ? { id: info.project.id, name: info.project.name } : null,
     access: info.level,
+    client: clientOf(db, userId, { spaceId: info.spaceId, projectId: info.project?.id }),
     folders,
     projects,
     ...getSpaceOptions(db, info.spaceId),
@@ -622,6 +624,7 @@ export function getTask(db, userId, taskId) {
     canComment: canComment(level) && hasPermission(db, userId, 'comments.create'),
     space,
     folder,
+    client: clientOf(db, userId, { spaceId: task.spaceId, projectId: task.projectId }),
     subtasks,
     checklists: getChecklists(db, taskId),
     comments: getComments(db, taskId),

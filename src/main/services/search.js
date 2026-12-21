@@ -21,24 +21,40 @@ export function ftsQuery(input) {
 const like = (q) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /**
- * types: any of 'tasks', 'docs', 'comments', 'projects', 'people' (default all).
- * Returns { query, tasks, docs, comments, projects, people }.
+ * types: any of 'tasks', 'docs', 'comments', 'projects', 'clients', 'people' (default all).
+ * Returns { query, tasks, docs, comments, projects, clients, people }. Clients match on
+ * their name or a contact's name or email, and need clients.view.
  */
 export function search(db, userId, query, { types, spaceId } = {}) {
   const q = typeof query === 'string' ? query.trim().slice(0, 200) : '';
   const want = (t) => !types?.length || types.includes(t);
-  const empty = { query: q, tasks: [], docs: [], comments: [], projects: [], people: [] };
+  const empty = { query: q, tasks: [], docs: [], comments: [], projects: [], clients: [], people: [] };
   const match = ftsQuery(q);
   if (!match) return empty;
+  const clients =
+    want('clients') && !spaceId && hasPermission(db, userId, 'clients.view')
+      ? db
+          .prepare(
+            `SELECT c.id, c.name, c.status, c.archived_at AS archivedAt,
+                    (SELECT group_concat(k.name, ', ') FROM client_contacts k WHERE k.client_id = c.id
+                        AND (k.name LIKE @q ESCAPE '\\' OR k.email LIKE @q ESCAPE '\\')) AS contacts
+               FROM clients c
+              WHERE c.name LIKE @q ESCAPE '\\'
+                 OR EXISTS (SELECT 1 FROM client_contacts k WHERE k.client_id = c.id
+                              AND (k.name LIKE @q ESCAPE '\\' OR k.email LIKE @q ESCAPE '\\'))
+              ORDER BY c.archived_at IS NOT NULL, c.name COLLATE NOCASE LIMIT 30`
+          )
+          .all({ q: like(q) })
+      : [];
   let spaces = visibleSpaces(db, userId).map((s) => s.id);
   if (spaceId) spaces = spaces.filter((id) => id === spaceId);
-  if (!spaces.length) return empty;
+  if (!spaces.length) return { ...empty, clients };
   const marks = spaces.map(() => '?').join(',');
   const hits = (type) =>
     `SELECT entity_id, snippet(search_index, -1, '[[', ']]', '…', 12) AS snip, bm25(search_index) AS rank
        FROM search_index WHERE search_index MATCH ? AND entity_type = '${type}'`;
 
-  const out = { ...empty };
+  const out = { ...empty, clients };
   if (want('tasks')) {
     out.tasks = db
       .prepare(
