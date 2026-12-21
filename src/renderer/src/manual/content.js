@@ -28,6 +28,7 @@ import profile from '../assets/manual/profile.png';
 import settings from '../assets/manual/settings.png';
 import users from '../assets/manual/users.png';
 import members from '../assets/manual/members.png';
+import backup from '../assets/manual/backup.png';
 
 export const SHOTS = {
   signIn: { src: signIn, alt: 'The Granite sign-in screen' },
@@ -51,7 +52,8 @@ export const SHOTS = {
   profile: { src: profile, alt: 'The Profile page' },
   settings: { src: settings, alt: 'Settings, with the Appearance tab open' },
   users: { src: users, alt: 'Settings, Users tab: the list of people with their role and status' },
-  members: { src: members, alt: 'The Members and access dialog of a space' }
+  members: { src: members, alt: 'The Members and access dialog of a space' },
+  backup: { src: backup, alt: 'Settings, Backup tab: Back up now, automatic backups, the backup folder and the list of backups' }
 };
 
 export const TOPICS = [
@@ -583,7 +585,7 @@ A private space opens only for the people listed. Any other space opens for ever
         id: 'open-settings',
         title: 'Open Settings',
         image: 'settings',
-        body: `Choose **File > Settings** (Ctrl+,), or select the settings icon beside your name at the bottom of the side panel. Settings has four tabs: **Appearance**, **Users**, **Roles** and **Account**. Users and Roles show only for roles that can see the list of people.
+        body: `Choose **File > Settings** (Ctrl+,), or select the settings icon beside your name at the bottom of the side panel. Settings has up to five tabs: **Appearance**, **Users**, **Roles**, **Account** and **Backup**. Users and Roles show only for roles that can see the list of people. Backup shows only for the Owner and Admins.
 
 Appearance changes apply right away, and only you see them. Each person who signs in on this PC keeps their own choice.`
       },
@@ -614,6 +616,66 @@ Granite switches by itself when you change Windows' mode (Windows **Settings > P
     ]
   },
   {
+    id: 'backup',
+    title: 'Backup and restore',
+    summary: 'Keep copies of your work and bring one back.',
+    sections: [
+      {
+        id: 'open-backup',
+        title: 'Open Backup',
+        image: 'backup',
+        body: `Choose **File > Backup and restore…**, or open **Settings** and select the **Backup** tab. Only the Owner and Admins can back up or restore.
+
+A backup is one file that ends in \`.granitebackup\`. It holds everything in Granite: spaces, folders, projects, tasks, docs, goals, dashboards, time entries, users and their passwords, and all attachments. You can copy it to another drive like any other file.`
+      },
+      {
+        id: 'back-up-now',
+        title: 'Back up now',
+        body: `1. Open **Settings > Backup**.
+2. Select **Back up now**.
+3. When the backup is saved, its file name shows at the top of the tab and it appears in the list under **Restore**.
+
+You can keep working while Granite backs up. Backups you make yourself are never deleted by Granite.`
+      },
+      {
+        id: 'automatic',
+        title: 'Automatic backups',
+        body: `Automatic backups are on when you first install Granite, once a day.
+
+- **Back up automatically**: turn automatic backups on or off.
+- **How often**: every day or every week. The line under it says when the next one is due.
+- **Automatic backups to keep**: from 1 to 100 (10 at first). When there are more, Granite deletes the oldest automatic backups. Backups you make yourself and the ones made before a restore are kept.
+
+Granite backs up only while it is open. If a backup was due while Granite was closed, it runs a few minutes after you open Granite, whether or not anyone has signed in. If one fails, for example because a USB drive was unplugged, the Backup tab says so and Granite tries again ten minutes later.`
+      },
+      {
+        id: 'folder',
+        title: 'Choose where backups are kept',
+        body: `Backups go to the **Granite backups** folder in your Documents folder at first.
+
+1. Select **Change folder…** and choose a folder. A folder on another drive, a USB drive or a synced folder such as OneDrive keeps your work safe if this PC fails.
+2. **Open folder** shows the folder in File Explorer.
+3. **Use the default folder** goes back to Documents\\Granite backups.
+
+Granite doesn't move backups that are already in the old folder. Copy them across in File Explorer if you want them in the list.`
+      },
+      {
+        id: 'restore',
+        title: 'Restore a backup',
+        body: `Restoring replaces everything in Granite with the backup. Work done after the backup was made is removed.
+
+1. Open **Settings > Backup**.
+2. Under **Restore**, open the menu of a backup and choose **Restore…**. To use a backup from somewhere else, such as a USB drive, select **Restore from file…** and pick the file.
+3. Check the details: when it was made, by whom, with which version, and what it contains.
+4. Select **Restore and restart**.
+
+Before restoring, Granite saves a backup of what you have now, marked **Before a restore** in the list, so you can go back to it. Then Granite restarts with the restored data. Everyone signs in again with the usernames and passwords that were in the backup.
+
+A backup made by a newer version of Granite can't be restored until you update (**Help > Update app…**). A backup from an older version is brought up to date when Granite opens it.`
+      }
+    ]
+  },
+  {
     id: 'updates-data',
     title: 'Updating Granite and where your data is kept',
     summary: 'Get the latest version and find your files.',
@@ -635,7 +697,7 @@ If you have the latest version, Granite says you're up to date. **About > About 
 - **Help > Open data folder** opens that folder.
 - **About > About Granite** shows the database file, its schema version and the SQLite version.
 
-To keep a copy of your work, close Granite and copy the whole folder somewhere safe.`
+To keep a copy of your work, use **Settings > Backup** (see Backup and restore). The data folder also holds \`backup-settings.json\`, your backup choices.`
       }
     ]
   },
@@ -674,7 +736,7 @@ To keep a copy of your work, close Granite and copy the whole folder somewhere s
 
 **Why can't I see a space or a button?** Your role or the space's privacy hides it. Ask the Owner.
 
-**I deleted something by mistake. Can I get it back?** Not from inside Granite. If you kept a copy of the data folder, close Granite and put the copy back.
+**I deleted something by mistake. Can I get it back?** Only by restoring a backup made before you deleted it (**Settings > Backup**). That replaces everything with the backup, so work done since then is removed. Granite saves a backup of what you have now first.
 
 **Where is my exported file?** Select **Show in folder** on the message that appears after the export.
 

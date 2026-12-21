@@ -40,6 +40,18 @@ contextBridge.exposeInMainWorld('granite', {
     update: (spaceId, userId, level) => call('spaceMembers:update', spaceId, userId, level),
     remove: (spaceId, userId) => call('spaceMembers:remove', spaceId, userId)
   },
+  backup: {
+    state: () => call('backup:state'),
+    update: (patch) => call('backup:update', patch),
+    chooseFolder: () => call('backup:chooseFolder'),
+    useDefaultFolder: () => call('backup:useDefaultFolder'),
+    openFolder: () => call('backup:openFolder'),
+    show: (fileName) => call('backup:show', fileName),
+    run: () => call('backup:run'),
+    pickRestore: () => call('backup:pickRestore'),
+    inspect: (fileName) => call('backup:inspect', fileName),
+    restore: (token) => call('backup:restore', token)
+  },
   settings: {
     appearance: () => call('settings:appearance'),
     setAppearance: (patch) => call('settings:setAppearance', patch)
