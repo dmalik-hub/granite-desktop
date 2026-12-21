@@ -3,6 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { DEFAULT_STATUSES } from '../db/defaults.js';
 import { AuthError, hasPermission } from './auth.js';
+import { clientChoices } from './clients.js';
 
 export function getAccount(db) {
   return (
@@ -89,15 +90,19 @@ export function createSpace(db, userId, input) {
   if (!name) throw new AuthError('Enter a name for the space.', 'name');
   if (name.length > 80) throw new AuthError('Keep the name under 80 characters.', 'name');
   const kind = input?.kind === 'client' ? 'client' : 'internal';
+  const clientId = (kind === 'client' && input?.clientId) || null;
+  if (clientId && !clientChoices(db, userId).some((c) => c.id === clientId)) {
+    throw new AuthError('Choose a client from the list.', 'clientId');
+  }
   const isPrivate = input?.isPrivate ? 1 : 0;
   const id = randomUUID();
 
   db.transaction(() => {
     const order = db.prepare('SELECT COALESCE(MAX(sort_order), 0) + 1 AS n FROM spaces').get().n;
     db.prepare(
-      `INSERT INTO spaces (id, name, kind, is_private, sort_order, created_by)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    ).run(id, name, kind, isPrivate, order, userId);
+      `INSERT INTO spaces (id, name, kind, client_id, is_private, sort_order, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).run(id, name, kind, clientId, isPrivate, order, userId);
     const status = db.prepare(
       'INSERT INTO statuses (id, space_id, name, color, category, sort_order) VALUES (?, ?, ?, ?, ?, ?)'
     );

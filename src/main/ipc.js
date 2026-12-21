@@ -17,6 +17,7 @@ import * as docs from './services/docs.js';
 import * as automations from './services/automations.js';
 import * as finder from './services/search.js';
 import * as transfer from './services/transfer.js';
+import * as clients from './services/clients.js';
 import * as appearance from './services/appearance.js';
 import { registerBackupIpc } from './backupIpc.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
@@ -131,6 +132,21 @@ export function registerIpc({ db, app, onAuthChange, sessionStore }) {
   handle('projects:create', (input) => work.createProject(db, uid(), input));
   handle('projects:rename', (id, name) => work.renameProject(db, uid(), id, name));
   handle('projects:delete', (id) => work.deleteProject(db, uid(), id));
+
+  // Clients, their contacts and the work linked to them.
+  handle('clients:list', () => clients.listClients(db, uid()));
+  handle('clients:get', (id) => clients.getClient(db, uid(), id));
+  handle('clients:create', (input) => clients.createClient(db, uid(), input));
+  handle('clients:update', (id, input) => clients.updateClient(db, uid(), id, input));
+  handle('clients:setArchived', (id, archived) => clients.setClientArchived(db, uid(), id, !!archived));
+  handle('clients:delete', (id) => clients.deleteClient(db, uid(), id));
+  handle('clients:addContact', (id, input) => clients.addContact(db, uid(), id, input));
+  handle('clients:updateContact', (id, input) => clients.updateContact(db, uid(), id, input));
+  handle('clients:deleteContact', (id) => clients.deleteContact(db, uid(), id));
+  handle('clients:choices', () => clients.clientChoices(db, uid()));
+  handle('clients:linkChoices', (id) => clients.linkChoices(db, uid(), id));
+  handle('clients:ofPlace', (place) => clients.placeClient(db, uid(), place));
+  handle('clients:setPlace', (place, clientId) => clients.setPlaceClient(db, uid(), place, clientId));
 
   handle('work:get', (scope) => work.getWork(db, uid(), scope));
   handle('tasks:get', (id) => work.getTask(db, uid(), id));

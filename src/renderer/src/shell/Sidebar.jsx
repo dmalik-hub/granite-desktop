@@ -17,14 +17,14 @@ import { DocTree } from '../pages/DocsPage.jsx';
 import { api } from '../api.js';
 import SpacesTree, { nodeId } from './SpacesTree.jsx';
 
-const AREA_TITLES = { home: 'Home', spaces: 'Spaces', docs: 'Docs', dashboards: 'Dashboards', goals: 'Goals', timesheets: 'Timesheets' };
+const AREA_TITLES = { home: 'Home', spaces: 'Spaces', clients: 'Clients', docs: 'Docs', dashboards: 'Dashboards', goals: 'Goals', timesheets: 'Timesheets' };
 import Initials from './Initials.jsx';
 
 const BADGES = { inbox: 'inbox', 'assigned-comments': 'assignedComments' };
 
 /**
  * Left panel beside the icon rail. Its content follows the rail's area:
- * Home (switcher, search, Home links, Favorites), Spaces (tree), Docs, Dashboards,
+ * Home (switcher, search, Home links, Favorites), Spaces (tree), Clients, Docs, Dashboards,
  * Goals or Timesheets. The profile footer stays in every area.
  */
 export default function Sidebar({ user, account, sidebar, area, route, navigate, onCreateSpace, searchRef, menuItems, listsKey }) {
@@ -36,6 +36,7 @@ export default function Sidebar({ user, account, sidebar, area, route, navigate,
       : null;
   const canCreateSpace = user.permissions.includes('spaces.create');
   const lists = useAreaList(area, listsKey);
+  const currentClients = lists.clients?.filter((c) => !c.archivedAt);
 
   const link = (key) => {
     const page = PAGES[key];
@@ -181,6 +182,20 @@ export default function Sidebar({ user, account, sidebar, area, route, navigate,
         </>
       )}
 
+      {area === 'clients' && (
+        <>
+          {header(
+            'Clients',
+            user.permissions.includes('clients.manage') && addButton('New client', () => navigate({ page: 'clients', create: Date.now() }))
+          )}
+          <SideNavItems>
+            {allLink('clients')}
+            <SideNavDivider />
+            {currentClients?.length ? currentClients.map((c) => itemLink('client', c)) : currentClients && empty('No clients yet.')}
+          </SideNavItems>
+        </>
+      )}
+
       {area === 'docs' && (
         <>
           {header('Docs', lists.docs?.canCreate && addButton('New doc', () => navigate({ page: 'docs', create: Date.now() })))}
@@ -253,11 +268,11 @@ export default function Sidebar({ user, account, sidebar, area, route, navigate,
   );
 }
 
-/** Loads the list an area's panel shows (docs, dashboards or goals); reloads when listsKey changes. */
+/** Loads the list an area's panel shows (clients, docs, dashboards or goals); reloads when listsKey changes. */
 function useAreaList(area, listsKey) {
   const [lists, setLists] = useState({});
   useEffect(() => {
-    const loaders = { docs: () => api.docs(), dashboards: () => api.dashboards(), goals: () => api.goals() };
+    const loaders = { clients: () => api.clients(), docs: () => api.docs(), dashboards: () => api.dashboards(), goals: () => api.goals() };
     if (!loaders[area]) return undefined;
     let live = true;
     loaders[area]()

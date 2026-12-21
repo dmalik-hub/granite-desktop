@@ -53,6 +53,7 @@ export function buildMenu({ getWindow, signedIn, getDbInfo }) {
         { label: 'My Tasks', accelerator: 'CmdOrCtrl+3', enabled: signedIn, click: () => send('navigate', 'my-tasks') },
         { label: 'Dashboards', accelerator: 'CmdOrCtrl+4', enabled: signedIn, click: () => send('navigate', 'dashboards') },
         { label: 'Docs', accelerator: 'CmdOrCtrl+5', enabled: signedIn, click: () => send('navigate', 'docs') },
+        { label: 'Clients', accelerator: 'CmdOrCtrl+6', enabled: signedIn, click: () => send('navigate', 'clients') },
         { label: 'Search', accelerator: 'CmdOrCtrl+K', enabled: signedIn, click: () => send('focus-search') },
         { type: 'separator' },
         { role: 'resetZoom' },

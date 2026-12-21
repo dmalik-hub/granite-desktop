@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Breadcrumb, BreadcrumbItem, Button, DismissibleTag, IconButton, InlineNotification, Layer, Tag, MultiSelect, OverflowMenu, OverflowMenuItem, Select, SelectItem, SkeletonText, Stack, TextArea, TextInput, Tile, Grid, Column } from '@carbon/react';
+import { Breadcrumb, BreadcrumbItem, Button, DismissibleTag, IconButton, InlineNotification, Layer, Link, Tag, MultiSelect, OverflowMenu, OverflowMenuItem, Select, SelectItem, SkeletonText, Stack, TextArea, TextInput, Tile, Grid, Column } from '@carbon/react';
 import { Add, Edit, Renew } from '@carbon/icons-react';
 import { CrumbLink } from '../pages/PlaceholderPage.jsx';
 import { PRIORITIES, formatDuration, isOverdue, shortDate, timeAgo } from './format.js';
@@ -117,6 +117,21 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
         {task.parentTaskId ? 'Subtask' : 'Task'} in {task.projectName} · created by {task.createdByName ?? 'someone'}{' '}
         {timeAgo(task.createdAt)}
         {!editable && ' · View only'}
+        {task.client && (
+          <>
+            {' · Client: '}
+            <Link
+              href="#"
+              inline
+              onClick={(e) => {
+                e.preventDefault();
+                navigate({ page: 'client', id: task.client.id });
+              }}
+            >
+              {task.client.name}
+            </Link>
+          </>
+        )}
       </p>
 
       {notice && (

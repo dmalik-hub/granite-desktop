@@ -72,11 +72,12 @@ Built-in roles:
 
 | Table | Purpose |
 |---|---|
-| `clients` | Client companies: contact details, industry, notes, `status` (`lead`, `active`, `paused`, `former`). |
+| `clients` | Client companies: general email and phone, website, industry, notes, `status` (`lead`, `active`, `paused`, `former`), `archived_at`. |
+| `client_contacts` | People at a client (migration 009): name, job title, email, phone, notes. At most one per client is the main contact (`is_primary`). Deleted with the client. |
 | `spaces` | Top-level containers. `kind` is `internal` or `client` (with `client_id`). Can be private (then only `space_members` see it). |
 | `folders` | Optional groups of projects inside a space (e.g. "Campaigns", "Retainers"). Deleting a folder deletes its projects, as in ClickUp; move projects out first to keep them. A trigger makes sure a project's folder is in the same space. |
 | `statuses` | Task statuses, customisable per space. `category` (`todo`, `in_progress`, `done`, `closed`) drives behaviour such as marking a task complete and board columns. New spaces get *To do, In progress, In review, Done*. |
-| `projects` | Projects inside a space, optionally in a `folder_id` (ClickUp's "Lists"). Optional `client_id`, owner, start and due dates, `status` (`planned`, `active`, `on_hold`, `completed`, `cancelled`). |
+| `projects` | Projects inside a space, optionally in a `folder_id` (ClickUp's "Lists"). Optional `client_id`, owner, start and due dates, `status` (`planned`, `active`, `on_hold`, `completed`, `cancelled`). A project's client is its own `client_id`, or else its space's. |
 | `tasks` | Title, description, `status_id`, `priority` (1 Urgent, 2 High, 3 Normal, 4 Low, empty = none), start and due dates, time estimate, `parent_task_id` for subtasks, `sort_order` for drag-and-drop ordering, `completed_at`. |
 | `task_assignees` | Many users can be assigned to a task. |
 | `tags`, `task_tags` | Per-space labels on tasks. |

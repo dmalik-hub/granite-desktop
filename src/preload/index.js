@@ -74,6 +74,21 @@ contextBridge.exposeInMainWorld('granite', {
     rename: (id, name) => call('projects:rename', id, name),
     remove: (id) => call('projects:delete', id)
   },
+  clients: {
+    list: () => call('clients:list'),
+    get: (id) => call('clients:get', id),
+    create: (input) => call('clients:create', input),
+    update: (id, input) => call('clients:update', id, input),
+    setArchived: (id, archived) => call('clients:setArchived', id, archived),
+    remove: (id) => call('clients:delete', id),
+    addContact: (id, input) => call('clients:addContact', id, input),
+    updateContact: (id, input) => call('clients:updateContact', id, input),
+    removeContact: (id) => call('clients:deleteContact', id),
+    choices: () => call('clients:choices'),
+    linkChoices: (id) => call('clients:linkChoices', id),
+    ofPlace: (place) => call('clients:ofPlace', place),
+    setPlace: (place, clientId) => call('clients:setPlace', place, clientId)
+  },
   work: {
     get: (scope) => call('work:get', scope)
   },

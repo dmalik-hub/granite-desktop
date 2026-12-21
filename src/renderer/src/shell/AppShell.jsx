@@ -11,6 +11,7 @@ import ProfilePage from '../pages/ProfilePage.jsx';
 import TemplatesPage from '../pages/TemplatesPage.jsx';
 import DashboardsPage from '../pages/DashboardsPage.jsx';
 import GoalsPage, { GoalPage } from '../pages/GoalsPage.jsx';
+import ClientsPage, { ClientPage } from '../pages/ClientsPage.jsx';
 import TimesheetsPage from '../pages/TimesheetsPage.jsx';
 import { AssignedCommentsPage, InboxPage, RepliesPage } from '../pages/InboxPages.jsx';
 import MyTasksPage from '../pages/MyTasksPage.jsx';
@@ -68,6 +69,10 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
 
   // Bumped after every create, rename or delete so open pages reload.
   const [version, setVersion] = useState(0);
+  const workChanged = useCallback(() => {
+    refresh();
+    setVersion((v) => v + 1);
+  }, [refresh]);
   const routeRef = useRef(route);
   routeRef.current = route;
 
@@ -112,7 +117,11 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
   useEffect(
     () =>
       window.granite?.onMenuCommand(({ command, payload }) => {
-        if (command === 'navigate') setRoute({ page: payload });
+        if (command === 'navigate') {
+          if (payload === 'clients' && !user.permissions.includes('clients.view')) {
+            setToast({ kind: 'info', title: 'Clients', subtitle: 'Your role cannot see clients.' });
+          } else setRoute({ page: payload });
+        }
         if (command === 'open-manual') setRoute({ page: 'help', topic: payload?.topic });
         if (command === 'new-space' && canCreateSpace) setCreateOpen(true);
         if (command === 'sign-out') onSignOut();
@@ -182,7 +191,7 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
         </Header>
       </Theme>
 
-      <Rail area={area} onPick={pickArea} />
+      <Rail user={user} area={area} onPick={pickArea} />
       <Sidebar
         user={user}
         account={account}
@@ -214,6 +223,7 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
             inboxKey={inboxKey}
             onCountsChanged={refresh}
             onListsChanged={listsChanged}
+            onWorkChanged={workChanged}
             exportCsv={exportCsv}
           />
             </Column>
@@ -242,6 +252,7 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
       )}
 
       <CreateSpaceModal
+        user={user}
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreated={(space) => {
@@ -277,7 +288,7 @@ function HeaderTimer({ navigate }) {
   );
 }
 
-function Page({ route, user, account, onSignOut, onRefresh, navigate, dialogs, version, inboxKey, onCountsChanged, onListsChanged, exportCsv }) {
+function Page({ route, user, account, onSignOut, onRefresh, navigate, dialogs, version, inboxKey, onCountsChanged, onListsChanged, onWorkChanged, exportCsv }) {
   if (route.page === 'home') return <HomePage key={version} user={user} account={account} navigate={navigate} />;
   if (route.page === 'inbox') return <InboxPage navigate={navigate} onCountsChanged={onCountsChanged} refreshKey={inboxKey} />;
   if (route.page === 'replies') return <RepliesPage key={inboxKey} navigate={navigate} />;
@@ -296,6 +307,10 @@ function Page({ route, user, account, onSignOut, onRefresh, navigate, dialogs, v
   if (route.page === 'dashboards') return <DashboardsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'goals') return <GoalsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'goal') return <GoalPage key={route.id} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
+  if (route.page === 'clients') return <ClientsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
+  if (route.page === 'client') {
+    return <ClientPage key={route.id} route={route} navigate={navigate} version={version} onListsChanged={onListsChanged} onWorkChanged={onWorkChanged} />;
+  }
   if (route.page === 'timesheets') return <TimesheetsPage key={version} user={user} navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
     return (

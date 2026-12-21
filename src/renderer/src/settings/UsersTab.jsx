@@ -26,6 +26,7 @@ import {
 } from '@carbon/react';
 import { Add } from '@carbon/icons-react';
 import { api } from '../api.js';
+import { FormError, useForm } from '../shell/useForm.jsx';
 
 const HEADERS = [
   { key: 'displayName', header: 'Name' },
@@ -216,46 +217,6 @@ export default function UsersTab({ user }) {
       />
     </Stack>
   );
-}
-
-/** Shared state for the dialog forms: values, the field error and a busy flag. */
-function useForm(prefix, open, initial) {
-  const [values, setValues] = useState(initial);
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (open) {
-      setValues(initial);
-      setError(null);
-      setBusy(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-  const field = (key, label) => ({
-    id: `${prefix}-${key}`,
-    labelText: label,
-    value: values[key] ?? '',
-    onChange: (e) => setValues((v) => ({ ...v, [key]: e.target.value })),
-    invalid: error?.field === key,
-    invalidText: error?.field === key ? error.message : undefined
-  });
-  const run = async (fn) => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await fn(values);
-    } catch (e) {
-      setError(e);
-      setBusy(false);
-    }
-  };
-  return { values, error, busy, field, run };
-}
-
-function FormError({ error, title }) {
-  if (!error || error.field) return null;
-  return <InlineNotification kind="error" title={title} subtitle={error.message} lowContrast hideCloseButton />;
 }
 
 /** Add a user, or edit one. New users get a temporary password to change at first sign-in. */

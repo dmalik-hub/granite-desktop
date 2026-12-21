@@ -29,6 +29,9 @@ import settings from '../assets/manual/settings.png';
 import users from '../assets/manual/users.png';
 import members from '../assets/manual/members.png';
 import backup from '../assets/manual/backup.png';
+import clients from '../assets/manual/clients.png';
+import client from '../assets/manual/client.png';
+import clientLink from '../assets/manual/client-link.png';
 
 export const SHOTS = {
   signIn: { src: signIn, alt: 'The Granite sign-in screen' },
@@ -53,7 +56,10 @@ export const SHOTS = {
   settings: { src: settings, alt: 'Settings, with the Appearance tab open' },
   users: { src: users, alt: 'Settings, Users tab: the list of people with their role and status' },
   members: { src: members, alt: 'The Members and access dialog of a space' },
-  backup: { src: backup, alt: 'Settings, Backup tab: Back up now, automatic backups, the backup folder and the list of backups' }
+  backup: { src: backup, alt: 'Settings, Backup tab: Back up now, automatic backups, the backup folder and the list of backups' },
+  clients: { src: clients, alt: 'The Clients page: a table of clients with their status, industry, main contact, projects and open tasks' },
+  client: { src: client, alt: 'A client’s page with its details and contacts' },
+  clientLink: { src: clientLink, alt: 'The dialog that links a space or project to a client' }
 };
 
 export const TOPICS = [
@@ -127,6 +133,7 @@ To see or change the business details, open **Settings** and select the **Accoun
 
 - **Home**: the search box, Home, Inbox, Replies, Assigned comments, My Tasks and Favorites.
 - **Spaces**: the tree of your spaces, folders and projects.
+- **Clients**: the companies you work for. Guests don't see this icon.
 - **Docs**: all docs, by space.
 - **Dashboards**: your dashboards.
 - **Goals**: all goals.
@@ -150,7 +157,7 @@ The rail follows you: when you open a project, it moves to Spaces; when you open
         image: 'search',
         body: `Press **Ctrl+K**, or select the search icon in the header, to jump to the search box in the Home panel. Type and press **Enter**.
 
-The Search page finds tasks, docs, comments, spaces, folders, projects and people, and groups the results by kind. It searches as you type, so you can change the words on the page. Select a result to open it.`
+The Search page finds tasks, docs, comments, spaces, folders, projects, clients and people, and groups the results by kind. Clients are found by their name, or by a contact's name or email. It searches as you type, so you can change the words on the page. Select a result to open it.`
       }
     ]
   },
@@ -176,7 +183,7 @@ Every new space starts with the statuses **To do**, **In progress**, **In review
         id: 'create-space',
         title: 'Create a space',
         body: `1. Choose **File > New space…** (Ctrl+Shift+N), or select **+** at the top of the Spaces panel.
-2. Enter a name and choose **Internal** or **Client**.
+2. Enter a name and choose **Internal** or **Client**. For a client space you can also choose which client it is for (see Clients and contacts).
 3. To keep it to yourself and the people you add, select **Private**.
 4. Select **Create space**.`
       },
@@ -202,6 +209,66 @@ Select a task to open its page. In List view, each task's **⋮** menu can open,
         body: `Above the tasks, type in **Filter by name or tag** to narrow the list. The filter bar adds **Status**, **Assignee**, **Priority** and **Due date** filters, and **Show done tasks**.
 
 To keep a set of filters, select **Save view**, name it and, if you like, share it with everyone who can see this place. Saved views remember the layout too (list, board, calendar or timeline). Pick one from **Saved view**.`
+      }
+    ]
+  },
+  {
+    id: 'clients',
+    title: 'Clients and contacts',
+    summary: 'Keep client records and link them to the work you do for them.',
+    sections: [
+      {
+        id: 'client-list',
+        title: 'The list of clients',
+        image: 'clients',
+        body: `Select **Clients** on the icon rail, or press **Ctrl+6**. The table shows each client's status, industry, main contact, projects and open tasks. Select a column name to sort by it.
+
+- **Show** picks all current clients, one status, or archived clients.
+- **Search clients** looks at the name, industry and main contact.
+- Select a client's name to open its page.
+
+The Owner, Admins and Managers can add and change clients. Members can see them. Guests can't. Everyone sees only the projects and task counts of spaces they can open.`
+      },
+      {
+        id: 'add-client',
+        title: 'Add a client',
+        body: `1. Select **Add client** on the Clients page, or **+** at the top of the Clients panel.
+2. Enter the name. It is the only field you must fill in, and no two clients can share one.
+3. Choose a status: **Lead**, **Active**, **Paused** or **Former**.
+4. If you like, add the industry, website, general email, phone and notes.
+5. Select **Add client**. Granite opens the client's page.`
+      },
+      {
+        id: 'client-page',
+        title: 'A client’s page and contacts',
+        image: 'client',
+        body: `The page has the client's **Details**, its **Contacts** and its **Spaces and projects**. Select **Edit client** to change the details. An email address opens a new message in your email app, and a website opens in your browser.
+
+To add a person, select **Add contact**, enter their name and, if you like, their job title, email, phone and notes. The first contact you add is the **main contact**, who shows in the list of clients.
+
+Open the menu at the end of a contact's row to **Edit** them, choose **Make main contact**, or **Delete** them.`
+      },
+      {
+        id: 'link-work',
+        title: 'Link spaces and projects to a client',
+        image: 'clientLink',
+        body: `You can link work in three ways:
+
+- On the client's page, select **Link work** and choose a space or project.
+- Right-click a space or project in the Spaces panel, or open its page's **⋮** menu, and choose **Client**.
+- When you create a space, choose **Client** as its type, then pick the client.
+
+Linking a space covers all its projects. A project can have its own client instead, for example when one space holds work for several clients. The client's name shows at the top of its spaces, folders, projects and tasks; select it to open the client.
+
+To take a link away, choose **Remove link** in the row's menu on the client's page, or clear the client in the **Client** dialog. The work itself stays. You can link the spaces and projects you're allowed to rename.`
+      },
+      {
+        id: 'archive-client',
+        title: 'Archive or delete a client',
+        body: `Open the **⋮** menu on the client's page.
+
+- **Archive client**: for a client you no longer work with. It leaves the current list and can't be linked to new work. Its contacts, spaces and projects stay. To bring it back, choose **Archived** under **Show**, open the client and choose **Restore client**.
+- **Delete client**: deletes the client and its contacts for good. Its spaces, projects and tasks stay, without a client.`
       }
     ]
   },
@@ -626,7 +693,7 @@ Granite switches by itself when you change Windows' mode (Windows **Settings > P
         image: 'backup',
         body: `Choose **File > Backup and restore…**, or open **Settings** and select the **Backup** tab. Only the Owner and Admins can back up or restore.
 
-A backup is one file that ends in \`.granitebackup\`. It holds everything in Granite: spaces, folders, projects, tasks, docs, goals, dashboards, time entries, users and their passwords, and all attachments. You can copy it to another drive like any other file.`
+A backup is one file that ends in \`.granitebackup\`. It holds everything in Granite: spaces, folders, projects, tasks, clients and contacts, docs, goals, dashboards, time entries, users and their passwords, and all attachments. You can copy it to another drive like any other file.`
       },
       {
         id: 'back-up-now',
@@ -717,6 +784,7 @@ To keep a copy of your work, use **Settings > Backup** (see Backup and restore).
           ['Ctrl+3', 'My Tasks'],
           ['Ctrl+4', 'Dashboards'],
           ['Ctrl+5', 'Docs'],
+          ['Ctrl+6', 'Clients'],
           ['Ctrl+,', 'Settings'],
           ['Ctrl+Shift+N', 'New space'],
           ['Ctrl+Enter', 'Send a comment'],

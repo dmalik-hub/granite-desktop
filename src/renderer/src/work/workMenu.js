@@ -12,6 +12,8 @@ export function workMenuItems(node, user, dialogs) {
     onClick: () => dialogs.open({ kind: 'delete', ...node })
   };
 
+  const client = { label: 'Client', onClick: () => dialogs.open({ kind: 'client', ...node }) };
+
   if (node.type === 'space') {
     if (can('folders.manage')) items.push({ label: 'New folder', onClick: () => dialogs.open({ kind: 'create-folder', spaceId: node.id }) });
     if (can('projects.create')) {
@@ -19,6 +21,7 @@ export function workMenuItems(node, user, dialogs) {
     }
     if (can('spaces.manage') || can('spaces.create')) {
       items.push('divider', { label: 'Members and access', onClick: () => dialogs.open({ kind: 'members', id: node.id, name: node.name }) });
+      if (can('clients.view')) items.push(client);
       items.push(rename, remove);
     }
   }
@@ -33,7 +36,7 @@ export function workMenuItems(node, user, dialogs) {
   }
   if (node.type === 'project') {
     if (can('tasks.create')) items.push({ label: 'New task', onClick: () => dialogs.open({ kind: 'create-task', projectId: node.id }) });
-    if (can('projects.create') || can('projects.manage')) items.push('divider', rename, remove);
+    if (can('projects.create') || can('projects.manage')) items.push('divider', ...(can('clients.view') ? [client] : []), rename, remove);
   }
   while (items[0] === 'divider') items.shift();
   return items;
