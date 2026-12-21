@@ -23,6 +23,8 @@ export function buildMenu({ getWindow, signedIn, getDbInfo }) {
         { label: 'Export all tasks to CSV…', enabled: signedIn, click: () => send('export-tasks') },
         { label: 'Export time entries to CSV…', enabled: signedIn, click: () => send('export-time') },
         { type: 'separator' },
+        { label: 'Backup and restore…', enabled: signedIn, click: () => send('open-backup') },
+        { type: 'separator' },
         { label: 'Settings', accelerator: 'CmdOrCtrl+,', enabled: signedIn, click: () => send('navigate', 'settings') },
         { label: 'Sign out', enabled: signedIn, click: () => send('sign-out') },
         { type: 'separator' },

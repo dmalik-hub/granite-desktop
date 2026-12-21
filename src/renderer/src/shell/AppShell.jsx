@@ -124,8 +124,12 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
         if (command === 'open-task' && payload) setRoute({ page: 'task', id: payload.taskId ?? payload, projectId: payload.projectId });
         if (command === 'export-tasks') exportCsv(() => api.exportTasks({ type: 'all' }));
         if (command === 'export-time') exportCsv(() => api.exportTime({}));
+        if (command === 'open-backup') {
+          if (user.permissions.includes('backup.manage')) setRoute({ page: 'settings', tab: 'backup', at: Date.now() });
+          else setToast({ kind: 'info', title: 'Backup and restore', subtitle: 'Only the Owner and Admins can back up or restore Granite.' });
+        }
       }),
-    [canCreateSpace, onSignOut, refresh, exportCsv, focusSearch]
+    [canCreateSpace, onSignOut, refresh, exportCsv, focusSearch, user]
   );
 
   const unread = sidebar?.counts?.inbox ?? 0;

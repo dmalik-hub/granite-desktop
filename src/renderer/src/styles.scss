@@ -2108,6 +2108,11 @@ mark {
   padding: $spacing-05;
 }
 
+// Label and value pairs, e.g. the details of a backup in the restore dialog.
+.granite-facts dd {
+  margin-bottom: $spacing-03;
+}
+
 .granite-members__actions {
   display: flex;
   align-items: center;

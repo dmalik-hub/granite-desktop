@@ -18,6 +18,7 @@ import * as automations from './services/automations.js';
 import * as finder from './services/search.js';
 import * as transfer from './services/transfer.js';
 import * as appearance from './services/appearance.js';
+import { registerBackupIpc } from './backupIpc.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
 /** Turns errors into plain objects; only AuthError messages reach the UI. */
@@ -294,6 +295,9 @@ export function registerIpc({ db, app, onAuthChange, sessionStore }) {
     pendingImports.delete(token);
     return transfer.importTasks(db, uid(), pending.projectId, pending.text, mapping, pending.fileName);
   });
+
+  // Settings > Backup: one-click backup, automatic backups and restore.
+  registerBackupIpc({ db, app, handle, requireUser });
 
   // Every minute: due reminders, "due today"/"overdue" notices and date
   // automations. The signed-in user also gets a Windows notification.

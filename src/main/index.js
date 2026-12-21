@@ -4,6 +4,7 @@ import { getDatabaseInfo, openDatabase } from './db/index.js';
 import { registerIpc } from './ipc.js';
 import { buildMenu } from './menu.js';
 import { createSessionStore } from './sessionStore.js';
+import { applyPendingRestore } from './backup.js';
 
 let db;
 let dbPath;
@@ -70,6 +71,12 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     // The database lives in the user's app data folder,
     // e.g. C:\Users\<you>\AppData\Roaming\Granite\granite.db
+    // A restore chosen in Settings > Backup is put in place before the database opens.
+    try {
+      applyPendingRestore(app.getPath('userData'));
+    } catch (err) {
+      console.error('Restore could not be finished', err);
+    }
     dbPath = join(app.getPath('userData'), 'granite.db');
     db = openDatabase(dbPath);
 

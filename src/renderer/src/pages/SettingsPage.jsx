@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,6 +19,7 @@ import HelpLink from '../manual/HelpLink.jsx';
 import UsersTab from '../settings/UsersTab.jsx';
 import RolesTab from '../settings/RolesTab.jsx';
 import AccountTab from '../settings/AccountTab.jsx';
+import BackupTab from '../settings/BackupTab.jsx';
 
 const THEMES = ['white', 'g10', 'g90', 'g100'];
 
@@ -29,6 +30,7 @@ const THEMES = ['white', 'g10', 'g90', 'g100'];
  */
 export default function SettingsPage({ user, navigate, route, onRefresh }) {
   const canSeeUsers = user.permissions.includes('users.view');
+  const canBackup = user.permissions.includes('backup.manage');
   const tabs = [
     { key: 'appearance', label: 'Appearance', help: 'appearance' },
     ...(canSeeUsers
@@ -37,9 +39,16 @@ export default function SettingsPage({ user, navigate, route, onRefresh }) {
           { key: 'roles', label: 'Roles', help: 'access' }
         ]
       : []),
-    { key: 'account', label: 'Account', help: 'access' }
+    { key: 'account', label: 'Account', help: 'access' },
+    ...(canBackup ? [{ key: 'backup', label: 'Backup', help: 'backup' }] : [])
   ];
   const [tab, setTab] = useState(() => Math.max(0, tabs.findIndex((t) => t.key === route?.tab)));
+  // File > Backup and restore… can open this page on a tab while it is already showing.
+  useEffect(() => {
+    const index = tabs.findIndex((t) => t.key === route?.tab);
+    if (index >= 0) setTab(index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.tab, route?.at]);
   const current = tabs[tab] ?? tabs[0];
 
   return (
@@ -51,7 +60,7 @@ export default function SettingsPage({ user, navigate, route, onRefresh }) {
       <div className="granite-page__header">
         <div>
           <h1 className="granite-page__title">Settings</h1>
-          <p className="granite-type-body-01 granite-muted">People, roles, the account holder and your preferences.</p>
+          <p className="granite-type-body-01 granite-muted">People, roles, the account holder, backups and your preferences.</p>
         </div>
         <div className="granite-page__actions">
           <HelpLink topic={current.help} navigate={navigate} />
@@ -71,6 +80,7 @@ export default function SettingsPage({ user, navigate, route, onRefresh }) {
               {t.key === 'users' && tab === tabs.indexOf(t) && <UsersTab user={user} />}
               {t.key === 'roles' && tab === tabs.indexOf(t) && <RolesTab />}
               {t.key === 'account' && tab === tabs.indexOf(t) && <AccountTab onSaved={onRefresh} />}
+              {t.key === 'backup' && tab === tabs.indexOf(t) && <BackupTab />}
             </TabPanel>
           ))}
         </TabPanels>
