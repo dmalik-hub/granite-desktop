@@ -39,6 +39,7 @@ function getEntryRow(db, entryId) {
 }
 
 function requireEntryEdit(db, userId, entry) {
+  if (entry.invoice_line_id) throw new AuthError('This time is on an invoice, so it can’t be changed.');
   if (entry.user_id !== userId && !hasPermission(db, userId, 'time.view_all')) {
     throw new AuthError('You can only change your own time entries.');
   }
@@ -182,7 +183,8 @@ export function taskTime(db, userId, taskId) {
     seconds: entrySeconds(e, now),
     description: e.description,
     billable: !!e.is_billable,
-    canEdit: e.user_id === userId || all
+    invoiced: !!e.invoice_line_id,
+    canEdit: !e.invoice_line_id && (e.user_id === userId || all)
   }));
   const estimate = db.prepare('SELECT time_estimate_minutes AS m FROM tasks WHERE id = ?').get(taskId).m;
   return {

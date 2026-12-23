@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Button, Column, Form, Grid, InlineNotification, Loading, Stack, TextInput } from '@carbon/react';
+import { Button, Column, Form, Grid, InlineNotification, Loading, Stack, TextArea, TextInput } from '@carbon/react';
+import { CurrencyField } from '../invoices/money.jsx';
 import { api } from '../api.js';
 
 const FIELDS = [
   'businessName', 'legalName', 'taxId', 'email', 'phone', 'website',
-  'addressLine1', 'addressLine2', 'city', 'region', 'postalCode', 'country'
+  'addressLine1', 'addressLine2', 'city', 'region', 'postalCode', 'country',
+  'currency', 'invoiceTermsDays', 'invoiceTaxRate', 'paymentDetails'
 ];
 
 /**
@@ -122,6 +124,30 @@ export default function AccountTab({ onSaved }) {
                   </Column>
                 </Grid>
                 <TextInput {...field('country', 'Country')} />
+              </Stack>
+
+              <Stack gap={7}>
+                <h3 className="granite-type-heading-compact-01">Invoices</h3>
+                <CurrencyField
+                  id="account-currency"
+                  value={values.currency}
+                  readOnly={readOnly}
+                  helperText="For clients without their own currency. Check their hourly rates after a change."
+                  onChange={(currency) => {
+                    setSaved(false);
+                    setValues((v) => ({ ...v, currency }));
+                  }}
+                  error={error?.field === 'currency' ? error.message : null}
+                />
+                <TextInput {...field('invoiceTermsDays', 'Days to pay')} helperText="Sets the due date of new invoices. You can change it on each one." />
+                <TextInput {...field('invoiceTaxRate', 'Tax rate (%)')} helperText="New invoices start with it. Use 0 for no tax." />
+                <TextArea
+                  {...field('paymentDetails', 'Payment details')}
+                  rows={3}
+                  enableCounter
+                  maxCount={1000}
+                  helperText="Printed on every invoice, for example your bank account."
+                />
               </Stack>
             </Stack>
             {!readOnly && (

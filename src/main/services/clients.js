@@ -214,10 +214,13 @@ export function setClientArchived(db, userId, clientId, archived) {
   return getClient(db, userId, clientId);
 }
 
-/** Deletes the client and its contacts. Spaces and projects stay, without a client. */
+/** Deletes the client and its contacts; not one with invoices. Spaces and projects stay, without a client. */
 export function deleteClient(db, userId, clientId) {
   requireManage(db, userId);
   const client = clientRow(db, clientId);
+  if (db.prepare('SELECT 1 FROM invoices WHERE client_id = ?').get(clientId)) {
+    throw new AuthError('This client has invoices, so it can’t be deleted. Archive it instead, or delete its drafts first.');
+  }
   db.transaction(() => {
     db.prepare('DELETE FROM clients WHERE id = ?').run(clientId);
     log(db, userId, 'client', clientId, 'deleted', { name: client.name });

@@ -87,7 +87,26 @@ contextBridge.exposeInMainWorld('granite', {
     choices: () => call('clients:choices'),
     linkChoices: (id) => call('clients:linkChoices', id),
     ofPlace: (place) => call('clients:ofPlace', place),
-    setPlace: (place, clientId) => call('clients:setPlace', place, clientId)
+    setPlace: (place, clientId) => call('clients:setPlace', place, clientId),
+    billing: (id) => call('clients:billing', id),
+    updateBilling: (id, input) => call('clients:updateBilling', id, input)
+  },
+  invoices: {
+    list: (clientId) => call('invoices:list', clientId),
+    unbilled: () => call('invoices:unbilled'),
+    preview: (clientId, options) => call('invoices:preview', clientId, options),
+    get: (id) => call('invoices:get', id),
+    create: (clientId, options) => call('invoices:create', clientId, options),
+    update: (id, patch) => call('invoices:update', id, patch),
+    addLine: (id, input) => call('invoices:addLine', id, input),
+    updateLine: (lineId, input) => call('invoices:updateLine', lineId, input),
+    removeLine: (lineId) => call('invoices:removeLine', lineId),
+    issue: (id, input) => call('invoices:issue', id, input),
+    markPaid: (id, paidOn) => call('invoices:markPaid', id, paidOn),
+    markUnpaid: (id) => call('invoices:markUnpaid', id),
+    makeVoid: (id) => call('invoices:void', id),
+    remove: (id) => call('invoices:delete', id),
+    export: (id) => call('invoices:export', id)
   },
   reports: {
     client: (clientId, options) => call('reports:client', clientId, options),

@@ -148,6 +148,14 @@ Files attached to tasks are copied to `%APPDATA%\Granite\attachments\`.
 
 Paste `%APPDATA%\Granite` into File Explorer's address bar to open the folder. Deleting `granite.db` resets the app to empty (do this only if you mean to). The database is created and upgraded automatically on start-up.
 
+### Invoices (0.5.11)
+
+- **Invoices:** under **Clients** in the side panel. Shows billable time not invoiced yet and its value per client, and every invoice with its status. Each client's page lists its own.
+- **From tracked time:** pick the period, one line per task or per project, and the hourly rate. An entry can be on one invoice only, and can't be edited while it is. Fixed-price lines and discounts can be added.
+- **Steps:** draft, issued (gets its number; lines, names and addresses are fixed), paid or void. Voiding, or deleting a draft, frees the time.
+- **Billing details:** address, tax ID, currency and hourly rate on each client; currency, days to pay, tax rate and payment details in **Settings > Account**.
+- **Access:** Owner, Admin and Manager (*invoices.manage*). Members see billing addresses but no rates or invoices.
+
 ### Client progress reports (0.5.10)
 
 - **Progress report:** on a client's page. Pick the period, the projects and whether to show tracked time. It shows totals, overall progress and each project's tasks (done in the period, plus all open ones). It never includes people, priorities, comments, descriptions or estimates.
