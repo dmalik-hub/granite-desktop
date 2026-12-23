@@ -12,7 +12,7 @@ import { AuthError, hasPermission } from './auth.js';
 import { PROJECT_CLIENT, clientRow, requireView, visibleMarks } from './clients.js';
 import { checkCurrency, currencyDigits, decimalText, mulDiv, parseDecimal, percentText } from './money.js';
 import { addDays, isIsoDate, localToday } from './recurrence.js';
-import { localDate } from './tracking.js';
+import { localDate } from './time.js';
 import { safeName } from './transfer.js';
 import { taxRate } from './users.js';
 import { log, notFound, requirePermission } from './work.js';

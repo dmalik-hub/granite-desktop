@@ -103,15 +103,28 @@ Several of these can live at a space, folder or project level, as in ClickUp. Th
 | 2 | Custom fields | `custom_fields` (text, long text, number, money, date, checkbox, dropdown, labels, email, phone, URL, rating, progress, user), `custom_field_options` for dropdown and label choices, `task_custom_values` (one value per task per field). |
 | 3 | Task details | `checklists` and `checklist_items` (nestable, assignable), `attachments` (on a task, comment or doc; files copied into the app data folder), `mentions` (@mentions), `task_watchers`. Dates, multiple assignees, tags and comments were already in 001. |
 | 4 | Dependencies | `task_dependencies`: one row means *A blocks B* (so B is waiting on A); `relates_to` links without blocking. A task cannot depend on itself. |
-| 5 | Time tracking and estimates | `time_entries` (start, end, duration, billable, note, and `invoice_line_id` for the invoice line that bills it). Only one running timer per user. Estimates use `tasks.time_estimate_minutes`. |
+| 5 | Time tracking and estimates | `time_entries` (start, end, duration, billable, note, and `invoice_line_id` for the invoice line that bills it; `task_id` is empty for time without a task). Only one running timer per user. Estimates use `tasks.time_estimate_minutes`. See *Time tracking (migration 011)* below. |
 | 6 | Recurring tasks and templates | `task_recurrences` (RFC 5545 rule such as `FREQ=WEEKLY;BYDAY=MO`, repeat on schedule or on completion), `templates` (JSON snapshot of a task, project, folder, space, doc or checklist). |
 | 7 | Docs and wiki pages | `docs`: belong to a space (optionally a folder or project), nest via `parent_doc_id`, markdown content. |
 | 8 | Goals | `goal_folders`, `goals`, `goal_targets` (number, currency, true/false, or tasks), `goal_target_tasks` for task-based targets. |
-| 9 | Dashboards | `dashboards` and `dashboard_widgets` (bar, line, pie, number, task list, workload, time tracked, goal progress, text) with grid position and JSON config. |
+| 9 | Dashboards | `dashboards` and `dashboard_widgets` (bar, line, pie, number, task list, workload, time tracked, time report, goal progress, text) with grid position and JSON config. |
 | 10 | Automations | `automations`: trigger type (e.g. `status_changed`), JSON trigger config, conditions and actions (e.g. assign to a user). `automation_runs` logs each run. |
 | 11 | Search and My Work | `search_index`: SQLite full-text index over task titles and descriptions, docs and comments, kept up to date by triggers. `user_favorites` for pinned items. My Work is built from assignments, due dates, mentions and notifications. |
 | 12 | Notifications and reminders | `notifications` (inbox: read, cleared, snoozed), `notification_preferences` (per type, with optional Windows toast), `reminders` (optional task link, optional repeat rule). |
 | 13 | CSV import/export | `data_transfers`: history of each import or export, with the column mapping, row counts and errors. |
+
+### Time tracking (migration 011)
+
+| Table | Purpose |
+|---|---|
+| `time_labels`, `time_entry_labels` | Labels for time entries, shared by the workspace and separate from task `tags`. |
+| `deleted_time_entries` | Deleted entries as JSON, restorable for 30 days. |
+| `task_estimates` | An assignee's own estimate on a task. Without rows, the task's estimate is split evenly. |
+| `user_capacity`, `days_off` | Planned minutes for Monday to Sunday per person (JSON), and days with no capacity for everyone. |
+| `timesheets`, `timesheet_comments` | One row per person and submitted week: `pending`, `changes`, `approved` or `withdrawn`, the reviewer, and comments. A week without a row has not been submitted. |
+| `timesheet_submitters`, `timesheet_approvers`, `timesheet_reminders` | Who is reminded to submit, who approves them, and which reminders were sent. |
+
+`spaces` gained `billable_default` (empty = the workspace's setting) and `time_tracking` (0 = off). Workspace settings are in `app_settings`. The new permission `time.manage` (Owner, Admin) covers time settings, everyone's capacity, approving any timesheet and changing submitted time.
 
 New permissions for these (folders, custom fields, shared views, docs, templates, time tracking, goals, dashboards, automations, import, export) are granted to the built-in roles: Owner and Admin get all, Manager gets most, Member can share views, write docs and track time, Guest gets none.
 

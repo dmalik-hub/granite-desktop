@@ -257,7 +257,7 @@ export default function TaskPage({ route, navigate, dialogs, version, user }) {
         <Tile className="granite-task__side granite-task__fields">
           <h2 className="granite-section__title">Time</h2>
           <Layer>
-            <TimeTracking task={task} editable={editable} run={run} onChanged={load} />
+            <TimeTracking task={task} user={user} editable={editable} run={run} onChanged={load} navigate={navigate} />
           </Layer>
         </Tile>
 

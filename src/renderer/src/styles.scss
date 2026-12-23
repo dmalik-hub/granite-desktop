@@ -1477,6 +1477,39 @@ body,
   }
 }
 
+.granite-time__actions {
+  display: flex;
+}
+
+.granite-time__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-03;
+  margin-block-start: $spacing-03;
+}
+
+.granite-time__clock {
+  @include type-style('heading-04');
+  font-variant-numeric: tabular-nums;
+}
+
+// Start, end and time spent on one line.
+.granite-time__span {
+  display: flex;
+  gap: $spacing-05;
+}
+
+.granite-row__time {
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+  white-space: nowrap;
+}
+
+.granite-row-actions {
+  text-align: end;
+}
+
 // Timesheets.
 .granite-week-nav {
   display: flex;
@@ -1489,10 +1522,43 @@ body,
 }
 
 .granite-timesheet {
-  th:not(:first-child),
   td.granite-num {
-    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
+
+  // Times line up with the text of the ghost buttons in the day cells.
+  .granite-num .cds--btn {
+    margin-inline-start: calc(-1 * #{$spacing-05});
+  }
+}
+
+.granite-week-status {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  margin-block: $spacing-05;
+}
+
+.granite-week-filters {
+  margin-block-start: $spacing-07;
+}
+
+.granite-filters__switch {
+  width: shell.mini-units(28);
+  margin-inline-start: auto;
+}
+
+.granite-week-comments {
+  margin-block-start: $spacing-07;
+}
+
+.granite-report-sub.granite-report-sub {
+  padding-inline-start: $spacing-07;
+}
+
+.granite-report-range {
+  margin-block-end: $spacing-05;
 }
 
 .granite-timesheet__today {
@@ -1553,6 +1619,11 @@ body,
   gap: $spacing-05;
   min-width: 0;
   grid-column: span 4;
+}
+
+// A table needs half of the 16 columns.
+.granite-widget--table {
+  grid-column: span 8;
 }
 
 .granite-widget__head {

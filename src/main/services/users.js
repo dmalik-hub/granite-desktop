@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { AuthError, getUser, hasPermission } from './auth.js';
 import { hashPassword, verifyPassword, MIN_PASSWORD_LENGTH } from './passwords.js';
 import { spaceAccess } from './work.js';
-import { stopRunning } from './tracking.js';
+import { stopRunning } from './time.js';
 import { checkCurrency, parseDecimal, percentText } from './money.js';
 
 const USERNAME_RE = /^[a-zA-Z0-9._-]{3,32}$/;

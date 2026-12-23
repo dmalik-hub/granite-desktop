@@ -16,6 +16,12 @@ import ClientReportPage from '../reports/ClientReportPage.jsx';
 import InvoicesPage from '../invoices/InvoicesPage.jsx';
 import InvoicePage from '../invoices/InvoicePage.jsx';
 import TimesheetsPage from '../pages/TimesheetsPage.jsx';
+import TeamTimesheetsPage from '../pages/TeamTimesheetsPage.jsx';
+import TimesheetApprovalsPage from '../pages/TimesheetApprovalsPage.jsx';
+import TimeReportPage from '../pages/TimeReportPage.jsx';
+import DeletedTimePage from '../pages/DeletedTimePage.jsx';
+import TimeDialogs from '../time/TimeDialogs.jsx';
+import { Clock } from '../time/bits.jsx';
 import { AssignedCommentsPage, InboxPage, RepliesPage } from '../pages/InboxPages.jsx';
 import MyTasksPage from '../pages/MyTasksPage.jsx';
 import SearchPage from '../pages/SearchPage.jsx';
@@ -24,7 +30,6 @@ import ManualPage from '../manual/ManualPage.jsx';
 import { TimerProvider, useTimer } from './timer.jsx';
 import { AppearanceProvider } from './appearance.jsx';
 import SettingsPage from '../pages/SettingsPage.jsx';
-import { clock } from '../work/format.js';
 import WorkPage from '../work/WorkPage.jsx';
 import TaskPage from '../work/TaskPage.jsx';
 import { useWorkDialogs } from '../work/WorkDialogs.jsx';
@@ -136,6 +141,10 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
           refresh();
           setInboxKey((k) => k + 1);
         }
+        if (command === 'open-timesheet' && payload) {
+          const [personId, weekStart] = payload.split('|');
+          setRoute({ page: 'timesheets', personId, weekStart });
+        }
         if (command === 'open-task' && payload) setRoute({ page: 'task', id: payload.taskId ?? payload, projectId: payload.projectId });
         if (command === 'export-tasks') exportCsv(() => api.exportTasks({ type: 'all' }));
         if (command === 'export-time') exportCsv(() => api.exportTime({}));
@@ -151,7 +160,7 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
 
   return (
     <AppearanceProvider user={user}>
-    <TimerProvider>
+    <TimerProvider user={user}>
       {/* The header stays Gray 100 in every theme: Carbon's inline-theming example
           of a high-contrast UI shell (carbon-website elements/color/usage.mdx). */}
       <Theme theme="g100">
@@ -170,7 +179,7 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
             Granite
           </HeaderName>
           <HeaderGlobalBar>
-            <HeaderTimer navigate={setRoute} />
+            <HeaderTimer />
             <HeaderGlobalAction aria-label="Search" onClick={focusSearch}>
               <SearchIcon size={20} />
             </HeaderGlobalAction>
@@ -238,6 +247,7 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
       </div>
 
       {dialogs.element}
+      <TimeDialogs user={user} navigate={setRoute} />
 
       {toast && (
         <div className="granite-toast">
@@ -275,24 +285,32 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
   );
 }
 
-/** Running timer in the header: elapsed time, open the task, stop. */
-function HeaderTimer({ navigate }) {
-  const { timer, elapsed, stop } = useTimer();
-  if (!timer) return null;
+/** Track time in the header: opens the dialog; a running timer shows its clock and a stop button. */
+function HeaderTimer() {
+  const { timer, canTrack, stop, openTrack } = useTimer();
+  useEffect(
+    () =>
+      window.granite?.onMenuCommand(({ command }) => {
+        if (command === 'track-time' && canTrack) openTrack();
+      }),
+    [canTrack, openTrack]
+  );
+  if (!canTrack) return null;
   return (
     <>
-      <span className="granite-header-timer" aria-hidden="true">
-        {clock(elapsed)}
-      </span>
-      <HeaderGlobalAction
-        aria-label={`Timer running on ${timer.taskTitle}. Open the task`}
-        onClick={() => navigate({ page: 'task', id: timer.taskId, projectId: timer.projectId })}
-      >
+      {timer && (
+        <span className="granite-header-timer" aria-hidden="true">
+          <Clock startedAt={timer.startedAt} />
+        </span>
+      )}
+      <HeaderGlobalAction aria-label={timer ? `Timer running on ${timer.taskTitle ?? 'no task'}` : 'Track time'} onClick={openTrack}>
         <Time size={20} />
       </HeaderGlobalAction>
-      <HeaderGlobalAction aria-label="Stop timer" onClick={() => stop().catch(console.error)}>
-        <StopFilledAlt size={20} />
-      </HeaderGlobalAction>
+      {timer && (
+        <HeaderGlobalAction aria-label="Stop timer" onClick={stop}>
+          <StopFilledAlt size={20} />
+        </HeaderGlobalAction>
+      )}
     </>
   );
 }
@@ -323,7 +341,13 @@ function Page({ route, user, account, onSignOut, onRefresh, navigate, dialogs, v
   if (route.page === 'client-report') return <ClientReportPage key={route.id} route={route} user={user} navigate={navigate} version={version} exportFile={exportCsv} />;
   if (route.page === 'invoices') return <InvoicesPage key={version} route={route} navigate={navigate} />;
   if (route.page === 'invoice') return <InvoicePage key={route.id} route={route} user={user} navigate={navigate} exportFile={exportCsv} />;
-  if (route.page === 'timesheets') return <TimesheetsPage key={version} user={user} navigate={navigate} />;
+  if (route.page === 'timesheets') {
+    return <TimesheetsPage key={`${route.personId}:${route.weekStart}`} route={route} user={user} navigate={navigate} exportCsv={exportCsv} />;
+  }
+  if (route.page === 'team-timesheets') return <TeamTimesheetsPage navigate={navigate} />;
+  if (route.page === 'timesheet-approvals') return <TimesheetApprovalsPage navigate={navigate} onListsChanged={onListsChanged} />;
+  if (route.page === 'time-report') return <TimeReportPage user={user} navigate={navigate} exportCsv={exportCsv} />;
+  if (route.page === 'deleted-time') return <DeletedTimePage navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
     return (
       <WorkPage

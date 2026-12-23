@@ -13,7 +13,7 @@ import { currencyDigits, decimalText, mulDiv, parseDecimal } from '../src/main/s
 import * as work from '../src/main/services/work.js';
 import * as people from '../src/main/services/users.js';
 import * as clients from '../src/main/services/clients.js';
-import * as tracking from '../src/main/services/tracking.js';
+import * as tracking from '../src/main/services/time.js';
 import * as inv from '../src/main/services/invoices.js';
 
 const PW = 'correct horse';
@@ -217,7 +217,7 @@ test('upgrading a 0.5.10 database keeps its data', () => {
   const old = new Database(':memory:');
   migrate(old, migrations.filter((m) => m.version < 10));
   old.exec("INSERT INTO account (id, business_name) VALUES (1, 'Acme'); INSERT INTO clients (id, name) VALUES ('c1', 'Northwind')");
-  assert.deepEqual(migrate(old).length, 1);
+  assert.equal(migrate(old).length, migrations.filter((m) => m.version >= 10).length);
   assert.deepEqual(old.prepare('SELECT name, currency FROM clients').all(), [{ name: 'Northwind', currency: null }]);
   assert.equal(old.prepare('SELECT invoice_terms_days AS d FROM account').get().d, 30);
   assert.equal(currentVersion(old), currentVersion(db));

@@ -5,6 +5,8 @@ import { setupOwner } from '../src/main/services/auth.js';
 import { createSpace } from '../src/main/services/workspace.js';
 import * as work from '../src/main/services/work.js';
 import * as tracking from '../src/main/services/tracking.js';
+import * as time from '../src/main/services/time.js';
+import { timesheet } from '../src/main/services/timesheets.js';
 import { addDays, localToday } from '../src/main/services/recurrence.js';
 
 async function seed() {
@@ -36,38 +38,38 @@ test('timers: start, switch and stop; one running timer per person', async () =>
   const { db, owner, project } = await seed();
   const a = work.createTask(db, owner, { projectId: project.id, title: 'Copy' }).id;
   const b = work.createTask(db, owner, { projectId: project.id, title: 'Design' }).id;
-  let timer = tracking.startTimer(db, owner, a);
+  let timer = time.startTimer(db, owner, a);
   assert.equal(timer.taskTitle, 'Copy');
   // Back-date the running timer by 30 minutes.
   db.prepare('UPDATE time_entries SET started_at = ? WHERE ended_at IS NULL').run(new Date(Date.now() - 30 * 60000).toISOString());
-  timer = tracking.startTimer(db, owner, b);
+  timer = time.startTimer(db, owner, b);
   assert.equal(timer.taskTitle, 'Design');
   const stopped = db.prepare('SELECT duration_seconds AS s FROM time_entries WHERE task_id = ?').get(a);
   assert.ok(stopped.s >= 1799 && stopped.s <= 1801);
-  tracking.stopTimer(db, owner);
-  assert.equal(tracking.currentTimer(db, owner), null);
+  time.stopTimer(db, owner);
+  assert.equal(time.currentTimer(db, owner), null);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM time_entries WHERE ended_at IS NULL').get().n, 0);
 });
 
 test('manual time, estimates and editing entries', async () => {
   const { db, owner, sara, guest, project } = await seed();
   const id = work.createTask(db, owner, { projectId: project.id, title: 'Copy' }).id;
-  let t = tracking.addTimeEntry(db, owner, id, { date: localToday(), duration: '1h 30m', billable: true });
+  let t = time.addTimeEntry(db, owner, id, { date: localToday(), duration: '1h 30m', billable: true });
   assert.equal(t.totalSeconds, 5400);
-  t = tracking.addTimeEntry(db, owner, id, { duration: '45m' });
-  t = tracking.addTimeEntry(db, owner, id, { duration: '1:15' });
-  t = tracking.addTimeEntry(db, owner, id, { duration: '0.5h' });
+  t = time.addTimeEntry(db, owner, id, { duration: '45m' });
+  t = time.addTimeEntry(db, owner, id, { duration: '1:15' });
+  t = time.addTimeEntry(db, owner, id, { duration: '0.5h' });
   assert.equal(t.totalSeconds, 5400 + 2700 + 4500 + 1800);
-  assert.throws(() => tracking.addTimeEntry(db, owner, id, { duration: 'lots' }), /Enter time/);
-  assert.throws(() => tracking.addTimeEntry(db, owner, id, { duration: '25h' }), /24 hours/);
-  assert.throws(() => tracking.addTimeEntry(db, owner, id, { duration: '1h', date: addDays(localToday(), 2) }), /future/);
-  assert.throws(() => tracking.startTimer(db, guest, id), /cannot track time|no longer exists/);
+  assert.throws(() => time.addTimeEntry(db, owner, id, { duration: 'lots' }), /Enter time/);
+  assert.throws(() => time.addTimeEntry(db, owner, id, { duration: '25h' }), /24 hours/);
+  assert.throws(() => time.addTimeEntry(db, owner, id, { duration: '1h', date: addDays(localToday(), 2) }), /future/);
+  assert.throws(() => time.startTimer(db, guest, id), /cannot track time|no longer exists/);
 
   const entry = t.entries.find((e) => e.seconds === 2700);
-  t = tracking.updateTimeEntry(db, owner, entry.id, { duration: '1h', description: 'Edits', billable: true });
+  t = time.updateTimeEntry(db, owner, entry.id, { duration: '1h', description: 'Edits', billable: true });
   assert.equal(t.entries.find((e) => e.id === entry.id).seconds, 3600);
-  assert.throws(() => tracking.updateTimeEntry(db, sara, entry.id, { duration: '2h' }), /your own/);
-  t = tracking.deleteTimeEntry(db, owner, entry.id);
+  assert.throws(() => time.updateTimeEntry(db, sara, entry.id, { duration: '2h' }), /your own/);
+  t = time.deleteTimeEntry(db, owner, entry.id);
   assert.equal(t.entries.length, 3);
 
   const task = work.updateTask(db, owner, id, { timeEstimateMinutes: 240 });
@@ -80,17 +82,17 @@ test('timesheet: a week of one person’s time by task and day', async () => {
   const { db, owner, sara, project } = await seed();
   const id = work.createTask(db, owner, { projectId: project.id, title: 'Copy' }).id;
   const today = localToday();
-  tracking.addTimeEntry(db, owner, id, { date: today, duration: '2h', billable: true });
-  tracking.addTimeEntry(db, owner, id, { date: today, duration: '1h' });
-  const week = tracking.timesheet(db, owner, {});
-  assert.equal(week.weekStart, tracking.mondayOf(today));
+  time.addTimeEntry(db, owner, id, { date: today, duration: '2h', billable: true });
+  time.addTimeEntry(db, owner, id, { date: today, duration: '1h' });
+  const week = timesheet(db, owner, {});
+  assert.equal(week.weekStart, time.mondayOf(today));
   assert.equal(week.rows.length, 1);
   assert.equal(week.rows[0].days[week.days.indexOf(today)], 3 * 3600);
   assert.equal(week.totalSeconds, 3 * 3600);
   assert.equal(week.billableSeconds, 2 * 3600);
   assert.ok(week.people.length >= 2);
-  assert.throws(() => tracking.timesheet(db, sara, { personId: owner }), /only see your own/);
-  assert.equal(tracking.timesheet(db, sara, {}).totalSeconds, 0);
+  assert.throws(() => timesheet(db, sara, { personId: owner }), /only see your own/);
+  assert.equal(timesheet(db, sara, {}).totalSeconds, 0);
 });
 
 test('goals: number, currency, yes/no and task targets roll up to progress', async () => {
@@ -136,8 +138,8 @@ test('dashboard: default widgets and the numbers behind them', async () => {
   work.updateTask(db, owner, soon, { dueDate: today, assigneeIds: [sara, owner], timeEstimateMinutes: 600 });
   const done = work.createTask(db, owner, { projectId: project.id, title: 'Done' }).id;
   work.updateTask(db, owner, done, { statusId: st.Done });
-  tracking.addTimeEntry(db, owner, soon, { duration: '2h', billable: true });
-  tracking.addTimeEntry(db, owner, soon, { duration: '1h' });
+  time.addTimeEntry(db, owner, soon, { duration: '2h', billable: true });
+  time.addTimeEntry(db, owner, soon, { duration: '1h' });
 
   const [dash] = tracking.listDashboards(db, owner);
   assert.equal(dash.name, 'Agency overview');

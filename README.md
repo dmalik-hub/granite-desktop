@@ -148,6 +148,16 @@ Files attached to tasks are copied to `%APPDATA%\Granite\attachments\`.
 
 Paste `%APPDATA%\Granite` into File Explorer's address bar to open the folder. Deleting `granite.db` resets the app to empty (do this only if you mean to). The database is created and upgraded automatically on start-up.
 
+### Time tracking (0.5.12)
+
+- **Timers:** start one from the header clock (Ctrl+T), a task page, a list row, a board card or a right-click on a task, with or without a task. Description, labels and billable can be set while it runs.
+- **Manual time:** a duration, or a start and end time, on any date. Managers and above can add time for others. Deleted entries can be restored for 30 days.
+- **Estimates:** per task and per assignee, with subtasks added up, and a *Time tracked* filter.
+- **Timesheets:** weekly by task or by entry, with capacity and days off, and everyone's week in **All timesheets**.
+- **Approvals:** submit a week, which locks its time; approvers approve it or request changes, one at a time or several at once. Deadlines and reminders are in **Settings > Time tracking**.
+- **Time report:** by person, space, folder, project, task, label or day, with CSV export and a dashboard widget.
+- **Defaults:** billable by default per workspace or space; time tracking can be turned off per space.
+
 ### Invoices (0.5.11)
 
 - **Invoices:** under **Clients** in the side panel. Shows billable time not invoiced yet and its value per client, and every invoice with its status. Each client's page lists its own.

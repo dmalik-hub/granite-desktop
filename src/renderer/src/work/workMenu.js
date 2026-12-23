@@ -12,6 +12,7 @@ export function workMenuItems(node, user, dialogs) {
     onClick: () => dialogs.open({ kind: 'delete', ...node })
   };
 
+  const time = { label: 'Time tracking', onClick: () => dialogs.open({ kind: 'space-time', ...node }) };
   const client = { label: 'Client', onClick: () => dialogs.open({ kind: 'client', ...node }) };
 
   if (node.type === 'space') {
@@ -22,6 +23,7 @@ export function workMenuItems(node, user, dialogs) {
     if (can('spaces.manage') || can('spaces.create')) {
       items.push('divider', { label: 'Members and access', onClick: () => dialogs.open({ kind: 'members', id: node.id, name: node.name }) });
       if (can('clients.view')) items.push(client);
+      items.push(time);
       items.push(rename, remove);
     }
   }

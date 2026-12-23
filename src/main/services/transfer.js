@@ -7,7 +7,7 @@ import { AuthError, hasPermission } from './auth.js';
 import { createTask, getFolderRow, getProjectRow, requireEdit, requirePermission, spaceAccess, updateTask } from './work.js';
 import { visibleSpaces } from './workspace.js';
 import { addDays, isIsoDate, localToday } from './recurrence.js';
-import { localDate } from './tracking.js';
+import { reportEntries } from './time.js';
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 export const MAX_IMPORT_ROWS = 5000;
@@ -138,37 +138,19 @@ export function exportTasks(db, userId, scope) {
   return { fileName, csv: toCsv(headers, rows), rowCount: rows.length };
 }
 
-/** Time entries between two dates (inclusive). Others' time needs time.view_all. */
-export function exportTime(db, userId, { from, to } = {}) {
+const SHEET_STATUS = { not_submitted: 'Not submitted', pending: 'Pending', changes: 'Changes needed', approved: 'Approved' };
+const clockTime = (iso) => new Date(iso).toTimeString().slice(0, 5);
+
+/** Time entries between two dates (inclusive), with the filters of the time report. Others' time needs time.view_all. */
+export function exportTime(db, userId, filters = {}) {
   requirePermission(db, userId, 'data.export', 'Your role cannot export data.');
-  const end = isIsoDate(to) ? to : localToday();
-  const start = isIsoDate(from) ? from : addDays(end, -29);
-  if (start > end) throw new AuthError('The start date must be on or before the end date.', 'from');
-  const all = hasPermission(db, userId, 'time.view_all');
-  const spaces = visibleSpaces(db, userId).map((s) => s.id);
-  const rows = db
-    .prepare(
-      `SELECT e.started_at, e.duration_seconds, e.is_billable, e.description, COALESCE(up.display_name, u.username) AS who,
-              t.title, p.name AS project, sp.name AS space
-         FROM time_entries e JOIN tasks t ON t.id = e.task_id JOIN projects p ON p.id = t.project_id
-         JOIN spaces sp ON sp.id = p.space_id JOIN users u ON u.id = e.user_id LEFT JOIN user_profiles up ON up.user_id = e.user_id
-        WHERE e.ended_at IS NOT NULL AND e.started_at >= ? AND e.started_at < ? AND (? OR e.user_id = ?)
-          AND p.space_id IN (${spaces.length ? spaces.map(() => '?').join(',') : "''"})
-        ORDER BY e.started_at`
-    )
-    .all(
-      new Date(`${addDays(start, -1)}T00:00:00Z`).toISOString(),
-      new Date(`${addDays(end, 2)}T00:00:00Z`).toISOString(),
-      all ? 1 : 0,
-      userId,
-      ...spaces
-    )
-    .filter((r) => localDate(r.started_at) >= start && localDate(r.started_at) <= end);
-  const headers = ['Date', 'Person', 'Space', 'Project', 'Task', 'Hours', 'Billable', 'Description'];
-  const out = rows.map((r) => [
-    localDate(r.started_at), r.who, r.space, r.project, r.title, (r.duration_seconds / 3600).toFixed(2), r.is_billable ? 'Yes' : 'No', r.description ?? ''
+  const { from, to, entries } = reportEntries(db, userId, filters);
+  const headers = ['Date', 'Start', 'End', 'Person', 'Space', 'Project', 'Task', 'Hours', 'Billable', 'Labels', 'Description', 'Timesheet'];
+  const out = entries.map((e) => [
+    e.date, clockTime(e.startedAt), clockTime(e.endedAt), e.who, e.spaceName ?? '', e.projectName ?? '', e.taskTitle ?? '', (e.seconds / 3600).toFixed(2),
+    e.billable ? 'Yes' : 'No', e.labels.join(', '), e.description ?? '', SHEET_STATUS[e.sheetStatus]
   ]);
-  const fileName = `time-${start}-to-${end}.csv`;
+  const fileName = `time-${from}-to-${to}.csv`;
   record(db, userId, { direction: 'export', entity: 'time_entries', fileName, rowCount: out.length });
   return { fileName, csv: toCsv(headers, out), rowCount: out.length };
 }

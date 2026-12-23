@@ -27,6 +27,8 @@ import CustomFieldsModal from './CustomFieldsModal.jsx';
 import FilterBar, { EMPTY_FILTERS, applyFilters, filtersActive } from './FilterBar.jsx';
 import AutomationsModal from './AutomationsModal.jsx';
 import ImportModal from './ImportModal.jsx';
+import { useTimer } from '../shell/timer.jsx';
+import { formatDuration } from './format.js';
 import { api } from '../api.js';
 import HelpLink from '../manual/HelpLink.jsx';
 
@@ -55,15 +57,16 @@ export default function WorkPage({ route, user, navigate, dialogs, version, expo
       api
         .work(scope)
         .then((d) => {
-          setData(d);
+          setData({ ...d, loadedAt: Date.now() });
           setError(null);
         })
         .catch((e) => setError(e.message)),
     [scope]
   );
+  const { changes } = useTimer();
   useEffect(() => {
     load();
-  }, [load, version]);
+  }, [load, version, changes]);
 
   const chooseLayout = (name) => {
     if (!VIEWS.includes(name)) return;
@@ -150,11 +153,15 @@ export default function WorkPage({ route, user, navigate, dialogs, version, expo
       ...extra
     });
 
+  const sum = (key) => data.tasks.reduce((n, t) => n + (t[key] ?? 0), 0);
+  const [tracked, billable, estimate] = [sum('trackedSeconds'), sum('billableSeconds'), sum('timeEstimateMinutes') * 60];
   const kindLabel = { space: data.space.kind === 'client' ? 'Client space' : 'Internal space', folder: 'Folder', project: 'Project' }[scope.type];
   const summary = [
     kindLabel,
     scope.type !== 'project' && `${data.projects.length} ${data.projects.length === 1 ? 'project' : 'projects'}`,
     `${topLevel.length} ${topLevel.length === 1 ? 'task' : 'tasks'}`,
+    tracked > 0 && `${formatDuration(tracked)}${estimate ? ` of ${formatDuration(estimate)}` : ''} tracked`,
+    billable > 0 && `${formatDuration(billable)} billable`,
     data.access === 'view' && 'View only'
   ].filter(Boolean);
 
@@ -298,6 +305,7 @@ export default function WorkPage({ route, user, navigate, dialogs, version, expo
                   onOpen={(t) => navigate({ page: 'task', id: t.id, projectId: t.projectId })}
                   onNewTask={newTask}
                   onUpdate={updateTask}
+                  dialogs={dialogs}
                 />
               )}
             </TabPanel>
@@ -309,6 +317,7 @@ export default function WorkPage({ route, user, navigate, dialogs, version, expo
                   onOpen={(t) => navigate({ page: 'task', id: t.id, projectId: t.projectId })}
                   onNewTask={newTask}
                   onUpdate={updateTask}
+                  dialogs={dialogs}
                 />
               )}
             </TabPanel>
@@ -319,6 +328,7 @@ export default function WorkPage({ route, user, navigate, dialogs, version, expo
                   showProject={scope.type !== 'project'}
                   onOpen={(t) => navigate({ page: 'task', id: t.id, projectId: t.projectId })}
                   onUpdate={updateTask}
+                  dialogs={dialogs}
                 />
               )}
             </TabPanel>

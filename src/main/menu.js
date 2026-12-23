@@ -18,6 +18,7 @@ export function buildMenu({ getWindow, signedIn, getDbInfo }) {
       label: '&File',
       submenu: [
         { label: 'New space…', accelerator: 'CmdOrCtrl+Shift+N', enabled: signedIn, click: () => send('new-space') },
+        { label: 'Track time…', accelerator: 'CmdOrCtrl+T', enabled: signedIn, click: () => send('track-time') },
         { label: 'Templates', enabled: signedIn, click: () => send('navigate', 'templates') },
         { type: 'separator' },
         { label: 'Export all tasks to CSV…', enabled: signedIn, click: () => send('export-tasks') },

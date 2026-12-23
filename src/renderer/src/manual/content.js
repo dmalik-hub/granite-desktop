@@ -16,7 +16,9 @@ import timeline from '../assets/manual/timeline.png';
 import task from '../assets/manual/task.png';
 import fields from '../assets/manual/fields.png';
 import repeat from '../assets/manual/repeat.png';
+import trackTime from '../assets/manual/track-time.png';
 import timesheets from '../assets/manual/timesheets.png';
+import timeReport from '../assets/manual/time-report.png';
 import goal from '../assets/manual/goal.png';
 import dashboard from '../assets/manual/dashboard.png';
 import doc from '../assets/manual/doc.png';
@@ -47,7 +49,9 @@ export const SHOTS = {
   task: { src: task, alt: 'A task page with details, subtasks, checklists and comments' },
   fields: { src: fields, alt: 'The Custom fields dialog' },
   repeat: { src: repeat, alt: 'The Repeat dialog of a task' },
+  trackTime: { src: trackTime, alt: 'The Track time dialog, with a timer running' },
   timesheets: { src: timesheets, alt: 'A week on the Timesheets page' },
+  timeReport: { src: timeReport, alt: 'The Time report, grouped by person and project' },
   goal: { src: goal, alt: 'A goal with its targets and progress' },
   dashboard: { src: dashboard, alt: 'A dashboard with number tiles and charts' },
   doc: { src: doc, alt: 'A doc in side by side mode, with the Markdown text and its preview' },
@@ -127,7 +131,7 @@ To see or change the business details, open **Settings** and select the **Accoun
         id: 'layout',
         title: 'The parts of the window',
         image: 'home',
-        body: `- **Header** (top): the Granite name takes you Home. On the right are Search, Notifications, Help and your Profile. When a timer runs, its time shows here too.
+        body: `- **Header** (top): the Granite name takes you Home. On the right are Track time, Search, Notifications, Help and your Profile. When a timer runs, its time shows here too.
 - **Icon rail** (far left): one icon per area of the app.
 - **Side panel**: the list for the area you picked on the rail.
 - **Page**: everything else, where you do your work.`
@@ -143,7 +147,7 @@ To see or change the business details, open **Settings** and select the **Accoun
 - **Docs**: all docs, by space.
 - **Dashboards**: your dashboards.
 - **Goals**: all goals.
-- **Timesheets**: your weekly timesheet.
+- **Timesheets**: your weekly timesheet, everyone's timesheets, approvals and the time report.
 
 The rail follows you: when you open a project, it moves to Spaces; when you open a doc, it moves to Docs.`
       },
@@ -207,12 +211,12 @@ The same menus have **Rename** and **Delete**. Deleting a space, folder or proje
 - Or, in List view, type a name in the row at the end of a status group and press **Enter**.
 - Right-click a project in the Spaces panel and choose **New task**.
 
-Select a task to open its page. In List view, each task's **⋮** menu can open, rename, move it to another status, add a subtask or delete it.`
+Select a task to open its page. In List view, each task's **⋮** menu can open, rename, move it to another status, add a subtask, track time or delete it. Right-click a task in any view for its main actions.`
       },
       {
         id: 'filters',
         title: 'Filter and save views',
-        body: `Above the tasks, type in **Filter by name or tag** to narrow the list. The filter bar adds **Status**, **Assignee**, **Priority** and **Due date** filters, and **Show done tasks**.
+        body: `Above the tasks, type in **Filter by name or tag** to narrow the list. The filter bar adds **Status**, **Assignee**, **Priority**, **Due date** and **Time tracked** filters, and **Show done tasks**.
 
 To keep a set of filters, select **Save view**, name it and, if you like, share it with everyone who can see this place. Saved views remember the layout too (list, board, calendar or timeline). Pick one from **Saved view**.`
       }
@@ -492,29 +496,117 @@ To stop, select **Stop repeating**.`
   {
     id: 'time',
     title: 'Time tracking and timesheets',
-    summary: 'Estimates, timers, manual entries and weekly timesheets.',
+    summary: 'Timers, manual entries, estimates, timesheets, approvals and reports.',
     sections: [
       {
         id: 'track',
-        title: 'Track time on a task',
-        body: `The **Time** panel on a task page:
+        title: 'Start and stop a timer',
+        image: 'trackTime',
+        body: `Select the clock in the header, or press **Ctrl+T**, to open **Track time**. Pick a task, or leave it empty for time without a task, then select **Start timer**. You can add a description, labels and **Billable** before or while the timer runs. The same dialog lists your recent time.
 
-- **Time estimate**: how long you think the task takes, like 2h 30m.
-- **Start timer**: the time runs in the header too, so you can open the task or stop the timer from any page. Only one timer runs at a time.
-- **Add time**: enter time you already spent, like 1h 30m, 45m, 1.5h or 1:30, with a date, a description and whether it is **Billable**.
+You can also start a timer:
 
-Use an entry's options to edit or delete it. Time from the timer isn't billable until you edit the entry and select **Billable**. An entry marked **Invoiced** is on an invoice and can't be changed.`
+- On a task page, in the **Time** panel.
+- With the timer button on a row in List view or a card in Board view.
+- By right-clicking a task in any view and choosing **Start timer**.
+- From a past entry: choose **Start timer again** to track the same task, description and labels.
+
+While a timer runs, its time shows in the header with a stop button. Only one timer runs at a time: starting another stops the first and saves it. To correct a running timer, change its **Start time** in **Track time**.`
+      },
+      {
+        id: 'manual',
+        title: 'Add and change time by hand',
+        body: `Select **Add time** on a task page or on the Timesheets page, or right-click a task and choose **Add time…**.
+
+- Enter the **Time spent**, like 1h 30m, 45m, 1.5h or 1:30.
+- Or enter a **Start time** and **End time** on the 24-hour clock. An end before the start is on the next day.
+- Pick the date and, if you like, add a description and labels.
+- If your role can see everyone's time, pick the **Person** the time is for.
+
+Use an entry's edit and delete buttons, or its **⋮** menu, to change it later. An entry marked **Invoiced** is on an invoice and can't be changed.`
+      },
+      {
+        id: 'billable',
+        title: 'Billable time and labels',
+        body: `**Billable** marks time a client pays for. New time starts as billable or not as set for the space, or for the workspace in **Settings > Time tracking**. You can change it on every entry.
+
+**Labels** say what kind of work it was, such as Design or Meetings. Type a label and press **Enter** to add it. Labels are shared by the whole workspace and are separate from task tags.`
+      },
+      {
+        id: 'estimates',
+        title: 'Estimates and time on tasks',
+        body: `In the **Time** panel of a task page:
+
+- **Time estimate** is how long the whole task should take.
+- When a task has more than one assignee, each has their own estimate. It is an even split until you change it.
+- **Tracked** compares the time spent with the estimate and shows when it is over.
+- **With subtasks** adds the time and estimates of the subtasks.
+
+List view and board cards show each task's tracked time. The **Time tracked** filter finds tasks with any time, no time, or more time than estimated.`
       },
       {
         id: 'timesheets',
         title: 'Timesheets',
         image: 'timesheets',
-        body: `Open **Timesheets** on the icon rail. It shows a week of tracked time per task and day, with the week's total and how much of it is billable. Use the arrows to move a week back or forward. If your role allows it, pick another person to see their timesheet.`
+        body: `Open **Timesheets** on the icon rail. It shows a week of tracked time per task and day, with the day totals, the billable time and your capacity.
+
+- Use the arrows to change week, and **This week** to come back.
+- Select a day's time, or the dash on an empty day, to add time there.
+- Open a row to see, change or delete its entries, or switch to **Entries** for one list of everything.
+- Filter by **Billable**, **Labels** or **Time on the task**.
+- If your role allows it, pick another person to see their timesheet.
+
+**Set capacity…** in the **⋮** menu sets how many hours you plan to work on each day.`
+      },
+      {
+        id: 'team',
+        title: 'All timesheets',
+        body: `**All timesheets** shows everyone's week in one table: time per day, total, capacity, billable time and status. Select a person to open their timesheet. The Owner, Admins and Managers see everyone; other approvers see the people they approve. The Owner and Admins can set anyone's capacity here.`
+      },
+      {
+        id: 'approvals',
+        title: 'Submit and approve timesheets',
+        body: `Approvals are off until the Owner or an Admin turns them on in **Settings > Time tracking**.
+
+1. On your timesheet, go to the week and select **Submit timesheet**. You can add a comment. The approvers are notified and the week's time is locked.
+2. An approver opens **Approvals**, selects one or more timesheets, and chooses **Approve** or **Request changes**. They can also do this on the timesheet itself.
+3. If changes are needed, you get a notification. The week opens again, so you can correct it and submit it again.
+
+**Withdraw** takes back a timesheet that hasn't been reviewed yet. You and your approvers can add comments to a submitted week. The Owner and Admins can approve any timesheet and can still change locked time.`
+      },
+      {
+        id: 'report',
+        title: 'Time report',
+        image: 'timeReport',
+        body: `**Time report** adds up tracked, billable and estimated time for a period.
+
+- **Group by** person, space, folder, project, task, label or day, and **Then by** a second one.
+- Filter by space, billable time, people, labels or timesheet status.
+- **Export to CSV** saves the entries behind the report, if your role can export data.
+
+An entry with two labels counts under both, so label groups can add up to more than the total. Managers and above see everyone's time in the spaces they can open; others see their own. To keep a report in view, add the **Time report (table)** widget to a dashboard.`
+      },
+      {
+        id: 'deleted',
+        title: 'Restore deleted time',
+        body: `Deleted time entries stay in **Timesheets > Recently deleted** for 30 days. Select **Restore** to bring one back.`
+      },
+      {
+        id: 'time-settings',
+        title: 'Time tracking settings',
+        body: `The Owner and Admins set these in **Settings > Time tracking**:
+
+- **New time is billable**: how new time starts in every space that has no setting of its own.
+- **Approvals**: when timesheets are due, reminders before and after the deadline, who submits timesheets and who approves them.
+- **Days off**: public holidays and other days without capacity.
+- **Labels**: rename or delete labels.
+
+For one space, right-click it in the Spaces panel and choose **Time tracking**. There you can turn off time tracking for the space, or choose whether its new time is billable.`
       },
       {
         id: 'export-time',
         title: 'Export time',
-        body: `Choose **File > Export time entries to CSV…** to save your time entries as a spreadsheet file.`
+        body: `Choose **File > Export time entries to CSV…** to save time entries as a spreadsheet file. To export only some of them, use **Export to CSV** on the Time report.`
       }
     ]
   },
@@ -540,7 +632,7 @@ Update a target's value as work moves on. The goal's progress is the average of 
         body: `Open **Dashboards** on the icon rail. A new dashboard can start with the standard widgets.
 
 - Choose a **Space** and a **Period** to change what the widgets count.
-- Select **Add widget** to add a number tile (open, overdue, completed or time tracked), tasks by status, time tracked, workload, overdue tasks, goals or recent activity.
+- Select **Add widget** to add a number tile (open, overdue, completed or time tracked), tasks by status, time tracked, workload, overdue tasks, goals, recent activity or a time report.
 - Use a widget's options to move it earlier or later, or remove it.
 - Share a dashboard with everyone in the workspace, rename it or delete it from the dashboard options. Deleting a dashboard removes only its widgets, never your tasks, time or goals.`
       }
@@ -605,7 +697,7 @@ Each rule has an on and off switch. A rule in a space also runs for every folder
         id: 'inbox',
         title: 'Inbox',
         image: 'inbox',
-        body: `The **Inbox** collects notifications: when you are assigned, mentioned, when a task you are on changes status, when a task you wait on is done, and from automations and reminders. Granite also shows a Windows notification.
+        body: `The **Inbox** collects notifications: when you are assigned, mentioned, when a task you are on changes status, when a task you wait on is done, about timesheets, and from automations and reminders. Granite also shows a Windows notification.
 
 - Choose **New**, **Unread** or **Cleared**.
 - Clear a notification when you are done with it, or move it back to the inbox.
@@ -731,7 +823,7 @@ A private space opens only for the people listed. Any other space opens for ever
         id: 'open-settings',
         title: 'Open Settings',
         image: 'settings',
-        body: `Choose **File > Settings** (Ctrl+,), or select the settings icon beside your name at the bottom of the side panel. Settings has up to five tabs: **Appearance**, **Users**, **Roles**, **Account** and **Backup**. Users and Roles show only for roles that can see the list of people. Backup shows only for the Owner and Admins.
+        body: `Choose **File > Settings** (Ctrl+,), or select the settings icon beside your name at the bottom of the side panel. Settings has up to six tabs: **Appearance**, **Users**, **Roles**, **Account**, **Time tracking** and **Backup**. Users and Roles show only for roles that can see the list of people. Time tracking and Backup show only for the Owner and Admins.
 
 Appearance changes apply right away, and only you see them. Each person who signs in on this PC keeps their own choice.`
       },
@@ -858,6 +950,7 @@ To keep a copy of your work, use **Settings > Backup** (see Backup and restore).
         shortcuts: [
           ['F1', 'Open the Granite manual'],
           ['Ctrl+K', 'Search'],
+          ['Ctrl+T', 'Track time'],
           ['Ctrl+1', 'Home'],
           ['Ctrl+2', 'Inbox'],
           ['Ctrl+3', 'My Tasks'],

@@ -13,6 +13,8 @@ import { PriorityTag } from '../work/TaskBits.jsx';
 import { dayTitle, formatDuration, hours, shortDate, timeAgo } from '../work/format.js';
 import { api } from '../api.js';
 import { useAppearance } from '../shell/appearance.jsx';
+import ReportTable, { GROUP_BY, groupName } from '../time/ReportTable.jsx';
+import { BILLABLE } from './TimesheetsPage.jsx';
 import HelpLink from '../manual/HelpLink.jsx';
 
 const RANGES = [
@@ -27,6 +29,7 @@ const WIDGET_KINDS = {
   number: 'Number',
   pie_chart: 'Tasks by status (donut chart)',
   time_tracked: 'Time tracked (bar chart)',
+  time_report: 'Time report (table)',
   workload: 'Workload',
   task_list: 'Overdue tasks',
   goal_progress: 'Goals',
@@ -291,6 +294,12 @@ function Widget({ widget, data, period, spaceName, navigate, menu }) {
     number: () => <NumberWidget widget={widget} data={data} period={period} />,
     pie_chart: () => <StatusWidget data={data} />,
     time_tracked: () => <TimeWidget data={data} />,
+    time_report: () =>
+      widget.report.rows.length ? (
+        <ReportTable report={widget.report} label={widget.title} size="md" showShare={false} />
+      ) : (
+        <p className="granite-type-body-01 granite-muted">No time tracked {period.noun}.</p>
+      ),
     workload: () => <WorkloadWidget data={data} />,
     task_list: () => <OverdueWidget data={data} navigate={navigate} />,
     goal_progress: () => <GoalsWidget data={data} navigate={navigate} />,
@@ -300,6 +309,12 @@ function Widget({ widget, data, period, spaceName, navigate, menu }) {
   const subtitle = {
     pie_chart: spaceName,
     time_tracked: 'Last 14 days · hours per day',
+    time_report: [
+      `${period.text} by ${groupName(widget.config?.groupBy).toLowerCase()}`,
+      widget.config?.billable !== 'all' && BILLABLE.find((b) => b.id === widget.config?.billable)?.text
+    ]
+      .filter(Boolean)
+      .join(' · '),
     workload: `Estimated hours this week · ${data.capacityHours}h capacity`,
     task_list: data.overdueCount
       ? `${data.overdueCount} ${data.overdueCount === 1 ? 'task' : 'tasks'} past due${data.overdueCount > data.overdue.length ? ` · showing ${data.overdue.length} most urgent` : ''}`
@@ -309,7 +324,7 @@ function Widget({ widget, data, period, spaceName, navigate, menu }) {
   }[widget.type];
 
   return (
-    <Column as={Tile} {...spans} className="granite-widget" role="region" aria-label={widget.title}>
+    <Column as={Tile} {...spans} className={`granite-widget${widget.type === 'time_report' ? ' granite-widget--table' : ''}`} role="region" aria-label={widget.title}>
       {widget.type !== 'number' && (
         <div className="granite-widget__head">
           <div>
@@ -612,6 +627,7 @@ function ActivityWidget({ data, navigate }) {
 function AddWidgetModal({ dashboardId, onClose, onSaved }) {
   const [type, setType] = useState('number');
   const [metric, setMetric] = useState('open');
+  const [report, setReport] = useState({ groupBy: 'person', groupBy2: '', billable: 'all' });
   const [title, setTitle] = useState(METRICS.open);
   const [touched, setTouched] = useState(false);
   const [errors, setErrors] = useState({});
@@ -622,7 +638,7 @@ function AddWidgetModal({ dashboardId, onClose, onSaved }) {
     if (busy) return;
     setBusy(true);
     try {
-      await api.addWidget(dashboardId, { type, title, config: { metric } });
+      await api.addWidget(dashboardId, { type, title, config: type === 'time_report' ? report : { metric } });
       onSaved();
     } catch (e) {
       setErrors(e.field ? { [e.field]: e.message } : { form: e.message });
@@ -672,6 +688,26 @@ function AddWidgetModal({ dashboardId, onClose, onSaved }) {
               <SelectItem key={k} value={k} text={label} />
             ))}
           </Select>
+        )}
+        {type === 'time_report' && (
+          <>
+            <Select id="widget-group" labelText="Group by" value={report.groupBy} onChange={(e) => setReport({ ...report, groupBy: e.target.value })}>
+              {GROUP_BY.map((g) => (
+                <SelectItem key={g.id} value={g.id} text={g.text} />
+              ))}
+            </Select>
+            <Select id="widget-then" labelText="Then by" value={report.groupBy2} onChange={(e) => setReport({ ...report, groupBy2: e.target.value })}>
+              <SelectItem value="" text="Nothing" />
+              {GROUP_BY.filter((g) => g.id !== report.groupBy).map((g) => (
+                <SelectItem key={g.id} value={g.id} text={g.text} />
+              ))}
+            </Select>
+            <Select id="widget-billable" labelText="Billable" value={report.billable} onChange={(e) => setReport({ ...report, billable: e.target.value })}>
+              {BILLABLE.map((b) => (
+                <SelectItem key={b.id} value={b.id} text={b.text} />
+              ))}
+            </Select>
+          </>
         )}
         <TextInput
           id="widget-title"

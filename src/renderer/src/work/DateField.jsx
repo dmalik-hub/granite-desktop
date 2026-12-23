@@ -11,9 +11,9 @@ export const asDate = (iso) => {
 
 /**
  * Carbon single date picker that stores YYYY-MM-DD. Carbon's DatePicker does
- * not report clearing the input, so a Clear button sits beside it.
+ * not report clearing the input, so a Clear button sits beside it, unless a date is required.
  */
-export default function DateField({ id, label, value, disabled, onChange, size = 'md' }) {
+export default function DateField({ id, label, value, disabled, onChange, size = 'md', required = false }) {
   return (
     <div className="granite-datefield">
       <DatePicker
@@ -28,7 +28,7 @@ export default function DateField({ id, label, value, disabled, onChange, size =
       >
         <DatePickerInput id={id} labelText={label} placeholder="mm/dd/yyyy" size={size} disabled={disabled} />
       </DatePicker>
-      {value && !disabled && (
+      {value && !disabled && !required && (
         <IconButton kind="ghost" size={size} label={`Clear ${label.toLowerCase()}`} align="left" onClick={() => onChange(null)}>
           <Close />
         </IconButton>
