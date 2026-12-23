@@ -68,6 +68,8 @@ export const api = {
   clientLinkChoices: (id) => call((g) => g.clients.linkChoices, id),
   placeClient: (place) => call((g) => g.clients.ofPlace, place),
   setPlaceClient: (place, clientId) => call((g) => g.clients.setPlace, place, clientId),
+  clientReport: (clientId, options) => call((g) => g.reports.client, clientId, options),
+  exportClientReport: (clientId, options) => call((g) => g.reports.exportClient, clientId, options),
 
   work: (scope) => call((g) => g.work.get, scope),
   task: (id) => call((g) => g.tasks.get, id),

@@ -173,7 +173,8 @@ export function exportTime(db, userId, { from, to } = {}) {
   return { fileName, csv: toCsv(headers, out), rowCount: out.length };
 }
 
-const safeName = (s) => String(s).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'granite';
+/** A name made safe for a file name on Windows. */
+export const safeName = (s) => String(s).replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'granite';
 
 // ---------------------------------------------------------------------------
 // Import

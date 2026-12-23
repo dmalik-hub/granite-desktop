@@ -89,6 +89,10 @@ contextBridge.exposeInMainWorld('granite', {
     ofPlace: (place) => call('clients:ofPlace', place),
     setPlace: (place, clientId) => call('clients:setPlace', place, clientId)
   },
+  reports: {
+    client: (clientId, options) => call('reports:client', clientId, options),
+    exportClient: (clientId, options) => call('reports:exportClient', clientId, options)
+  },
   work: {
     get: (scope) => call('work:get', scope)
   },
