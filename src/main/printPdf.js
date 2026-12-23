@@ -1,7 +1,7 @@
-// Saves a client progress report as a PDF. A hidden window opens the same UI
-// at #report=..., which shows only the report in Carbon's White theme
-// (renderer reports/ReportPrint.jsx), and Chromium prints it to PDF.
-// The report's data comes through the normal, access-checked IPC calls.
+// Saves a client progress report or an invoice as a PDF. A hidden window opens
+// the same UI at #print=..., which shows only that document in Carbon's White
+// theme (renderer print/PrintView.jsx), and Chromium prints it to PDF.
+// The document's data comes through the normal, access-checked IPC calls.
 import { BrowserWindow } from 'electron';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -18,7 +18,7 @@ const TIMEOUT = 60_000;
 
 export const paperFor = (countryCode) => (LETTER.has(countryCode) ? 'Letter' : 'A4');
 
-export async function renderReportPdf({ clientId, options, countryCode }) {
+export async function renderPdf({ request, countryCode }) {
   const pageSize = paperFor(countryCode);
   const win = new BrowserWindow({
     show: false,
@@ -37,16 +37,16 @@ export async function renderReportPdf({ clientId, options, countryCode }) {
   try {
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event) => event.preventDefault());
-    const hash = `report=${encodeURIComponent(JSON.stringify({ clientId, options }))}`;
+    const hash = `print=${encodeURIComponent(JSON.stringify(request))}`;
     const work = async () => {
       if (process.env.ELECTRON_RENDERER_URL) await win.loadURL(`${process.env.ELECTRON_RENDERER_URL}#${hash}`);
       else await win.loadFile(join(import.meta.dirname, '../renderer/index.html'), { hash });
-      // Resolves once the report, its fonts and its chart are drawn.
-      await win.webContents.executeJavaScript('window.graniteReportReady');
+      // Resolves once the document, its fonts and any chart are drawn.
+      await win.webContents.executeJavaScript('window.granitePrintReady');
       return win.webContents.printToPDF({ pageSize, printBackground: true, generateTaggedPDF: true });
     };
     const late = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('The report took too long to draw.')), TIMEOUT);
+      timer = setTimeout(() => reject(new Error('The document took too long to draw.')), TIMEOUT);
     });
     return await Promise.race([work(), late]);
   } finally {
@@ -55,8 +55,8 @@ export async function renderReportPdf({ clientId, options, countryCode }) {
   }
 }
 
-export async function saveReportPdf(filePath, input) {
-  const pdf = await renderReportPdf(input);
+export async function savePdf(filePath, input) {
+  const pdf = await renderPdf(input);
   try {
     await writeFile(filePath, pdf);
   } catch (err) {

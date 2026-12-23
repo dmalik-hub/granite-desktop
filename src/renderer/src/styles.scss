@@ -2174,7 +2174,23 @@ mark {
   }
 }
 
-// The PDF: only the report, on paper. Margins are Carbon spacing tokens; the
+// ---------------------------------------------------------------------------
+// Invoices (invoices/InvoiceDocument.jsx)
+// ---------------------------------------------------------------------------
+.granite-invoice__facts.cds--structured-list {
+  margin-block-end: 0;
+}
+
+.granite-invoice__total.granite-invoice__total td {
+  @include type-style('heading-compact-01');
+  color: $text-primary;
+}
+
+.granite-invoice__text {
+  break-inside: avoid;
+}
+
+// The PDF: only the report or invoice, on paper. Margins are Carbon spacing tokens; the
 // grid adds its own 16px margin inside them.
 .granite-print {
   // The window is as wide as the paper's content; a scroll bar would narrow it.

@@ -66,14 +66,16 @@ Built-in roles:
 |---|---|
 | `users` | Login identity: `username`, optional `email`, `password_hash` (scrypt, never plain text), `role_id`, `status` (`active` / `disabled`), `must_change_password`, failed-login counter, `last_login_at`. |
 | `user_profiles` | **Personal profile**, one per user: name, display name, job title, phone, avatar, time zone, locale, Carbon theme (`white`, `g10`, `g90`, `g100`), bio. |
-| `account` | **Account holder profile**: the business that owns this install. Exactly one row. Business and legal name, contact details, address, tax id, currency, logo, and `account_holder_user_id` pointing to the Owner user. |
+| `account` | **Account holder profile**: the business that owns this install. Exactly one row. Business and legal name, contact details, address, tax id, currency, logo, and `account_holder_user_id` pointing to the Owner user. Invoice defaults (migration 010): `invoice_terms_days`, `invoice_tax_rate`, `payment_details`. |
 
 ### Clients and work
 
 | Table | Purpose |
 |---|---|
-| `clients` | Client companies: general email and phone, website, industry, notes, `status` (`lead`, `active`, `paused`, `former`), `archived_at`. |
+| `clients` | Client companies: general email and phone, website, industry, notes, `status` (`lead`, `active`, `paused`, `former`), `archived_at`. Billing details (migration 010): name, email, address, tax id, `currency` (empty = the account's) and `hourly_rate`. |
 | `client_contacts` | People at a client (migration 009): name, job title, email, phone, notes. At most one per client is the main contact (`is_primary`). Deleted with the client. |
+| `invoices` | Migration 010. `status` (`draft`, `issued`, `paid`, `void`), unique `number` given when issued, `currency`, dates, `tax_rate` in hundredths of a percent, `parties` (JSON copy of both addresses from when it was issued). A client with invoices cannot be deleted. |
+| `invoice_lines` | Lines of an invoice: `quantity` in hundredths of an hour or item, `unit_price` and `amount` in minor units (cents) of the invoice's currency. Deleted with the invoice. |
 | `spaces` | Top-level containers. `kind` is `internal` or `client` (with `client_id`). Can be private (then only `space_members` see it). |
 | `folders` | Optional groups of projects inside a space (e.g. "Campaigns", "Retainers"). Deleting a folder deletes its projects, as in ClickUp; move projects out first to keep them. A trigger makes sure a project's folder is in the same space. |
 | `statuses` | Task statuses, customisable per space. `category` (`todo`, `in_progress`, `done`, `closed`) drives behaviour such as marking a task complete and board columns. New spaces get *To do, In progress, In review, Done*. |
@@ -101,7 +103,7 @@ Several of these can live at a space, folder or project level, as in ClickUp. Th
 | 2 | Custom fields | `custom_fields` (text, long text, number, money, date, checkbox, dropdown, labels, email, phone, URL, rating, progress, user), `custom_field_options` for dropdown and label choices, `task_custom_values` (one value per task per field). |
 | 3 | Task details | `checklists` and `checklist_items` (nestable, assignable), `attachments` (on a task, comment or doc; files copied into the app data folder), `mentions` (@mentions), `task_watchers`. Dates, multiple assignees, tags and comments were already in 001. |
 | 4 | Dependencies | `task_dependencies`: one row means *A blocks B* (so B is waiting on A); `relates_to` links without blocking. A task cannot depend on itself. |
-| 5 | Time tracking and estimates | `time_entries` (start, end, duration, billable, note). Only one running timer per user. Estimates use `tasks.time_estimate_minutes`. |
+| 5 | Time tracking and estimates | `time_entries` (start, end, duration, billable, note, and `invoice_line_id` for the invoice line that bills it). Only one running timer per user. Estimates use `tasks.time_estimate_minutes`. |
 | 6 | Recurring tasks and templates | `task_recurrences` (RFC 5545 rule such as `FREQ=WEEKLY;BYDAY=MO`, repeat on schedule or on completion), `templates` (JSON snapshot of a task, project, folder, space, doc or checklist). |
 | 7 | Docs and wiki pages | `docs`: belong to a space (optionally a folder or project), nest via `parent_doc_id`, markdown content. |
 | 8 | Goals | `goal_folders`, `goals`, `goal_targets` (number, currency, true/false, or tasks), `goal_target_tasks` for task-based targets. |

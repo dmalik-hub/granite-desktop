@@ -8,6 +8,7 @@ import { AuthError, getUser, hasPermission } from './auth.js';
 import { hashPassword, verifyPassword, MIN_PASSWORD_LENGTH } from './passwords.js';
 import { spaceAccess } from './work.js';
 import { stopRunning } from './tracking.js';
+import { checkCurrency, parseDecimal, percentText } from './money.js';
 
 const USERNAME_RE = /^[a-zA-Z0-9._-]{3,32}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -307,22 +308,44 @@ const ACCOUNT_FIELDS = {
   region: ['region', 'state or region', 80],
   postalCode: ['postal_code', 'postal code', 20],
   country: ['country', 'country', 80],
-  taxId: ['tax_id', 'tax ID', 40]
+  taxId: ['tax_id', 'tax ID', 40],
+  paymentDetails: ['payment_details', 'payment details', 1000]
 };
+
+/** What new invoices start with. A missing value leaves the saved one as it is. */
+function invoiceDefaults(input) {
+  const out = {};
+  if (input.currency !== undefined) out.currency = checkCurrency(input.currency);
+  if (input.invoiceTermsDays !== undefined) {
+    const typed = String(input.invoiceTermsDays).trim();
+    if (!/^\d{1,3}$/.test(typed) || Number(typed) > 365) throw new AuthError('Enter a number of days from 0 to 365.', 'invoiceTermsDays');
+    out.invoice_terms_days = Number(typed);
+  }
+  if (input.invoiceTaxRate !== undefined) out.invoice_tax_rate = taxRate(input.invoiceTaxRate, 'invoiceTaxRate');
+  return out;
+}
+
+/** "15" or "7.5" percent as hundredths of a percent; empty is no tax. */
+export function taxRate(value, field = 'taxRate') {
+  const rate = parseDecimal(value ?? '', 2, { empty: 0 });
+  if (rate === null || rate < 0 || rate > 10000) throw new AuthError('Enter a percentage from 0 to 100, like 15 or 7.5.', field);
+  return rate;
+}
 
 /** The account holder (business) profile. Everyone signed in can read it. */
 export function getAccountProfile(db, userId) {
   const cols = Object.entries(ACCOUNT_FIELDS).map(([k, [c]]) => `a.${c} AS ${k}`).join(', ');
   const row = db
     .prepare(
-      `SELECT ${cols}, a.currency, a.account_holder_user_id AS holderId,
+      `SELECT ${cols}, a.currency, a.invoice_terms_days AS invoiceTermsDays, a.invoice_tax_rate AS taxRate, a.account_holder_user_id AS holderId,
               COALESCE(p.display_name, u.username) AS holderName
          FROM account a LEFT JOIN users u ON u.id = a.account_holder_user_id
          LEFT JOIN user_profiles p ON p.user_id = a.account_holder_user_id
         WHERE a.id = 1`
     )
     .get();
-  return { ...row, canEdit: hasPermission(db, userId, 'account.manage') };
+  const { taxRate: rate, ...account } = row;
+  return { ...account, invoiceTaxRate: percentText(rate), canEdit: hasPermission(db, userId, 'account.manage') };
 }
 
 /** Saves the account holder profile. Needs account.manage (the Owner). */
@@ -334,6 +357,7 @@ export function updateAccountProfile(db, userId, input = {}) {
   }
   if (!values.business_name) throw new AuthError('Enter the business or workspace name.', 'businessName');
   if (values.email && !EMAIL_RE.test(values.email)) throw new AuthError('Enter a valid email address.', 'email');
+  Object.assign(values, invoiceDefaults(input));
   const sets = Object.keys(values).map((c) => `${c} = @${c}`).join(', ');
   db.prepare(`UPDATE account SET ${sets}, updated_at = ${NOW} WHERE id = 1`).run(values);
   log(db, userId, 'account', '1', 'updated');

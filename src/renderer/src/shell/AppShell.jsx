@@ -13,6 +13,8 @@ import DashboardsPage from '../pages/DashboardsPage.jsx';
 import GoalsPage, { GoalPage } from '../pages/GoalsPage.jsx';
 import ClientsPage, { ClientPage } from '../pages/ClientsPage.jsx';
 import ClientReportPage from '../reports/ClientReportPage.jsx';
+import InvoicesPage from '../invoices/InvoicesPage.jsx';
+import InvoicePage from '../invoices/InvoicePage.jsx';
 import TimesheetsPage from '../pages/TimesheetsPage.jsx';
 import { AssignedCommentsPage, InboxPage, RepliesPage } from '../pages/InboxPages.jsx';
 import MyTasksPage from '../pages/MyTasksPage.jsx';
@@ -103,7 +105,7 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
 
   // Inbox refresh: bumped when the main process adds notifications.
   const [inboxKey, setInboxKey] = useState(0);
-  // Message after an export (CSV, or a report as PDF).
+  // Message after an export (CSV, or a report or invoice as PDF).
   const [toast, setToast] = useState(null);
   const exportCsv = useCallback(async (run) => {
     try {
@@ -316,9 +318,11 @@ function Page({ route, user, account, onSignOut, onRefresh, navigate, dialogs, v
   if (route.page === 'goal') return <GoalPage key={route.id} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'clients') return <ClientsPage key={version} route={route} user={user} navigate={navigate} onListsChanged={onListsChanged} />;
   if (route.page === 'client') {
-    return <ClientPage key={route.id} route={route} navigate={navigate} version={version} onListsChanged={onListsChanged} onWorkChanged={onWorkChanged} />;
+    return <ClientPage key={route.id} route={route} user={user} navigate={navigate} version={version} onListsChanged={onListsChanged} onWorkChanged={onWorkChanged} />;
   }
   if (route.page === 'client-report') return <ClientReportPage key={route.id} route={route} user={user} navigate={navigate} version={version} exportFile={exportCsv} />;
+  if (route.page === 'invoices') return <InvoicesPage key={version} route={route} navigate={navigate} />;
+  if (route.page === 'invoice') return <InvoicePage key={route.id} route={route} user={user} navigate={navigate} exportFile={exportCsv} />;
   if (route.page === 'timesheets') return <TimesheetsPage key={version} user={user} navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
     return (

@@ -190,6 +190,7 @@ export default function Sidebar({ user, account, sidebar, area, route, navigate,
           )}
           <SideNavItems>
             {allLink('clients')}
+            {user.permissions.includes('invoices.manage') && link('invoices')}
             <SideNavDivider />
             {currentClients?.length ? currentClients.map((c) => itemLink('client', c, ['client', 'client-report'].includes(route.page) && route.id === c.id)) : currentClients && empty('No clients yet.')}
           </SideNavItems>

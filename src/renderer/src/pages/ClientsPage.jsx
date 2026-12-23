@@ -52,6 +52,7 @@ import { Add, Edit, Enterprise, Report } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import HelpLink from '../manual/HelpLink.jsx';
 import { FormError, useForm } from '../shell/useForm.jsx';
+import { Billing, ClientInvoices } from '../invoices/ClientBilling.jsx';
 import { matches } from '../work/ClientLinkModal.jsx';
 import { api } from '../api.js';
 
@@ -270,7 +271,7 @@ export default function ClientsPage({ route, user, navigate, onListsChanged }) {
 }
 
 /** One client. */
-export function ClientPage({ route, navigate, version, onListsChanged, onWorkChanged }) {
+export function ClientPage({ route, user, navigate, version, onListsChanged, onWorkChanged }) {
   const [client, setClient] = useState(null);
   const [error, setError] = useState(null);
   const [failed, setFailed] = useState(null); // a change that was not saved
@@ -370,6 +371,13 @@ export function ClientPage({ route, navigate, version, onListsChanged, onWorkCha
           </div>
         )}
         <Details client={client} />
+        <Billing
+          client={client}
+          onSaved={() => {
+            setFailed(null);
+            setNotice('Billing details saved.');
+          }}
+        />
         <Contacts
           client={client}
           onAdd={() => setDialog({ kind: 'contact' })}
@@ -378,6 +386,7 @@ export function ClientPage({ route, navigate, version, onListsChanged, onWorkCha
           onMakeMain={(k) => run(() => api.updateContact(k.id, { ...k, isPrimary: true }), `${k.name} is now the main contact.`)}
         />
         <LinkedWork client={client} navigate={navigate} onLink={() => setDialog({ kind: 'link' })} onUnlink={unlink} />
+        {user.permissions.includes('invoices.manage') && <ClientInvoices client={client} navigate={navigate} />}
       </Stack>
 
       {dialog?.kind === 'edit' && <ClientModal client={client} onClose={close} onSaved={(c) => saved(c, 'Client details saved.')} />}

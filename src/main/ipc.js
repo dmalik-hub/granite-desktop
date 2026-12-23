@@ -19,8 +19,9 @@ import * as finder from './services/search.js';
 import * as transfer from './services/transfer.js';
 import * as clients from './services/clients.js';
 import * as reports from './services/reports.js';
+import * as invoices from './services/invoices.js';
 import * as appearance from './services/appearance.js';
-import { saveReportPdf } from './reportPdf.js';
+import { savePdf } from './printPdf.js';
 import { registerBackupIpc } from './backupIpc.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
@@ -284,22 +285,56 @@ export function registerIpc({ db, app, onAuthChange, sessionStore }) {
   handle('csv:exportTasks', (scope) => saveCsv(transfer.exportTasks(db, uid(), scope)));
   handle('csv:exportTime', (range) => saveCsv(transfer.exportTime(db, uid(), range)));
 
-  // Client progress reports: shown in the app, or saved as a PDF.
-  handle('reports:client', (clientId, options) => reports.clientReport(db, uid(), clientId, options));
-  handle('reports:exportClient', async (clientId, options) => {
-    const userId = uid();
-    const { fileName } = reports.checkReportExport(db, userId, clientId, options);
+  // PDFs: request is what the hidden window shows (renderer print/PrintView.jsx).
+  // Returns null when the person closes the save dialog.
+  const exportPdf = async (fileName, request) => {
     const win = BrowserWindow.getFocusedWindow();
     const choice = await dialog.showSaveDialog(win, {
       title: 'Export to PDF',
       defaultPath: join(app.getPath('documents'), fileName),
       filters: [{ name: 'PDF file', extensions: ['pdf'] }]
     });
-    if (choice.canceled || !choice.filePath) return { saved: false };
-    await saveReportPdf(choice.filePath, { clientId, options, countryCode: app.getLocaleCountryCode() });
-    reports.recordReportExport(db, userId, clientId, basename(choice.filePath));
+    if (choice.canceled || !choice.filePath) return null;
+    await savePdf(choice.filePath, { request, countryCode: app.getLocaleCountryCode() });
     lastExport = choice.filePath;
-    return { saved: true, fileName: basename(choice.filePath) };
+    return basename(choice.filePath);
+  };
+
+  // Client progress reports: shown in the app, or saved as a PDF.
+  handle('reports:client', (clientId, options) => reports.clientReport(db, uid(), clientId, options));
+  handle('reports:exportClient', async (clientId, options) => {
+    const userId = uid();
+    const { fileName } = reports.checkReportExport(db, userId, clientId, options);
+    const saved = await exportPdf(fileName, { kind: 'report', clientId, options });
+    if (!saved) return { saved: false };
+    reports.recordReportExport(db, userId, clientId, saved);
+    return { saved: true, fileName: saved };
+  });
+
+  // Invoices from tracked time, and the billing details of clients.
+  handle('clients:billing', (id) => invoices.clientBilling(db, uid(), id));
+  handle('clients:updateBilling', (id, input) => invoices.updateClientBilling(db, uid(), id, input));
+  handle('invoices:list', (clientId) => invoices.listInvoices(db, uid(), clientId ?? null));
+  handle('invoices:unbilled', () => invoices.unbilledByClient(db, uid()));
+  handle('invoices:preview', (clientId, options) => invoices.previewInvoice(db, uid(), clientId, options));
+  handle('invoices:get', (id) => invoices.getInvoice(db, uid(), id));
+  handle('invoices:create', (clientId, options) => invoices.createInvoice(db, uid(), clientId, options));
+  handle('invoices:update', (id, patch) => invoices.updateInvoice(db, uid(), id, patch));
+  handle('invoices:addLine', (id, input) => invoices.addInvoiceLine(db, uid(), id, input));
+  handle('invoices:updateLine', (lineId, input) => invoices.updateInvoiceLine(db, uid(), lineId, input));
+  handle('invoices:removeLine', (lineId) => invoices.removeInvoiceLine(db, uid(), lineId));
+  handle('invoices:issue', (id, input) => invoices.issueInvoice(db, uid(), id, input));
+  handle('invoices:markPaid', (id, paidOn) => invoices.markInvoicePaid(db, uid(), id, paidOn));
+  handle('invoices:markUnpaid', (id) => invoices.markInvoiceUnpaid(db, uid(), id));
+  handle('invoices:void', (id) => invoices.voidInvoice(db, uid(), id));
+  handle('invoices:delete', (id) => invoices.deleteInvoice(db, uid(), id));
+  handle('invoices:export', async (id) => {
+    const userId = uid();
+    const { fileName } = invoices.checkInvoiceExport(db, userId, id);
+    const saved = await exportPdf(fileName, { kind: 'invoice', id });
+    if (!saved) return { saved: false };
+    invoices.recordInvoiceExport(db, userId, id, saved);
+    return { saved: true, fileName: saved };
   });
 
   handle('csv:showExport', () => {

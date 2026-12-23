@@ -102,6 +102,11 @@ export default function TimeTracking({ task, editable, run, onChanged }) {
                       Billable
                     </Tag>
                   )}
+                  {e.invoiced && (
+                    <Tag type="gray" size="sm" className="granite-tag-tight">
+                      Invoiced
+                    </Tag>
+                  )}
                 </span>
               </div>
               {e.canEdit && !e.running && (

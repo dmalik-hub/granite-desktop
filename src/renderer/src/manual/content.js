@@ -33,6 +33,8 @@ import clients from '../assets/manual/clients.png';
 import client from '../assets/manual/client.png';
 import clientLink from '../assets/manual/client-link.png';
 import clientReport from '../assets/manual/client-report.png';
+import invoices from '../assets/manual/invoices.png';
+import invoiceDraft from '../assets/manual/invoice-draft.png';
 
 export const SHOTS = {
   signIn: { src: signIn, alt: 'The Granite sign-in screen' },
@@ -61,7 +63,9 @@ export const SHOTS = {
   clients: { src: clients, alt: 'The Clients page: a table of clients with their status, industry, main contact, projects and open tasks' },
   client: { src: client, alt: 'A client’s page with its details and contacts' },
   clientLink: { src: clientLink, alt: 'The dialog that links a space or project to a client' },
-  clientReport: { src: clientReport, alt: 'A client’s progress report, with the Export to PDF button' }
+  clientReport: { src: clientReport, alt: 'A client’s progress report, with the Export to PDF button' },
+  invoices: { src: invoices, alt: 'The Invoices page: time to invoice for each client, and a table of invoices with their status and total' },
+  invoiceDraft: { src: invoiceDraft, alt: 'A draft invoice with its addresses, lines, tax and total' }
 };
 
 export const TOPICS = [
@@ -110,7 +114,7 @@ To change your password, select **Change password**, enter your current password
         title: 'The account holder',
         body: `The account holder is the business or workspace that owns this copy of Granite. Its name comes from setup and shows under your name in the side panel. The Owner role belongs to the account holder and cannot be removed.
 
-To see or change the business details, open **Settings** and select the **Account** tab. The Owner can change the business name, legal name, tax ID, contact details and address, then select **Save account details**. Everyone else sees these details read-only.`
+To see or change the business details, open **Settings** and select the **Account** tab. The Owner can change the business name, legal name, tax ID, contact details, address and what new invoices start with, then select **Save account details**. Everyone else sees these details read-only.`
       }
     ]
   },
@@ -244,7 +248,7 @@ The Owner, Admins and Managers can add and change clients. Members can see them.
         id: 'client-page',
         title: 'A client’s page and contacts',
         image: 'client',
-        body: `The page has the client's **Details**, its **Contacts** and its **Spaces and projects**. Select **Edit client** to change the details. An email address opens a new message in your email app, and a website opens in your browser.
+        body: `The page has the client's **Details**, **Billing** details, **Contacts**, **Spaces and projects** and, if your role allows it, **Invoices**. Select **Edit client** to change the details, or **Edit billing** to change where invoices go (see Invoices). An email address opens a new message in your email app, and a website opens in your browser.
 
 To add a person, select **Add contact**, enter their name and, if you like, their job title, email, phone and notes. The first contact you add is the **main contact**, who shows in the list of clients.
 
@@ -287,7 +291,63 @@ Anyone who can see clients can read the report. The Owner, Admins and Managers c
         body: `Open the **⋮** menu on the client's page.
 
 - **Archive client**: for a client you no longer work with. It leaves the current list and can't be linked to new work. Its contacts, spaces and projects stay. To bring it back, choose **Archived** under **Show**, open the client and choose **Restore client**.
-- **Delete client**: deletes the client and its contacts for good. Its spaces, projects and tasks stay, without a client.`
+- **Delete client**: deletes the client and its contacts for good. Its spaces, projects and tasks stay, without a client. A client with invoices can't be deleted; archive it instead.`
+      }
+    ]
+  },
+  {
+    id: 'invoices',
+    title: 'Invoices',
+    summary: 'Bill clients for tracked time or fixed prices, and keep track of what is paid.',
+    sections: [
+      {
+        id: 'invoice-list',
+        title: 'The Invoices page',
+        image: 'invoices',
+        body: `Open **Clients** on the icon rail and select **Invoices** in the panel.
+
+- **Time to invoice** shows, for each client, the billable time that isn't on an invoice yet and what it is worth at the client's hourly rate. **Not marked billable** is the rest of their tracked time.
+- **Invoices** lists every invoice. **Show** picks one status. An issued invoice becomes **Past due** the day after its due date.
+
+A client's own invoices also show on the client's page. The Owner, Admins and Managers can see and create invoices and hourly rates. Members and Guests can't. **Time to invoice** covers only the spaces you can open.`
+      },
+      {
+        id: 'billing-setup',
+        title: 'Before your first invoice',
+        body: `1. In **Settings > Account**, the Owner enters your business address and, under **Invoices**, the currency, days to pay, tax rate and payment details. Payment details, such as a bank account, are printed on every invoice.
+2. On the client's page, select **Edit billing** and enter their address and hourly rate. Choose a **Currency** only if you bill this client in a different one.
+
+Granite adds one tax rate to the whole invoice. Check with your accountant what an invoice must show in your country.`
+      },
+      {
+        id: 'new-invoice',
+        title: 'Create an invoice',
+        body: `1. Select **New invoice** on the Invoices page or on a client's page.
+2. Under **Start with**, choose **Tracked time**, or an empty invoice for fixed prices.
+3. For tracked time, choose the **Period**, whether each line is a task or a project, and the hourly rate.
+4. Billable time only is included. To bill everything, select **Include time not marked billable**.
+5. Select **Create draft**.
+
+Hours are rounded to two decimals on each line. Time on an invoice is held, so it can't be billed twice.`
+      },
+      {
+        id: 'edit-draft',
+        title: 'Check a draft and issue it',
+        image: 'invoiceDraft',
+        body: `- To change or remove a line, open the **⋮** menu at its end. Time on a removed line can be invoiced again.
+- **Add line** adds a fixed price, such as stock photos. For a discount, enter a price that starts with a minus sign.
+- **Tax and notes** changes the tax rate and adds a note.
+
+When it is right, select **Issue invoice** and check the number and dates. Granite suggests the next number. After that the invoice, its names and its addresses can't be changed.`
+      },
+      {
+        id: 'after-issue',
+        title: 'Send it, mark it paid or void it',
+        body: `Granite works offline, so it doesn't send invoices. Select **Export to PDF**, save the file and send it yourself.
+
+- When the money arrives, select **Mark as paid** and choose the date. **Mark as unpaid**, in the **⋮** menu, takes it back.
+- If an issued invoice is wrong, choose **Void invoice** in the **⋮** menu. It stays in the list with its number, and its time can be invoiced again.
+- Only drafts can be deleted, with **Delete draft** in the **⋮** menu.`
       }
     ]
   },
@@ -443,7 +503,7 @@ To stop, select **Stop repeating**.`
 - **Start timer**: the time runs in the header too, so you can open the task or stop the timer from any page. Only one timer runs at a time.
 - **Add time**: enter time you already spent, like 1h 30m, 45m, 1.5h or 1:30, with a date, a description and whether it is **Billable**.
 
-Use an entry's options to edit or delete it.`
+Use an entry's options to edit or delete it. Time from the timer isn't billable until you edit the entry and select **Billable**. An entry marked **Invoiced** is on an invoice and can't be changed.`
       },
       {
         id: 'timesheets',
@@ -607,7 +667,7 @@ Dates can be written as 2026-12-31 or as month/day/year, the way Excel writes th
 
 - **Owner**: the account holder. Full access; cannot be removed.
 - **Admin**: manages users, clients and all work.
-- **Manager**: runs spaces and projects, and manages clients.
+- **Manager**: runs spaces and projects, and manages clients and invoices.
 - **Member**: works on tasks in the spaces they belong to.
 - **Guest**: read-only access to spaces they are invited to; can comment.
 

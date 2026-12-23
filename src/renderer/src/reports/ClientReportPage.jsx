@@ -25,29 +25,11 @@ import { Export, Report } from '@carbon/icons-react';
 import { CrumbLink } from '../pages/PlaceholderPage.jsx';
 import HelpLink from '../manual/HelpLink.jsx';
 import { useAppearance } from '../shell/appearance.jsx';
-import { addDays, addMonths, mondayOf, monthStart, toIsoDate, today } from '../work/format.js';
+import { toIsoDate } from '../work/format.js';
 import { asDate } from '../work/DateField.jsx';
+import { PERIODS, periodDates } from './periods.js';
 import ReportDocument from './ReportDocument.jsx';
 import { api } from '../api.js';
-
-const PERIODS = [
-  { id: 'this-week', text: 'This week' },
-  { id: 'last-week', text: 'Last week' },
-  { id: 'this-month', text: 'This month' },
-  { id: 'last-month', text: 'Last month' },
-  { id: 'this-quarter', text: 'This quarter' },
-  { id: 'custom', text: 'Custom dates' }
-];
-
-/** First and last day of a period; the current ones end today. */
-export function periodDates(id, now = today()) {
-  const month = monthStart(now);
-  if (id === 'this-week') return { from: mondayOf(now), to: now };
-  if (id === 'last-week') return { from: addDays(mondayOf(now), -7), to: addDays(mondayOf(now), -1) };
-  if (id === 'last-month') return { from: addMonths(month, -1), to: addDays(month, -1) };
-  if (id === 'this-quarter') return { from: addMonths(month, -((Number(now.slice(5, 7)) - 1) % 3)), to: now };
-  return { from: month, to: now };
-}
 
 export default function ClientReportPage({ route, user, navigate, version, exportFile }) {
   const [periodId, setPeriodId] = useState('this-month');
