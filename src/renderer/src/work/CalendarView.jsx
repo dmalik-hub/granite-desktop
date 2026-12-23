@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button, ContentSwitcher, IconButton, Switch, Tile, Grid, Column } from '@carbon/react';
 import { Add, ChevronLeft, ChevronRight, Renew } from '@carbon/icons-react';
+import { useTaskMenu } from '../time/bits.jsx';
 import { addDays, addMonths, dayTitle, daysBetween, isOverdue, monthStart, monthTitle, today, weekday } from './format.js';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -14,7 +15,8 @@ const dayOf = (t) => t.dueDate ?? t.startDate;
  * another day (or from "Unscheduled") to change its dates; a task with a
  * start date keeps its length. "+" on a day adds a task due that day.
  */
-export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpdate }) {
+export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpdate, dialogs }) {
+  const menu = useTaskMenu({ data, onOpen, onNewTask, dialogs });
   const [mode, setMode] = useState('month');
   const [anchor, setAnchor] = useState(today());
   const [dragId, setDragId] = useState(null);
@@ -72,6 +74,7 @@ export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpd
       <li key={t.id}>
         <button
           type="button"
+          {...menu.contextProps(t)}
           className={`granite-cal__task${dragId === t.id ? ' granite-cal__task--dragging' : ''}`}
           draggable={editable}
           onDragStart={(e) => {
@@ -230,6 +233,7 @@ export default function CalendarView({ data, canCreate, onOpen, onNewTask, onUpd
         </Tile>
         </Column>
       </Grid>
+      {menu.element}
     </div>
   );
 }

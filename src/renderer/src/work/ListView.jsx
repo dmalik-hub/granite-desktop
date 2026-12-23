@@ -16,6 +16,9 @@ import {
 import { Add, ChevronDown, ChevronRight } from '@carbon/icons-react';
 import { Assignees, DueDate, PriorityTag, StatusLabel, TaskMeta, TaskTags } from './TaskBits.jsx';
 import { FieldDisplay } from './FieldValue.jsx';
+import { TaskTime, TimerButton } from '../time/bits.jsx';
+import { formatDuration } from './format.js';
+import { useTimer } from '../shell/timer.jsx';
 
 /**
  * List view: one table per status (like ClickUp's grouped list). Subtasks
@@ -25,6 +28,8 @@ import { FieldDisplay } from './FieldValue.jsx';
 export default function ListView({ data, filtered, canCreate, showProject, onOpen, onCreate, onNewTask, onUpdate, dialogs }) {
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [expanded, setExpanded] = useState(() => new Set());
+  const [timeSort, setTimeSort] = useState('NONE'); // 'NONE' keeps the board's order
+  const { timer, start, stop, openEntry } = useTimer();
 
   const byParent = new Map();
   for (const t of data.tasks) {
@@ -36,6 +41,10 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
   const ids = new Set(data.tasks.map((t) => t.id));
   // Top-level tasks, plus subtasks whose parent is filtered out.
   const roots = data.tasks.filter((t) => !t.parentTaskId || !ids.has(t.parentTaskId));
+
+  const tracked = (t) => [t, ...(byParent.get(t.id) ?? [])].reduce((n, x) => n + (x.trackedSeconds ?? 0), 0);
+  const sorted = (tasks) =>
+    timeSort === 'NONE' ? tasks : [...tasks].sort((a, b) => (tracked(a) - tracked(b)) * (timeSort === 'ASC' ? 1 : -1));
 
   const toggle = (setter, id) =>
     setter((prev) => {
@@ -52,6 +61,7 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
     ['Due date', 'due'],
     ['Priority', 'priority'],
     ['Tags', 'tags'],
+    ['Time tracked', 'time'],
     ...(data.fields ?? []).map((f) => [f.name, `field-${f.id}`]),
     ['', 'actions']
   ];
@@ -105,6 +115,12 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
           <TableCell>
             <TaskTags tags={t.tags} />
           </TableCell>
+          <TableCell>
+            <div className="granite-row__time">
+              {data.canTrack && <TimerButton task={t} align="right" />}
+              <TaskTime task={t} subtasks={subs} loadedAt={data.loadedAt} />
+            </div>
+          </TableCell>
           {(data.fields ?? []).map((f) => (
             <TableCell key={f.id} className="granite-col-field">
               <FieldDisplay field={f} value={t.customValues?.[f.id]} users={data.users} />
@@ -116,6 +132,10 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
               {!t.parentTaskId && canCreate && (
                 <OverflowMenuItem itemText="Add subtask" onClick={() => onNewTask({ parentTaskId: t.id })} />
               )}
+              {data.canTrack && (
+                <OverflowMenuItem itemText={timer?.taskId === t.id ? 'Stop timer' : 'Start timer'} onClick={() => (timer?.taskId === t.id ? stop() : start(t.id))} />
+              )}
+              {data.canTrack && <OverflowMenuItem itemText="Add time…" onClick={() => openEntry({ task: t })} />}
               {data.statuses
                 .filter((s) => s.id !== t.statusId)
                 .map((s) => (
@@ -140,6 +160,7 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
       {data.statuses.map((status) => {
         const tasks = roots.filter((t) => t.statusId === status.id);
         const isCollapsed = collapsed.has(status.id);
+        const seconds = tasks.reduce((n, t) => n + tracked(t), 0);
         if (filtered && tasks.length === 0) return null;
         return (
           <section key={status.id} className="granite-group" aria-label={status.name}>
@@ -154,6 +175,7 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
                 {isCollapsed ? <ChevronRight /> : <ChevronDown />}
               </IconButton>
               <StatusLabel status={status} count={tasks.length} />
+              {seconds > 0 && <span className="granite-type-body-compact-01 granite-muted">· {formatDuration(seconds)} tracked</span>}
             </div>
             {!isCollapsed && (
               <TableContainer className={`granite-group__table${data.fields?.length ? ' granite-group__table--wide' : ''}`}>
@@ -161,14 +183,21 @@ export default function ListView({ data, filtered, canCreate, showProject, onOpe
                   <TableHead>
                     <TableRow>
                       {headers.map(([h, key]) => (
-                        <TableHeader key={key} className={key.startsWith('field-') ? 'granite-col-field' : `granite-col-${key}`}>
+                        <TableHeader
+                          key={key}
+                          className={key.startsWith('field-') ? 'granite-col-field' : `granite-col-${key}`}
+                          isSortable={key === 'time'}
+                          isSortHeader={key === 'time' && timeSort !== 'NONE'}
+                          sortDirection={key === 'time' ? timeSort : 'NONE'}
+                          onClick={key === 'time' ? () => setTimeSort((s) => ({ NONE: 'DESC', DESC: 'ASC', ASC: 'NONE' })[s]) : undefined}
+                        >
                           {h || <span className="cds--visually-hidden">Actions</span>}
                         </TableHeader>
                       ))}
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {tasks.map((t) => row(t, 0))}
+                    {sorted(tasks).map((t) => row(t, 0))}
                     {canCreate && !filtered && (
                       <AddRow
                         colSpan={headers.length}

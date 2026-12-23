@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { AuthError, hasPermission } from './auth.js';
 import { afterStatusChange, taskExtras, viewExtras } from './planning.js';
-import { taskTime } from './tracking.js';
+import { canTrackIn, clearAssigneeEstimates, taskTime } from './time.js';
 import { runAutomations } from './automations.js';
 import { clientOf } from './clients.js';
 
@@ -340,6 +340,7 @@ const TASK_COLUMNS = `t.id, t.project_id AS projectId, p.name AS projectName, t.
   t.time_estimate_minutes AS timeEstimateMinutes,
   (SELECT COALESCE(SUM(COALESCE(e.duration_seconds, CAST((julianday('now') - julianday(e.started_at)) * 86400 AS INTEGER))), 0)
      FROM time_entries e WHERE e.task_id = t.id) AS trackedSeconds,
+  (SELECT COALESCE(SUM(e.duration_seconds), 0) FROM time_entries e WHERE e.task_id = t.id AND e.is_billable = 1) AS billableSeconds,
   (SELECT COUNT(*) FROM tasks st WHERE st.parent_task_id = t.id AND st.archived_at IS NULL) AS subtaskCount`;
 
 /**
@@ -374,6 +375,7 @@ export function getWork(db, userId, scope) {
     folder: info.folder ? { id: info.folder.id, name: info.folder.name } : null,
     project: info.project ? { id: info.project.id, name: info.project.name } : null,
     access: info.level,
+    canTrack: canTrackIn(db, userId, info.spaceId, info.level),
     client: clientOf(db, userId, { spaceId: info.spaceId, projectId: info.project?.id }),
     folders,
     projects,
@@ -503,6 +505,7 @@ export function updateTask(db, userId, taskId, patch = {}) {
         `UPDATE tasks SET ${sets.join(', ')}, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`
       ).run(...args, taskId);
     }
+    if ('timeEstimateMinutes' in changed) clearAssigneeEstimates(db, taskId);
     if (Array.isArray(patch.assigneeIds)) added = setAssignees(db, userId, task, patch.assigneeIds);
     if (Array.isArray(patch.tags)) setTags(db, task, patch.tags);
     if (statusChanged) {
@@ -541,6 +544,7 @@ export function setAssignees(db, userId, task, ids) {
   const wanted = [...new Set(ids.filter((x) => typeof x === 'string'))];
   const valid = wanted.filter((id) => db.prepare("SELECT 1 FROM users WHERE id = ? AND status = 'active'").get(id));
   const before = new Set(db.prepare('SELECT user_id AS id FROM task_assignees WHERE task_id = ?').all(task.id).map((r) => r.id));
+  if (valid.length !== before.size || valid.some((id) => !before.has(id))) clearAssigneeEstimates(db, task.id);
   db.prepare(`DELETE FROM task_assignees WHERE task_id = ?`).run(task.id);
   const add = db.prepare('INSERT INTO task_assignees (task_id, user_id) VALUES (?, ?)');
   for (const id of valid) {

@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { Button, ContentSwitcher, IconButton, Switch } from '@carbon/react';
 import { ChevronLeft, ChevronRight, Renew } from '@carbon/icons-react';
+import { useTaskMenu } from '../time/bits.jsx';
 import { addDays, dayTitle, daysBetween, monthTitle, today, weekday } from './format.js';
 
 // Chart geometry in Carbon mini units (8px): rows are Carbon's md row height (40px),
@@ -28,7 +29,8 @@ const span = (t) => {
  * Keyboard: focus a bar, then Left/Right moves it a day and Shift+Left/Right
  * changes its due date. Enter opens the task.
  */
-export default function TimelineView({ data, showProject, onOpen, onUpdate }) {
+export default function TimelineView({ data, showProject, onOpen, onUpdate, dialogs }) {
+  const menu = useTaskMenu({ data, onOpen, dialogs });
   const [zoom, setZoom] = useState('weeks');
   const z = ZOOMS[zoom];
   const now = today();
@@ -229,7 +231,7 @@ export default function TimelineView({ data, showProject, onOpen, onUpdate }) {
                   {r.name}
                 </div>
               ) : (
-                <div key={r.id} className="granite-gantt__name" style={{ height: ROW, '--granite-gantt-depth': r.depth }}>
+                <div key={r.id} {...menu.contextProps(r.task)} className="granite-gantt__name" style={{ height: ROW, '--granite-gantt-depth': r.depth }}>
                   <span className="granite-status__swatch" style={{ background: status(r.task)?.color }} aria-hidden="true" />
                   <button type="button" className="granite-link-button" onClick={() => onOpen(r.task)}>
                     {r.task.title}
@@ -274,6 +276,7 @@ export default function TimelineView({ data, showProject, onOpen, onUpdate }) {
                     <>
                       <button
                         type="button"
+                        {...menu.contextProps(t)}
                         className={`granite-gantt__bar${done ? ' granite-gantt__bar--done' : ''}${drag?.id === t.id ? ' granite-gantt__bar--drag' : ''}`}
                         style={{ top: i * ROW + 8, left: g.x, width: g.w, height: ROW - 16, background: st?.color }}
                         aria-label={`${t.title}: ${dayTitle(g.start, { month: 'short', day: 'numeric' })} to ${dayTitle(g.end, { month: 'short', day: 'numeric' })}, ${st?.name}${t.waitingOn ? `, waiting on ${t.waitingOn} ${t.waitingOn === 1 ? 'task' : 'tasks'}` : ''}`}
@@ -324,6 +327,7 @@ export default function TimelineView({ data, showProject, onOpen, onUpdate }) {
         </div>
       </div>
       {rows.length === 0 && <p className="granite-muted granite-gap">No tasks to show.</p>}
+      {menu.element}
     </div>
   );
 }

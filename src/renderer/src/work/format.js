@@ -133,3 +133,34 @@ export function parseMinutes(input) {
 export function mondayOf(iso) {
   return addDays(iso, -((weekday(iso) + 6) % 7));
 }
+
+/** Time of day, "09:30", of an ISO timestamp. */
+export function clockTime(iso) {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** "930", "9:30" or "9" -> "09:30"; anything else comes back as typed. */
+export function tidyTime(input) {
+  const s = String(input ?? '').trim();
+  const m = s.match(/^(\d{1,2}):(\d{2})$/) ?? s.match(/^(\d{1,2})(\d{2})$/) ?? s.match(/^(\d{1,2})$/);
+  return m ? `${m[1].padStart(2, '0')}:${m[2] ?? '00'}` : s;
+}
+
+/** Minutes since midnight of "HH:MM", or null. */
+export function minutesOf(time) {
+  const m = tidyTime(time).match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** 570 -> "09:30"; wraps past midnight. */
+export function timeOf(minutes) {
+  const m = ((minutes % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** "Dec 21 – Dec 27, 2026" */
+export function weekTitle(weekStart) {
+  const day = { month: 'short', day: 'numeric' };
+  return `${dayTitle(weekStart, day)} – ${dayTitle(addDays(weekStart, 6), { ...day, year: 'numeric' })}`;
+}

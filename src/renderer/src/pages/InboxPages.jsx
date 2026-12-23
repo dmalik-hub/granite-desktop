@@ -118,6 +118,10 @@ export function InboxPage({ navigate, onCountsChanged, refreshKey }) {
     if (!n.readAt) run(() => api.updateNotification(n.id, { read: true }));
     if (n.entityType === 'task' && n.projectId) navigate({ page: 'task', id: n.entityId, projectId: n.projectId });
     if (n.entityType === 'reminder') navigate({ page: 'my-tasks' });
+    if (n.entityType === 'timesheet') {
+      const [personId, weekStart] = n.entityId.split('|');
+      navigate({ page: 'timesheets', personId, weekStart });
+    }
   };
 
   return (
@@ -166,7 +170,7 @@ export function InboxPage({ navigate, onCountsChanged, refreshKey }) {
               <div className="granite-note__main">
                 <div className="granite-note__line">
                   <Tag type={TYPE_TAGS[n.type] ?? 'gray'} size="sm" className="granite-tag-tight">
-                    {TYPE_LABELS[n.type] ?? n.type}
+                    {n.entityType === 'timesheet' ? 'Timesheet' : TYPE_LABELS[n.type] ?? n.type}
                   </Tag>
                   <Link
                     href="#"

@@ -9,14 +9,18 @@ import {
   Home,
   Help,
   Receipt,
+  Report,
   Search,
   Settings,
   Task,
+  TaskApproved,
   Template,
   Time,
+  TrashCan,
   Trophy,
   UserAvatar,
-  UserFollow
+  UserFollow,
+  UserMultiple
 } from '@carbon/icons-react';
 
 export const PAGES = {
@@ -34,7 +38,11 @@ export const PAGES = {
   docs: { title: 'Docs', icon: Document, description: 'Wiki pages and documents inside your spaces.' },
   dashboards: { title: 'Dashboards', icon: Dashboard, description: 'Charts, workload and progress across spaces.' },
   goals: { title: 'Goals', icon: Trophy, description: 'Goals with progress targets linked to tasks.' },
-  timesheets: { title: 'Timesheets', icon: Time, description: 'Time tracked per person, project and day.' },
+  timesheets: { title: 'Timesheets', icon: Time, description: 'A week of tracked time per task and day.' },
+  'team-timesheets': { title: 'All timesheets', icon: UserMultiple, description: 'Everyone’s week, with capacity and approval status.' },
+  'timesheet-approvals': { title: 'Approvals', icon: TaskApproved, description: 'Submitted timesheets to approve or send back.' },
+  'time-report': { title: 'Time report', icon: Report, description: 'Tracked, billable and estimated time in groups.' },
+  'deleted-time': { title: 'Recently deleted', icon: TrashCan, description: 'Time entries deleted in the last 30 days.' },
   templates: { title: 'Templates', icon: Template, description: 'Saved task and project templates.' },
   search: { title: 'Search', icon: Search, description: 'Find tasks, docs and people.' },
   settings: { title: 'Settings', icon: Settings, description: 'Users, roles, the account holder profile and app preferences.' },
@@ -77,7 +85,11 @@ const AREA_OF_PAGE = {
   dashboards: 'dashboards',
   goals: 'goals',
   goal: 'goals',
-  timesheets: 'timesheets'
+  timesheets: 'timesheets',
+  'team-timesheets': 'timesheets',
+  'timesheet-approvals': 'timesheets',
+  'time-report': 'timesheets',
+  'deleted-time': 'timesheets'
 };
 
 /** The rail area a page belongs to, or null for pages outside the rail (search, profile, settings...). */

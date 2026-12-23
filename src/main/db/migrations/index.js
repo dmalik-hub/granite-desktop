@@ -11,5 +11,6 @@ import m007 from './007_sessions.js';
 import m008 from './008_appearance.js';
 import m009 from './009_client_contacts.js';
 import m010 from './010_invoices.js';
+import m011 from './011_time_tracking.js';
 
-export const migrations = [m001, m002, m003, m004, m005, m006, m007, m008, m009, m010];
+export const migrations = [m001, m002, m003, m004, m005, m006, m007, m008, m009, m010, m011];

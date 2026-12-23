@@ -7,7 +7,7 @@ import { Close, Save, TrashCan } from '@carbon/icons-react';
 import { PRIORITIES, addDays, today } from './format.js';
 import { api } from '../api.js';
 
-export const EMPTY_FILTERS = { text: '', statusIds: [], assigneeIds: [], priorities: [], due: 'any', showDone: true };
+export const EMPTY_FILTERS = { text: '', statusIds: [], assigneeIds: [], priorities: [], due: 'any', time: 'any', showDone: true };
 
 const DUE = [
   { id: 'any', text: 'Any due date' },
@@ -17,8 +17,15 @@ const DUE = [
   { id: 'none', text: 'No due date' }
 ];
 
+const TIME = [
+  { id: 'any', text: 'Any time' },
+  { id: 'tracked', text: 'Has time' },
+  { id: 'none', text: 'No time' },
+  { id: 'over', text: 'Over the estimate' }
+];
+
 export const filtersActive = (f) =>
-  Boolean(f.text?.trim() || f.statusIds?.length || f.assigneeIds?.length || f.priorities?.length || (f.due && f.due !== 'any') || f.showDone === false);
+  Boolean(f.text?.trim() || f.statusIds?.length || f.assigneeIds?.length || f.priorities?.length || (f.due && f.due !== 'any') || (f.time && f.time !== 'any') || f.showDone === false);
 
 /** Returns the page data with only the tasks that match the filters. */
 export function applyFilters(data, f) {
@@ -38,6 +45,9 @@ export function applyFilters(data, f) {
     if (f.due === 'today' && due !== now) return false;
     if (f.due === 'week' && !(due && due >= now && due <= week)) return false;
     if (f.due === 'none' && due) return false;
+    if (f.time === 'tracked' && !t.trackedSeconds) return false;
+    if (f.time === 'none' && t.trackedSeconds) return false;
+    if (f.time === 'over' && !(t.timeEstimateMinutes && t.trackedSeconds > t.timeEstimateMinutes * 60)) return false;
     return true;
   });
   return { ...data, tasks };
@@ -136,6 +146,16 @@ export default function FilterBar({ scope, data, user, filters, onFilters, layou
         itemToString={(i) => i?.text ?? ''}
         selectedItem={DUE.find((d) => d.id === (filters.due ?? 'any'))}
         onChange={({ selectedItem }) => set({ due: selectedItem.id })}
+      />
+      <Dropdown
+        id="filter-time"
+        titleText="Time tracked"
+        label="Any time"
+        size="md"
+        items={TIME}
+        itemToString={(i) => i?.text ?? ''}
+        selectedItem={TIME.find((d) => d.id === (filters.time ?? 'any'))}
+        onChange={({ selectedItem }) => set({ time: selectedItem.id })}
       />
       <Checkbox
         id="filter-done"

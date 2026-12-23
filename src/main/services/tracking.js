@@ -1,272 +1,14 @@
-// Tracking (step 3, part 3): time tracking and estimates, timesheets,
-// goals with targets, and dashboards.
+// Tracking (step 3, part 3): goals with targets, and dashboards.
+// Time tracking is in time.js and timesheets in timesheets.js.
 // Like work.js, every function takes the signed-in user's id and checks access.
 import { randomUUID } from 'node:crypto';
 import { AuthError, hasPermission } from './auth.js';
 import { getTaskRow, log, notFound, requirePermission, spaceAccess, text } from './work.js';
 import { visibleSpaces } from './workspace.js';
 import { addDays, isIsoDate, localToday } from './recurrence.js';
+import { GROUPS, assigneeEstimates, displayName, entrySeconds, localDate, mondayOf, timeReport } from './time.js';
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
-const MAX_ENTRY_SECONDS = 24 * 3600;
-
-const displayName = (alias) => `COALESCE(${alias}p.display_name, ${alias}u.username)`;
-
-/** Local calendar date (YYYY-MM-DD) of an ISO timestamp on this computer. */
-export function localDate(iso) {
-  return localToday(new Date(iso));
-}
-
-/** Seconds of an entry; a running timer counts up to now. */
-function entrySeconds(e, now = Date.now()) {
-  if (e.duration_seconds !== null && e.duration_seconds !== undefined) return e.duration_seconds;
-  return Math.max(0, Math.round((now - Date.parse(e.started_at)) / 1000));
-}
-
-// ===========================================================================
-// Time tracking
-// ===========================================================================
-function requireTrack(db, userId, task) {
-  requirePermission(db, userId, 'time.track', 'Your role cannot track time.');
-  const level = spaceAccess(db, userId, task.spaceId);
-  if (level === 'view') throw new AuthError('You can only view this space, so you cannot track time in it.');
-}
-
-function getEntryRow(db, entryId) {
-  const e = db.prepare('SELECT * FROM time_entries WHERE id = ?').get(entryId);
-  if (!e) throw notFound('time entry');
-  return e;
-}
-
-function requireEntryEdit(db, userId, entry) {
-  if (entry.invoice_line_id) throw new AuthError('This time is on an invoice, so it can’t be changed.');
-  if (entry.user_id !== userId && !hasPermission(db, userId, 'time.view_all')) {
-    throw new AuthError('You can only change your own time entries.');
-  }
-}
-
-/** The signed-in user's running timer, or null. */
-export function currentTimer(db, userId) {
-  const e = db
-    .prepare(
-      `SELECT e.id, e.task_id AS taskId, e.started_at AS startedAt, e.description, t.title AS taskTitle,
-              t.project_id AS projectId, p.name AS projectName
-         FROM time_entries e JOIN tasks t ON t.id = e.task_id JOIN projects p ON p.id = t.project_id
-        WHERE e.user_id = ? AND e.ended_at IS NULL`
-    )
-    .get(userId);
-  return e ?? null;
-}
-
-export function stopRunning(db, userId) {
-  const running = db.prepare('SELECT * FROM time_entries WHERE user_id = ? AND ended_at IS NULL').get(userId);
-  if (!running) return null;
-  const now = new Date().toISOString();
-  const seconds = Math.min(MAX_ENTRY_SECONDS * 7, entrySeconds(running));
-  db.prepare(`UPDATE time_entries SET ended_at = ?, duration_seconds = ?, updated_at = ${NOW} WHERE id = ?`).run(now, seconds, running.id);
-  log(db, userId, 'task', running.task_id, 'time_tracked', { seconds });
-  return running.id;
-}
-
-/** Starts a timer on a task, stopping any timer the user already has running. */
-export function startTimer(db, userId, taskId, description) {
-  const task = getTaskRow(db, taskId);
-  requireTrack(db, userId, task);
-  const desc = typeof description === 'string' && description.trim() ? description.trim().slice(0, 500) : null;
-  db.transaction(() => {
-    stopRunning(db, userId);
-    db.prepare('INSERT INTO time_entries (id, task_id, user_id, started_at, description) VALUES (?, ?, ?, ?, ?)').run(
-      randomUUID(), taskId, userId, new Date().toISOString(), desc
-    );
-  })();
-  return currentTimer(db, userId);
-}
-
-export function stopTimer(db, userId) {
-  db.transaction(() => stopRunning(db, userId))();
-  return null;
-}
-
-function parseDuration(input) {
-  // Accepts minutes as a number, or text like "1h 30m", "90m", "1.5h", "1:30".
-  if (typeof input === 'number') return Math.round(input * 60);
-  const s = String(input ?? '').trim().toLowerCase();
-  if (!s) return 0;
-  let m = s.match(/^(\d+):(\d{1,2})$/);
-  if (m) return Number(m[1]) * 3600 + Number(m[2]) * 60;
-  m = s.match(/^(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+)\s*m(?:in)?)?$/);
-  if (m && (m[1] || m[2])) return Math.round(Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60);
-  if (/^\d+(\.\d+)?$/.test(s)) return Math.round(Number(s) * 60);
-  return NaN;
-}
-
-/** Adds time by hand: { date: 'YYYY-MM-DD', duration: '1h 30m' | minutes, description, billable }. */
-export function addTimeEntry(db, userId, taskId, input = {}) {
-  const task = getTaskRow(db, taskId);
-  requireTrack(db, userId, task);
-  const date = input.date || localToday();
-  if (!isIsoDate(date)) throw new AuthError('Use a date like 2026-12-31.', 'date');
-  if (date > localToday()) throw new AuthError('You cannot log time in the future.', 'date');
-  const seconds = parseDuration(input.duration);
-  if (!Number.isFinite(seconds) || seconds <= 0) throw new AuthError('Enter time like 1h 30m, 45m or 1.5h.', 'duration');
-  if (seconds > MAX_ENTRY_SECONDS) throw new AuthError('One entry can be at most 24 hours.', 'duration');
-  // Entries made by hand start at 09:00 local time on that day.
-  const [y, mo, d] = date.split('-').map(Number);
-  const start = new Date(y, mo - 1, d, 9, 0, 0);
-  const end = new Date(start.getTime() + seconds * 1000);
-  const id = randomUUID();
-  db.transaction(() => {
-    db.prepare(
-      `INSERT INTO time_entries (id, task_id, user_id, started_at, ended_at, duration_seconds, description, is_billable)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      id, taskId, userId, start.toISOString(), end.toISOString(), seconds,
-      typeof input.description === 'string' && input.description.trim() ? input.description.trim().slice(0, 500) : null,
-      input.billable ? 1 : 0
-    );
-    log(db, userId, 'task', taskId, 'time_tracked', { seconds });
-  })();
-  return taskTime(db, userId, taskId);
-}
-
-export function updateTimeEntry(db, userId, entryId, patch = {}) {
-  const e = getEntryRow(db, entryId);
-  requireEntryEdit(db, userId, e);
-  db.transaction(() => {
-    if ('duration' in patch) {
-      if (!e.ended_at) throw new AuthError('Stop the timer before changing its time.');
-      const seconds = parseDuration(patch.duration);
-      if (!Number.isFinite(seconds) || seconds <= 0 || seconds > MAX_ENTRY_SECONDS) {
-        throw new AuthError('Enter time like 1h 30m, 45m or 1.5h (at most 24h).', 'duration');
-      }
-      const end = new Date(Date.parse(e.started_at) + seconds * 1000).toISOString();
-      db.prepare(`UPDATE time_entries SET duration_seconds = ?, ended_at = ?, updated_at = ${NOW} WHERE id = ?`).run(seconds, end, entryId);
-    }
-    if ('description' in patch) {
-      const d = typeof patch.description === 'string' && patch.description.trim() ? patch.description.trim().slice(0, 500) : null;
-      db.prepare(`UPDATE time_entries SET description = ?, updated_at = ${NOW} WHERE id = ?`).run(d, entryId);
-    }
-    if ('billable' in patch) {
-      db.prepare(`UPDATE time_entries SET is_billable = ?, updated_at = ${NOW} WHERE id = ?`).run(patch.billable ? 1 : 0, entryId);
-    }
-  })();
-  return taskTime(db, userId, e.task_id);
-}
-
-export function deleteTimeEntry(db, userId, entryId) {
-  const e = getEntryRow(db, entryId);
-  requireEntryEdit(db, userId, e);
-  db.prepare('DELETE FROM time_entries WHERE id = ?').run(entryId);
-  return taskTime(db, userId, e.task_id);
-}
-
-/** Entries on a task (everyone's with time.view_all, else everyone's totals but only your own rows are editable). */
-export function taskTime(db, userId, taskId) {
-  const task = getTaskRow(db, taskId);
-  spaceAccess(db, userId, task.spaceId);
-  const all = hasPermission(db, userId, 'time.view_all');
-  const rows = db
-    .prepare(
-      `SELECT e.*, ${displayName('')} AS who FROM time_entries e
-         JOIN users u ON u.id = e.user_id LEFT JOIN user_profiles p ON p.user_id = e.user_id
-        WHERE e.task_id = ? ORDER BY e.started_at DESC`
-    )
-    .all(taskId);
-  const now = Date.now();
-  const entries = rows.map((e) => ({
-    id: e.id,
-    userId: e.user_id,
-    who: e.who,
-    startedAt: e.started_at,
-    endedAt: e.ended_at,
-    running: !e.ended_at,
-    seconds: entrySeconds(e, now),
-    description: e.description,
-    billable: !!e.is_billable,
-    invoiced: !!e.invoice_line_id,
-    canEdit: !e.invoice_line_id && (e.user_id === userId || all)
-  }));
-  const estimate = db.prepare('SELECT time_estimate_minutes AS m FROM tasks WHERE id = ?').get(taskId).m;
-  return {
-    entries,
-    totalSeconds: entries.reduce((s, e) => s + e.seconds, 0),
-    mySeconds: entries.filter((e) => e.userId === userId).reduce((s, e) => s + e.seconds, 0),
-    estimateMinutes: estimate,
-    canTrack: hasPermission(db, userId, 'time.track') && spaceAccess(db, userId, task.spaceId) !== 'view'
-  };
-}
-
-/** Seconds tracked per task, for list columns. */
-export function trackedForTasks(db, taskIds) {
-  if (!taskIds.length) return new Map();
-  const marks = taskIds.map(() => '?').join(',');
-  const rows = db.prepare(`SELECT task_id, started_at, duration_seconds FROM time_entries WHERE task_id IN (${marks})`).all(...taskIds);
-  const out = new Map();
-  const now = Date.now();
-  for (const r of rows) out.set(r.task_id, (out.get(r.task_id) ?? 0) + entrySeconds(r, now));
-  return out;
-}
-
-/**
- * A week of time for one person: rows per task with seconds per day.
- * weekStart is a Monday (YYYY-MM-DD). Others' time needs time.view_all.
- */
-export function timesheet(db, userId, { weekStart, personId } = {}) {
-  const who = personId || userId;
-  const all = hasPermission(db, userId, 'time.view_all');
-  if (who !== userId && !all) throw new AuthError('Your role can only see your own timesheet.');
-  const start = isIsoDate(weekStart) ? weekStart : mondayOf(localToday());
-  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  // Widen by a day each side, then bucket by local date.
-  const from = new Date(`${addDays(start, -1)}T00:00:00Z`).toISOString();
-  const to = new Date(`${addDays(start, 8)}T00:00:00Z`).toISOString();
-  const rows = db
-    .prepare(
-      `SELECT e.*, t.title, t.project_id AS projectId, p.name AS projectName, s.name AS spaceName
-         FROM time_entries e JOIN tasks t ON t.id = e.task_id JOIN projects p ON p.id = t.project_id
-         JOIN spaces s ON s.id = p.space_id
-        WHERE e.user_id = ? AND e.started_at >= ? AND e.started_at < ?`
-    )
-    .all(who, from, to);
-  const byTask = new Map();
-  const now = Date.now();
-  let billable = 0;
-  for (const r of rows) {
-    const day = localDate(r.started_at);
-    const i = days.indexOf(day);
-    if (i < 0) continue;
-    if (!byTask.has(r.task_id)) {
-      byTask.set(r.task_id, { taskId: r.task_id, title: r.title, projectId: r.projectId, projectName: r.projectName, spaceName: r.spaceName, days: Array(7).fill(0), total: 0 });
-    }
-    const row = byTask.get(r.task_id);
-    const secs = entrySeconds(r, now);
-    row.days[i] += secs;
-    row.total += secs;
-    if (r.is_billable) billable += secs;
-  }
-  const taskRows = [...byTask.values()].sort((a, b) => a.projectName.localeCompare(b.projectName) || a.title.localeCompare(b.title));
-  const dayTotals = days.map((_, i) => taskRows.reduce((s, r) => s + r.days[i], 0));
-  const people = all
-    ? db
-        .prepare(`SELECT u.id, ${displayName('')} AS displayName FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.status = 'active' ORDER BY displayName COLLATE NOCASE`)
-        .all()
-    : [];
-  return {
-    weekStart: start,
-    days,
-    personId: who,
-    rows: taskRows,
-    dayTotals,
-    totalSeconds: dayTotals.reduce((a, b) => a + b, 0),
-    billableSeconds: billable,
-    people
-  };
-}
-
-export function mondayOf(iso) {
-  const d = new Date(`${iso}T00:00:00Z`).getUTCDay(); // 0 = Sunday
-  return addDays(iso, -((d + 6) % 7));
-}
 
 // ===========================================================================
 // Goals
@@ -546,7 +288,7 @@ const DEFAULT_WIDGETS = [
   ['goal_progress', 'Goals', {}, 3, 4],
   ['activity', 'Recent activity', {}, 3, 4]
 ];
-export const WIDGET_TYPES = ['number', 'pie_chart', 'time_tracked', 'workload', 'task_list', 'goal_progress', 'activity'];
+export const WIDGET_TYPES = ['number', 'pie_chart', 'time_tracked', 'workload', 'task_list', 'goal_progress', 'activity', 'time_report'];
 
 function addWidgets(db, dashboardId, widgets) {
   const start = db.prepare('SELECT COALESCE(MAX(pos_y), -1) + 1 AS n FROM dashboard_widgets WHERE dashboard_id = ?').get(dashboardId).n;
@@ -632,10 +374,20 @@ export function addWidget(db, userId, dashboardId, input = {}) {
   const metric = input.type === 'number' ? input.config?.metric : undefined;
   if (input.type === 'number' && !['open', 'overdue', 'completed', 'time'].includes(metric)) throw new AuthError('Pick a number to show.', 'metric');
   const title = text(input.title, 'title', 'widget title', 60);
-  const width = { number: 3, time_tracked: 6, task_list: 6 }[input.type] ?? 3;
+  const config = metric ? { metric } : {};
+  if (input.type === 'time_report') {
+    const { groupBy, groupBy2, billable } = input.config ?? {};
+    if (!GROUPS[groupBy]) throw new AuthError('Pick how to group the report.', 'groupBy');
+    Object.assign(config, {
+      groupBy,
+      groupBy2: GROUPS[groupBy2] && groupBy2 !== groupBy ? groupBy2 : null,
+      billable: ['billable', 'nonbillable'].includes(billable) ? billable : 'all'
+    });
+  }
+  const width = { number: 3, time_tracked: 6, task_list: 6, time_report: 6 }[input.type] ?? 3;
   const height = input.type === 'number' ? 1 : 4;
   db.transaction(() => {
-    addWidgets(db, dashboardId, [[input.type, title, metric ? { metric } : {}, width, height]]);
+    addWidgets(db, dashboardId, [[input.type, title, config, width, height]]);
     db.prepare(`UPDATE dashboards SET updated_at = ${NOW} WHERE id = ?`).run(dashboardId);
   })();
   return getDashboard(db, userId, dashboardId, input.filters);
@@ -781,17 +533,15 @@ export function getDashboard(db, userId, dashboardId, filters = {}) {
     .prepare(`SELECT u.id, ${displayName('')} AS name FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.status = 'active'`)
     .all();
   const load = new Map(people.map((u) => [u.id, { id: u.id, name: u.name, minutes: 0, tasks: 0 }]));
-  const assignees = db.prepare('SELECT user_id AS id FROM task_assignees WHERE task_id = ?');
   for (const t of tasks) {
     if (isDone(t)) continue;
     const s = t.startDate ?? t.dueDate;
     const e = t.dueDate ?? t.startDate;
     if (!s || e < weekStart || s > weekEnd) continue;
-    const who = assignees.all(t.id);
-    for (const a of who) {
-      const row = load.get(a.id);
+    for (const share of assigneeEstimates(db, t.id)) {
+      const row = load.get(share.userId);
       if (!row) continue;
-      row.minutes += (t.estimate ?? 0) / who.length;
+      row.minutes += share.minutes;
       row.tasks++;
     }
   }
@@ -852,7 +602,9 @@ export function getDashboard(db, userId, dashboardId, filters = {}) {
     canEdit: d.created_by === userId || hasPermission(db, userId, 'dashboards.manage'),
     filters: { range, spaceId: filters.spaceId ?? null },
     period: p,
-    widgets,
+    widgets: widgets.map((w) =>
+      w.type === 'time_report' ? { ...w, report: timeReport(db, userId, { ...w.config, from: p.start, to: p.end, spaceId: filters.spaceId }) } : w
+    ),
     spaces: visibleSpaces(db, userId).map((s) => ({ id: s.id, name: s.name })),
     data: {
       stats: {

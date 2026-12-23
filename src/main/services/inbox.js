@@ -6,6 +6,7 @@ import { AuthError } from './auth.js';
 import { getTaskRow, notFound, spaceAccess } from './work.js';
 import { visibleSpaces } from './workspace.js';
 import { addDays, localToday } from './recurrence.js';
+import { runTimesheetReminders } from './timesheets.js';
 
 const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 const NAME = (u, p) => `COALESCE(${p}.display_name, ${u}.username)`;
@@ -232,6 +233,7 @@ export function runDueChecks(db, now = new Date()) {
   const created = [];
   const iso = now.toISOString();
   db.transaction(() => {
+    created.push(...runTimesheetReminders(db, now));
     for (const r of db.prepare('SELECT * FROM reminders WHERE done_at IS NULL AND notified_at IS NULL AND remind_at <= ?').all(iso)) {
       created.push(addNotification(db, r.user_id, 'reminder', r.task_id ? 'task' : 'reminder', r.task_id ?? r.id, r.title, r.note));
       db.prepare('UPDATE reminders SET notified_at = ? WHERE id = ?').run(iso, r.id);

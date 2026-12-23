@@ -3,6 +3,7 @@ import { InlineNotification, Modal, Select, SelectItem, Stack, TextInput } from 
 import { api } from '../api.js';
 import ClientLinkModal from './ClientLinkModal.jsx';
 import SpaceMembersModal from './SpaceMembersModal.jsx';
+import SpaceTimeModal from './SpaceTimeModal.jsx';
 
 const TYPE_NAMES = { space: 'space', folder: 'folder', project: 'project', task: 'task' };
 
@@ -18,6 +19,7 @@ const TYPE_NAMES = { space: 'space', folder: 'folder', project: 'project', task:
  * open({ kind: 'delete', type, id, name })
  * open({ kind: 'members', id, name }) (a space's members and access)
  * open({ kind: 'client', type: 'space' | 'project', id, name }) (which client it is for)
+ * open({ kind: 'space-time', id, name }) (a space's time tracking settings)
  *
  * onDone(action, result) runs after a change is saved.
  */
@@ -31,6 +33,8 @@ export function useWorkDialogs(onDone) {
       <SpaceMembersModal space={action} onClose={close} onChanged={() => onDone(action, null)} />
     ) : action.kind === 'client' ? (
       <ClientLinkModal place={action} onClose={close} onDone={(r) => { close(); onDone(action, r); }} />
+    ) : action.kind === 'space-time' ? (
+      <SpaceTimeModal space={action} onClose={close} onDone={(r) => { close(); onDone(action, r); }} />
     ) : action.kind === 'delete' ? (
       <DeleteModal action={action} onClose={close} onDone={(r) => { close(); onDone(action, r); }} />
     ) : (

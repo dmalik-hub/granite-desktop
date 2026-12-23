@@ -20,6 +20,7 @@ import UsersTab from '../settings/UsersTab.jsx';
 import RolesTab from '../settings/RolesTab.jsx';
 import AccountTab from '../settings/AccountTab.jsx';
 import BackupTab from '../settings/BackupTab.jsx';
+import TimeTab from '../settings/TimeTab.jsx';
 
 const THEMES = ['white', 'g10', 'g90', 'g100'];
 
@@ -30,6 +31,7 @@ const THEMES = ['white', 'g10', 'g90', 'g100'];
  */
 export default function SettingsPage({ user, navigate, route, onRefresh }) {
   const canSeeUsers = user.permissions.includes('users.view');
+  const canTime = user.permissions.includes('time.manage');
   const canBackup = user.permissions.includes('backup.manage');
   const tabs = [
     { key: 'appearance', label: 'Appearance', help: 'appearance' },
@@ -40,6 +42,7 @@ export default function SettingsPage({ user, navigate, route, onRefresh }) {
         ]
       : []),
     { key: 'account', label: 'Account', help: 'access' },
+    ...(canTime ? [{ key: 'time', label: 'Time tracking', help: 'time' }] : []),
     ...(canBackup ? [{ key: 'backup', label: 'Backup', help: 'backup' }] : [])
   ];
   const [tab, setTab] = useState(() => Math.max(0, tabs.findIndex((t) => t.key === route?.tab)));
@@ -80,6 +83,7 @@ export default function SettingsPage({ user, navigate, route, onRefresh }) {
               {t.key === 'users' && tab === tabs.indexOf(t) && <UsersTab user={user} />}
               {t.key === 'roles' && tab === tabs.indexOf(t) && <RolesTab />}
               {t.key === 'account' && tab === tabs.indexOf(t) && <AccountTab onSaved={onRefresh} />}
+              {t.key === 'time' && tab === tabs.indexOf(t) && <TimeTab />}
               {t.key === 'backup' && tab === tabs.indexOf(t) && <BackupTab />}
             </TabPanel>
           ))}

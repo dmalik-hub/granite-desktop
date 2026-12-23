@@ -247,7 +247,13 @@ export default function Sidebar({ user, account, sidebar, area, route, navigate,
       {area === 'timesheets' && (
         <>
           {header('Timesheets')}
-          <SideNavItems>{link('timesheets')}</SideNavItems>
+          <SideNavItems>
+            {link('timesheets')}
+            {lists.timesheets?.team && link('team-timesheets')}
+            {lists.timesheets?.review && link('timesheet-approvals')}
+            {link('time-report')}
+            {link('deleted-time')}
+          </SideNavItems>
         </>
       )}
 
@@ -269,11 +275,11 @@ export default function Sidebar({ user, account, sidebar, area, route, navigate,
   );
 }
 
-/** Loads the list an area's panel shows (clients, docs, dashboards or goals); reloads when listsKey changes. */
+/** Loads the list an area's panel shows (clients, docs, dashboards, goals, or which timesheet pages the user has); reloads when listsKey changes. */
 function useAreaList(area, listsKey) {
   const [lists, setLists] = useState({});
   useEffect(() => {
-    const loaders = { clients: () => api.clients(), docs: () => api.docs(), dashboards: () => api.dashboards(), goals: () => api.goals() };
+    const loaders = { clients: () => api.clients(), docs: () => api.docs(), dashboards: () => api.dashboards(), goals: () => api.goals(), timesheets: () => api.timesheetPages() };
     if (!loaders[area]) return undefined;
     let live = true;
     loaders[area]()

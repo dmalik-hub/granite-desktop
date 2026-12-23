@@ -121,7 +121,7 @@ export function search(db, userId, query, { types, spaceId } = {}) {
 // Saved views: filters and the chosen layout of a space, folder or project
 // ---------------------------------------------------------------------------
 const VIEW_TYPES = { list: 'list', board: 'board', calendar: 'calendar', timeline: 'gantt' };
-const FILTER_KEYS = ['text', 'statusIds', 'assigneeIds', 'priorities', 'tags', 'due', 'showDone'];
+const FILTER_KEYS = ['text', 'statusIds', 'assigneeIds', 'priorities', 'tags', 'due', 'time', 'showDone'];
 
 function locate(db, userId, scope) {
   if (scope?.type === 'space') return { col: 'space_id', id: scope.id, spaceId: scope.id };
@@ -160,6 +160,7 @@ function cleanFilters(filters = {}) {
   if (out.priorities !== undefined) out.priorities = Array.isArray(out.priorities) ? out.priorities.filter((p) => [0, 1, 2, 3, 4].includes(p)) : [];
   if (out.text !== undefined) out.text = String(out.text).slice(0, 200);
   if (out.due !== undefined && !['any', 'overdue', 'today', 'week', 'none'].includes(out.due)) out.due = 'any';
+  if (out.time !== undefined && !['any', 'tracked', 'none', 'over'].includes(out.time)) out.time = 'any';
   if (out.showDone !== undefined) out.showDone = !!out.showDone;
   return out;
 }

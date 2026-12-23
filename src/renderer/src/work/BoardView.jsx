@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Tile } from '@carbon/react';
 import { Add } from '@carbon/icons-react';
+import { TaskTime, TimerButton, useTaskMenu } from '../time/bits.jsx';
 import { Assignees, DueDate, PriorityTag, StatusLabel, TaskMeta, TaskTags } from './TaskBits.jsx';
 
 /** Position between two neighbours (sort_order is REAL for this). */
@@ -15,7 +16,8 @@ function orderBetween(before, after) {
  * Board (kanban) view: one column per status. Drag a card to another
  * column, or between cards, to change its status and position.
  */
-export default function BoardView({ data, canCreate, showProject, onOpen, onNewTask, onUpdate }) {
+export default function BoardView({ data, canCreate, showProject, onOpen, onNewTask, onUpdate, dialogs }) {
+  const menu = useTaskMenu({ data, onOpen, onNewTask, dialogs });
   const [dragId, setDragId] = useState(null);
   const [over, setOver] = useState(null); // { statusId, beforeId }
 
@@ -68,6 +70,7 @@ export default function BoardView({ data, canCreate, showProject, onOpen, onNewT
                   ]
                     .filter(Boolean)
                     .join(' ')}
+                  {...menu.contextProps(t)}
                   draggable={data.access !== 'view'}
                   onDragStart={(e) => {
                     e.dataTransfer.effectAllowed = 'move';
@@ -102,7 +105,13 @@ export default function BoardView({ data, canCreate, showProject, onOpen, onNewT
                     </span>
                     <Assignees people={t.assignees} />
                   </div>
-                  <TaskMeta task={t} />
+                  <div className="granite-card__foot">
+                    <span className="granite-card__left">
+                      <TaskMeta task={t} />
+                      <TaskTime task={t} subtasks={data.tasks.filter((s) => s.parentTaskId === t.id)} loadedAt={data.loadedAt} />
+                    </span>
+                    {data.canTrack && <TimerButton task={t} />}
+                  </div>
                 </Tile>
               ))}
               {canCreate && (
@@ -114,6 +123,7 @@ export default function BoardView({ data, canCreate, showProject, onOpen, onNewT
           </section>
         );
       })}
+      {menu.element}
     </div>
   );
 }
