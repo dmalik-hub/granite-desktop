@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Content, Header, HeaderGlobalAction, HeaderGlobalBar, HeaderName, SkipToContent, Theme, ToastNotification, Grid, Column } from '@carbon/react';
+import { ActionableNotification, Content, Header, HeaderGlobalAction, HeaderGlobalBar, HeaderName, SkipToContent, Theme, ToastNotification, Grid, Column } from '@carbon/react';
 import { Help, Notification, Search as SearchIcon, StopFilledAlt, Time, UserAvatar } from '@carbon/icons-react';
 import Sidebar from './Sidebar.jsx';
 import Rail from './Rail.jsx';
@@ -12,6 +12,7 @@ import TemplatesPage from '../pages/TemplatesPage.jsx';
 import DashboardsPage from '../pages/DashboardsPage.jsx';
 import GoalsPage, { GoalPage } from '../pages/GoalsPage.jsx';
 import ClientsPage, { ClientPage } from '../pages/ClientsPage.jsx';
+import ClientReportPage from '../reports/ClientReportPage.jsx';
 import TimesheetsPage from '../pages/TimesheetsPage.jsx';
 import { AssignedCommentsPage, InboxPage, RepliesPage } from '../pages/InboxPages.jsx';
 import MyTasksPage from '../pages/MyTasksPage.jsx';
@@ -102,12 +103,15 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
 
   // Inbox refresh: bumped when the main process adds notifications.
   const [inboxKey, setInboxKey] = useState(0);
-  // Short-lived message after a CSV export from the menu bar.
+  // Message after an export (CSV, or a report as PDF).
   const [toast, setToast] = useState(null);
   const exportCsv = useCallback(async (run) => {
     try {
       const result = await run();
-      if (result?.saved) setToast({ kind: 'success', title: 'Export saved', subtitle: `${result.rowCount} rows saved to ${result.fileName}.`, reveal: true });
+      if (result?.saved) {
+        const subtitle = result.rowCount === undefined ? `Saved as ${result.fileName}.` : `${result.rowCount} rows saved to ${result.fileName}.`;
+        setToast({ kind: 'success', title: 'Export saved', subtitle, reveal: true });
+      }
     } catch (e) {
       setToast({ kind: 'error', title: 'Export failed', subtitle: e.message });
     }
@@ -235,19 +239,22 @@ export default function AppShell({ user, account, onSignOut, onRefresh }) {
 
       {toast && (
         <div className="granite-toast">
-          <ToastNotification
-            kind={toast.kind}
-            title={toast.title}
-            subtitle={toast.subtitle}
-            timeout={toast.kind === 'success' ? 8000 : 0}
-            onClose={() => setToast(null)}
-          >
-            {toast.reveal && (
-              <Button kind="ghost" size="sm" onClick={() => api.showExport()}>
-                Show in folder
-              </Button>
-            )}
-          </ToastNotification>
+          {/* Carbon: a toast can't hold a button, so one with an action is an
+              ActionableNotification, which stays until it is dismissed
+              (carbon-website components/notification/usage.mdx, "Actionable"). */}
+          {toast.reveal ? (
+            <ActionableNotification
+              key={toast.subtitle}
+              kind={toast.kind}
+              title={toast.title}
+              subtitle={toast.subtitle}
+              actionButtonLabel="Show in folder"
+              onActionButtonClick={() => api.showExport()}
+              onClose={() => setToast(null)}
+            />
+          ) : (
+            <ToastNotification key={toast.subtitle} kind={toast.kind} title={toast.title} subtitle={toast.subtitle} onClose={() => setToast(null)} />
+          )}
         </div>
       )}
 
@@ -311,6 +318,7 @@ function Page({ route, user, account, onSignOut, onRefresh, navigate, dialogs, v
   if (route.page === 'client') {
     return <ClientPage key={route.id} route={route} navigate={navigate} version={version} onListsChanged={onListsChanged} onWorkChanged={onWorkChanged} />;
   }
+  if (route.page === 'client-report') return <ClientReportPage key={route.id} route={route} user={user} navigate={navigate} version={version} exportFile={exportCsv} />;
   if (route.page === 'timesheets') return <TimesheetsPage key={version} user={user} navigate={navigate} />;
   if (['space', 'folder', 'project'].includes(route.page)) {
     return (

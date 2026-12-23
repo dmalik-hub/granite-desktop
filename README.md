@@ -148,6 +148,11 @@ Files attached to tasks are copied to `%APPDATA%\Granite\attachments\`.
 
 Paste `%APPDATA%\Granite` into File Explorer's address bar to open the folder. Deleting `granite.db` resets the app to empty (do this only if you mean to). The database is created and upgraded automatically on start-up.
 
+### Client progress reports (0.5.10)
+
+- **Progress report:** on a client's page. Pick the period, the projects and whether to show tracked time. It shows totals, overall progress and each project's tasks (done in the period, plus all open ones). It never includes people, priorities, comments, descriptions or estimates.
+- **Export to PDF:** saves the report on A4, or on US Letter where that is the Windows region's standard paper. Needs the *Export data* permission (Owner, Admin and Manager).
+
 ### Clients and contacts (0.5.9)
 
 - **Clients:** the **Clients** icon on the rail (Ctrl+6) lists the companies you work for, with status, industry, main contact, projects and open tasks. Each client has a page with its details, any number of contacts, and its linked spaces and projects.

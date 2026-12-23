@@ -48,7 +48,7 @@ import {
   TextInput,
   Tile
 } from '@carbon/react';
-import { Add, Edit, Enterprise } from '@carbon/icons-react';
+import { Add, Edit, Enterprise, Report } from '@carbon/icons-react';
 import { CrumbLink } from './PlaceholderPage.jsx';
 import HelpLink from '../manual/HelpLink.jsx';
 import { FormError, useForm } from '../shell/useForm.jsx';
@@ -335,6 +335,9 @@ export function ClientPage({ route, navigate, version, onListsChanged, onWorkCha
           <ClientTag client={client} />
         </div>
         <div className="granite-page__actions">
+          <Button kind="tertiary" renderIcon={Report} onClick={() => navigate({ page: 'client-report', id: client.id })}>
+            Progress report
+          </Button>
           {client.canManage && (
             <Button kind="tertiary" renderIcon={Edit} onClick={() => setDialog({ kind: 'edit' })}>
               Edit client

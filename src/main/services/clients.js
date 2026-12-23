@@ -36,7 +36,7 @@ function optionalWebsite(value) {
   return full;
 }
 
-function requireView(db, userId) {
+export function requireView(db, userId) {
   if (!hasPermission(db, userId, 'clients.view')) throw new AuthError('Your role cannot see clients.');
 }
 
@@ -44,7 +44,7 @@ function requireManage(db, userId) {
   if (!hasPermission(db, userId, 'clients.manage')) throw new AuthError('Your role cannot change clients.');
 }
 
-function clientRow(db, clientId) {
+export function clientRow(db, clientId) {
   const row = db.prepare('SELECT id, name, archived_at AS archivedAt FROM clients WHERE id = ?').get(clientId ?? null);
   if (!row) throw notFound('client');
   return row;
@@ -64,9 +64,9 @@ const CLIENT_COLUMNS = `c.id, c.name, c.status, c.industry, c.website, c.email, 
   c.archived_at AS archivedAt, c.created_at AS createdAt`;
 
 /** Projects run for a client: linked themselves, or in a space linked to it. */
-const PROJECT_CLIENT = 'COALESCE(p.client_id, s.client_id)';
+export const PROJECT_CLIENT = 'COALESCE(p.client_id, s.client_id)';
 
-function visibleMarks(db, userId) {
+export function visibleMarks(db, userId) {
   const ids = visibleSpaces(db, userId).map((s) => s.id);
   return { ids, marks: ids.map(() => '?').join(',') };
 }

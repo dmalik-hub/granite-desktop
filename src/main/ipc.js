@@ -18,7 +18,9 @@ import * as automations from './services/automations.js';
 import * as finder from './services/search.js';
 import * as transfer from './services/transfer.js';
 import * as clients from './services/clients.js';
+import * as reports from './services/reports.js';
 import * as appearance from './services/appearance.js';
+import { saveReportPdf } from './reportPdf.js';
 import { registerBackupIpc } from './backupIpc.js';
 import { addAttachments, attachmentPath, removeAttachment, removeFiles } from './attachments.js';
 
@@ -281,6 +283,25 @@ export function registerIpc({ db, app, onAuthChange, sessionStore }) {
   };
   handle('csv:exportTasks', (scope) => saveCsv(transfer.exportTasks(db, uid(), scope)));
   handle('csv:exportTime', (range) => saveCsv(transfer.exportTime(db, uid(), range)));
+
+  // Client progress reports: shown in the app, or saved as a PDF.
+  handle('reports:client', (clientId, options) => reports.clientReport(db, uid(), clientId, options));
+  handle('reports:exportClient', async (clientId, options) => {
+    const userId = uid();
+    const { fileName } = reports.checkReportExport(db, userId, clientId, options);
+    const win = BrowserWindow.getFocusedWindow();
+    const choice = await dialog.showSaveDialog(win, {
+      title: 'Export to PDF',
+      defaultPath: join(app.getPath('documents'), fileName),
+      filters: [{ name: 'PDF file', extensions: ['pdf'] }]
+    });
+    if (choice.canceled || !choice.filePath) return { saved: false };
+    await saveReportPdf(choice.filePath, { clientId, options, countryCode: app.getLocaleCountryCode() });
+    reports.recordReportExport(db, userId, clientId, basename(choice.filePath));
+    lastExport = choice.filePath;
+    return { saved: true, fileName: basename(choice.filePath) };
+  });
+
   handle('csv:showExport', () => {
     if (lastExport) shell.showItemInFolder(lastExport);
     return Boolean(lastExport);

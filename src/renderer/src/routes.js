@@ -67,6 +67,7 @@ const AREA_OF_PAGE = {
   task: 'spaces',
   clients: 'clients',
   client: 'clients',
+  'client-report': 'clients',
   docs: 'docs',
   doc: 'docs',
   dashboards: 'dashboards',

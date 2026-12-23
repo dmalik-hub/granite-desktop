@@ -32,6 +32,7 @@ import backup from '../assets/manual/backup.png';
 import clients from '../assets/manual/clients.png';
 import client from '../assets/manual/client.png';
 import clientLink from '../assets/manual/client-link.png';
+import clientReport from '../assets/manual/client-report.png';
 
 export const SHOTS = {
   signIn: { src: signIn, alt: 'The Granite sign-in screen' },
@@ -59,7 +60,8 @@ export const SHOTS = {
   backup: { src: backup, alt: 'Settings, Backup tab: Back up now, automatic backups, the backup folder and the list of backups' },
   clients: { src: clients, alt: 'The Clients page: a table of clients with their status, industry, main contact, projects and open tasks' },
   client: { src: client, alt: 'A client’s page with its details and contacts' },
-  clientLink: { src: clientLink, alt: 'The dialog that links a space or project to a client' }
+  clientLink: { src: clientLink, alt: 'The dialog that links a space or project to a client' },
+  clientReport: { src: clientReport, alt: 'A client’s progress report, with the Export to PDF button' }
 };
 
 export const TOPICS = [
@@ -215,7 +217,7 @@ To keep a set of filters, select **Save view**, name it and, if you like, share 
   {
     id: 'clients',
     title: 'Clients and contacts',
-    summary: 'Keep client records and link them to the work you do for them.',
+    summary: 'Keep client records, link them to your work and share progress reports.',
     sections: [
       {
         id: 'client-list',
@@ -261,6 +263,23 @@ Open the menu at the end of a contact's row to **Edit** them, choose **Make main
 Linking a space covers all its projects. A project can have its own client instead, for example when one space holds work for several clients. The client's name shows at the top of its spaces, folders, projects and tasks; select it to open the client.
 
 To take a link away, choose **Remove link** in the row's menu on the client's page, or clear the client in the **Client** dialog. The work itself stays. You can link the spaces and projects you're allowed to rename.`
+      },
+      {
+        id: 'progress-report',
+        title: 'Share a progress report',
+        image: 'clientReport',
+        body: `Open the client and select **Progress report**. The report shows how many tasks are done, in progress, to do and past due, the overall progress, and a table of tasks for each project.
+
+1. Choose the **Period**. Pick **Custom dates** to set your own start and end dates.
+2. To cover only some of the work, choose them under **Projects**. With none chosen, the report covers all the client's projects.
+3. Turn on **Time tracked** to add the hours tracked in the period. It is off to begin with.
+4. Select **Export to PDF**, choose where to save the file, then select **Show in folder** to find it.
+
+The tables list the tasks done in the period and all open tasks. Tasks done at other times count toward progress but aren't listed. Open work and totals are always as of the day you make the report.
+
+The report is made for your client to read, so it leaves out people, priorities, comments, descriptions and estimates. Task and project names do show, so check them before you share it.
+
+Anyone who can see clients can read the report. The Owner, Admins and Managers can export it. It covers only the spaces you can open.`
       },
       {
         id: 'archive-client',
